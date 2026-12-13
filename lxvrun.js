@@ -1,8 +1,9 @@
-/* lxvrun.js — 并行加载讲义数据，失败自动重试 */
+/* lxvrun.js — 按顺序并发加载（并发 6，保序），失败重试 */
 (function () {
-  var V = '15';
+  var V = '16';
   var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js','jy15.js','jy15fix.js','jy16.js','jy17.js','jy18.js','jy19.js','jy20.js','jy21.js','jy22.js','jy23.js','jy24.js','jy25.js','jy26.js','jy27.js','jy28.js','jy29.js','jy30.js','jy31.js','jy32.js','jy33.js','jy34.js','jy35.js','jy36.js','jy37.js','jyfix.js'];
   var UI = ['lxvid2.js','lxvfix.js','lxjyui.js'];
+  var POOL = 6;
 
   function one(f, cb, ver, tries) {
     var key = f + (ver || '');
@@ -17,11 +18,24 @@
     };
     (document.head || document.body).appendChild(s);
   }
-  function many(list, done, ver) {
-    var n = 0, len = list.length;
-    if (!len) { done(); return; }
-    list.forEach(function (f) { one(f, function () { if (++n >= len) done(); }, ver, 0); });
+
+  /* 保序并发：按数组下标依次启动，最多 6 个并行 */
+  function seq(list, done, ver) {
+    var i = 0, running = 0, finished = 0, n = list.length, closed = false;
+    if (!n) { done(); return; }
+    function pump() {
+      while (!closed && running < POOL && i < n) {
+        var f = list[i++]; running++;
+        one(f, function () {
+          running--; finished++;
+          if (finished >= n) { if (!closed) { closed = true; done(); } return; }
+          pump();
+        }, ver, 0);
+      }
+    }
+    pump();
   }
+
   function ready() { return window.JY && Object.keys(window.JY).length > 0; }
   function tip(on) {
     var t = document.getElementById('lxtip');
@@ -36,8 +50,8 @@
     if (window.__lxchain) return;
     window.__lxchain = 1;
     if (!ready()) tip(true);
-    many(DATA, function () {
-      many(UI, function () {
+    seq(DATA, function () {
+      seq(UI, function () {
         tip(false);
         try { if (window.vBuild) window.vBuild(); } catch (e) {}
         try { if (window.renderGrid) window.renderGrid(); } catch (e) {}
