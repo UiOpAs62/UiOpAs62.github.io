@@ -1,4 +1,4 @@
-/* lxgrade.js — 按学段给年级按钮（小学一~六 / 初中七~九 / 高中高一~高三），并真正按年级筛题 */
+/* lxgrade.js — 按学段给年级按钮（小学一~六 / 初中七~九 / 高中高一~高三），按年级筛题与筛册 */
 (function () {
   var G = {
     primary: ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'],
@@ -155,10 +155,52 @@
     t.textContent = g ? txt + ' · ' + g : txt;
   }
 
+  function gradeOfBook(nm2) {
+    var s = String(nm2 || '');
+    var P = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '七年级', '八年级', '九年级'];
+    for (var i = 0; i < P.length; i++) if (s.indexOf(P[i]) === 0) return P[i];
+    if (s.indexOf('选择性必修上册') === 0 || s.indexOf('选择性必修中册') === 0) return '高二';
+    if (s.indexOf('选择性必修下册') === 0) return '高三';
+    if (s.indexOf('选择性必修') === 0) return '高二';
+    if (s.indexOf('必修') === 0) return '高一';
+    return '';
+  }
+
+  /* 按学段/年级隐藏不属于当前的册（讲义页会一次列出全部册） */
+  function applyFilter() {
+    var stage = st(), sel = cur[key()] || '';
+    var allow = G[stage] || G.senior;
+    var grps = document.querySelectorAll('#courseBody details.grp'), i, changed = 0, shown = 0;
+    for (i = 0; i < grps.length; i++) {
+      var d = grps[i];
+      var sn = d.querySelector('summary span');
+      var bk = sn ? sn.textContent : '';
+      var g = gradeOfBook(bk);
+      var ok = !!g && allow.indexOf(g) >= 0 && (!sel || g === sel);
+      var hide = !ok;
+      if (hide && d.style.display !== 'none') { d.style.display = 'none'; changed++; }
+      else if (!hide && d.style.display === 'none') { d.style.display = ''; changed++; }
+      if (ok) shown++;
+    }
+    var tipId = 'lxgTip', tip = document.getElementById(tipId);
+    if (!changed) { if (tip) tip.style.display = 'none'; return; }
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = tipId;
+      tip.className = 'gtip';
+      var cb = document.getElementById('courseBody');
+      if (cb && cb.parentNode) cb.parentNode.insertBefore(tip, cb);
+    }
+    var stName = { primary: '小学', junior: '初中', senior: '高中' }[stage] || '';
+    tip.style.display = 'block';
+    tip.textContent = '当前只看' + stName + (sel ? ' · ' + sel : '') + '：共 ' + shown + ' 个单元。点上方「选年级」可只看某一个年级。';
+  }
+
   function tick() {
     try { wrapPool(); } catch (e) { }
     var bars = document.querySelectorAll('.gbar'), i;
     for (i = 0; i < bars.length; i++) { try { build(bars[i]); } catch (e) { } }
+    try { applyFilter(); } catch (e) { }
     fixTitle();
   }
 
