@@ -1,4 +1,4 @@
-/* lxjyui.js — 学科页改读站内新讲义库（JY/LXS/SDM）；卡片计数随网格重绘实时修正 */
+/* lxjyui.js — 学科页与卡片改读站内新讲义库（JY）；同步替换旧 LES 镜像，防止其它脚本重绘后回退 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
@@ -85,6 +85,22 @@
     return n;
   }
 
+  /* 把新讲义写成旧 LES 镜像：其它脚本重绘网格/列表时也不会回退到旧的 5 讲 */
+  function syncLES() {
+    var J = window.JY || {};
+    if (!Object.keys(J).length) return;
+    window.LES = window.LES || {};
+    Object.keys(J).forEach(function (sub) {
+      var books = booksOf(sub).books, arr = [];
+      books.forEach(function (b) {
+        b.units.forEach(function (u) {
+          u[1].forEach(function (L) { arr.push([L[0], L[1] || '']); });
+        });
+      });
+      if (arr.length) window.LES[sub] = arr;
+    });
+  }
+
   function buildHtml(sub) {
     var r = booksOf(sub), books = r.books;
     if (!books.length) return '';
@@ -134,17 +150,19 @@
   }
 
   function patchCards() {
+    syncLES();
     var grid = document.getElementById('grid');
-    if (!grid) return;
-    [].slice.call(grid.querySelectorAll('.card')).forEach(function (el) {
-      var id = el.getAttribute('data-sub'), n = countSub(id);
-      if (n <= 0) return;
-      var c = el.querySelector('.cnt');
-      if (!c) return;
-      var q = (window.pool && window.S) ? pool(S.stage, id).length : 0;
-      var txt = q + ' 题 · ' + n + ' 节讲义';
-      if (c.textContent !== txt) c.textContent = txt;
-    });
+    if (grid) {
+      [].slice.call(grid.querySelectorAll('.card')).forEach(function (el) {
+        var id = el.getAttribute('data-sub'), n = countSub(id);
+        if (n <= 0) return;
+        var c = el.querySelector('.cnt');
+        if (!c) return;
+        var q = (window.pool && window.S) ? pool(S.stage, id).length : 0;
+        var txt = q + ' 题 · ' + n + ' 节讲义';
+        if (c.textContent !== txt) c.textContent = txt;
+      });
+    }
     var nc = document.getElementById('nCourse');
     if (nc) { var all = countAll(); if (nc.textContent !== String(all)) nc.textContent = all; }
   }
@@ -155,22 +173,20 @@
   setInterval(function () {
     if (window.showCourse !== myShow) window.showCourse = myShow;
     patchCards();
-  }, 350);
+  }, 400);
 
-  var gridEl = document.getElementById('grid');
-  if (gridEl && window.MutationObserver) {
-    try { new MutationObserver(function () { patchCards(); }).observe(gridEl, { childList: true, subtree: true }); } catch (e) {}
-  } else {
-    var tries = 0, t = setInterval(function () {
-      tries++;
-      var g = document.getElementById('grid');
-      if (g && window.MutationObserver) {
-        try { new MutationObserver(function () { patchCards(); }).observe(g, { childList: true, subtree: true }); } catch (e) {}
-        clearInterval(t);
-      }
-      if (tries > 60) clearInterval(t);
-    }, 500);
+  var attached = false;
+  function attachObserver() {
+    if (attached || !window.MutationObserver) return;
+    var g = document.getElementById('grid');
+    if (!g) return;
+    try {
+      new MutationObserver(function () { syncLES(); }).observe(g, { childList: true, subtree: true });
+      attached = true;
+    } catch (e) {}
   }
+  attachObserver();
+  setInterval(attachObserver, 1000);
 
   patchCards();
 })();
