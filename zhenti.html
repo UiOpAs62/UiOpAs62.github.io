@@ -1,36 +1,37 @@
-<!DOCTYPE html>
-<html lang="zh-CN"><head>
+<!doctype html>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>高考真题 · 近十年成套真卷 · 站内直接做</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#eef3f9;color:#1f2733;font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:40px}
-.ztop{background:linear-gradient(135deg,#14457a,#0f3358);color:#fff;padding:14px 16px 16px}
-.ztop .back{display:inline-block;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:4px 12px;font-size:12.5px;margin-bottom:10px}
-.ztop h1{margin:0;font-size:18px;letter-spacing:.5px}
-.ztop p{margin:6px 0 0;font-size:12px;color:#cfe0f5;line-height:1.6}
-.wrap{max-width:820px;margin:0 auto;padding:12px}
-#ztChips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.ztchip{border:1px solid #d6e2f0;background:#fff;color:#14457a;border-radius:999px;padding:7px 15px;font-size:13.5px;font-family:inherit;cursor:pointer}
-.ztchip.on{background:#a8201d;border-color:#a8201d;color:#fff}
-.zti{font-size:12.5px;color:#6c7787;margin:0 0 10px;line-height:1.6}
-.ztrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:12px 14px;margin:0 0 9px;cursor:pointer;transition:box-shadow .26s,transform .26s}
-.ztrow:active{transform:scale(.995)}
-.ztrow .t{font-size:14.5px;font-weight:600;color:#14457a}
-.ztrow .m{font-size:12px;color:#7b8697;margin-top:2px}
-.ztrow .go{color:#a8201d;font-size:13px;white-space:nowrap}
-.zthd{display:flex;align-items:center;gap:10px;margin:0 0 8px;flex-wrap:wrap}
-.ztback{border:1px solid #d6e2f0;background:#fff;color:#14457a;border-radius:999px;padding:6px 13px;font-size:12.5px;font-family:inherit;cursor:pointer}
-.ztttl{font-size:14px;font-weight:600;color:#14457a}
-.ztip{font-size:12.5px;color:#6c7787;background:#fff;border-left:3px solid #a8201d;border-radius:0 8px 8px 0;padding:9px 12px;margin:0 0 12px;line-height:1.7}
-.zq{background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:13px 14px;margin:0 0 11px}
-.zqh{font-size:12px;color:#8a93a0;margin:0 0 7px}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.ztop{background:linear-gradient(135deg,#14457a,#1d5c9c);color:#fff;padding:16px 18px 18px}
+.ztop .back{color:#dfeaf8;text-decoration:none;font-size:13px}
+.ztop h1{margin:8px 0 6px;font-size:20px;letter-spacing:.3px}
+.ztop p{margin:0;font-size:13px;line-height:1.7;color:#d7e5f6}
+#ztChips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.ztchip{background:#fff;border:1px solid #dbe6f2;color:#14457a;border-radius:999px;padding:8px 16px;font:600 13.5px/1 inherit;cursor:pointer;transition:all .26s}
+.ztchip.on{background:#a8201d;border-color:#a8201d;color:#fff;box-shadow:0 6px 14px rgba(168,32,29,.25)}
+.zti{background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.8;color:#3b4657;margin:0 0 12px;animation:fi .26s ease}
+.ztrow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:13px 15px;margin:0 0 10px;cursor:pointer;transition:all .26s;animation:fi .26s ease}
+.ztrow:hover{border-color:#a8201d;box-shadow:0 8px 20px rgba(20,69,122,.10);transform:translateY(-1px)}
+.ztrow .t{font-size:15px;font-weight:700;color:#14457a}
+.ztrow .m{font-size:12.5px;color:#6c7787;margin-top:4px}
+.ztrow .go{color:#a8201d;font-weight:700;font-size:13.5px;white-space:nowrap}
+.zthd{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.ztback{background:#fff;border:1px solid #dbe6f2;color:#14457a;border-radius:10px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer}
+.ztttl{font-size:15px;font-weight:700;color:#14457a}
+.ztip{background:#f2f7fd;border-left:4px solid #14457a;border-radius:10px;padding:10px 13px;font-size:13px;color:#3b4657;line-height:1.8;margin:0 0 14px}
+.zq{background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:14px 15px;margin:0 0 12px;animation:fi .26s ease}
+.zqh{font-size:12.5px;color:#6c7787;margin:0 0 8px;font-weight:600}
 .zqh b{color:#a8201d}
 .zqs{font-size:14.5px;line-height:1.9;color:#1f2733;white-space:pre-wrap;word-break:break-word}
 .zops{display:flex;flex-direction:column;gap:7px;margin:11px 0 0}
-.zop{text-align:left;background:#f7fafd;border:1px solid #e2eaf4;border-radius:9px;padding:9px 12px;font-size:14px;color:#26303d;font-family:inherit;cursor:pointer;line-height:1.7;word-break:break-word}
+.zop{text-align:left;background:#f7fafd;border:1px solid #e2eaf4;border-radius:9px;padding:9px 12px;font:14px/1.7 inherit;color:#26303d;cursor:pointer;word-break:break-word;transition:all .26s}
 .zop.on{background:#fdeeee;border-color:#a8201d;color:#a8201d;font-weight:600}
 .zin{width:100%;border:1px solid #d6e2f0;border-radius:9px;padding:10px 12px;font:14px/1.7 inherit;color:#1f2733;margin:10px 0 0;resize:vertical}
 .zr{margin:10px 0 0}
@@ -38,17 +39,19 @@ body{margin:0;background:#eef3f9;color:#1f2733;font:15px/1.7 -apple-system,Blink
 .zans.ok{background:#eaf7ee;color:#1d7a3a}
 .zans.no{background:#fdeeee;color:#a8201d}
 .zana{font-size:13.5px;color:#3b4657;background:#fbfcfe;border:1px dashed #e2eaf4;border-radius:8px;padding:10px 12px;margin:8px 0 0;line-height:1.85;white-space:pre-wrap;word-break:break-word}
-.zfoot{margin:14px 0 0}
-.zsubmit{width:100%;background:#a8201d;color:#fff;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
-.zscore{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #a8201d;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;color:#26303d;line-height:1.8}
+.zfoot{margin:16px 0 0}
+.zsubmit{width:100%;background:#a8201d;color:#fff;border:0;border-radius:12px;padding:14px;font:600 15px/1 inherit;cursor:pointer;box-shadow:0 8px 18px rgba(168,32,29,.22)}
+.zscore{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #a8201d;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.8;animation:fi .26s ease}
 .zscore b{color:#a8201d;font-size:17px}
-@media (max-width:420px){.zqs{font-size:14px}.wrap{padding:10px}}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:420px){.zqs{font-size:14px}.wrap{padding:10px}}
 </style>
-</head><body>
+</head>
+<body>
 <div class="ztop">
   <a class="back" href="/index.html">‹ 返回智学 K12 首页</a>
   <h1>高考真题 · 成套真卷 · 站内直接做</h1>
-  <p>九科近十年高考原卷（含答案与解析），不用跳转、不用下载，选中一套就在本页作答，交卷立刻看分和解析。</p>
+  <p>九科十年高考真题（含答案与解析），按「年份 + 卷别」成套、按原卷题号排列，选中一套就在本页作答，交卷立刻看分和解析，不需跳转、不需下载。</p>
 </div>
 <div class="wrap">
   <div id="ztChips"></div>
@@ -57,6 +60,7 @@ body{margin:0;background:#eef3f9;color:#1f2733;font:15px/1.7 -apple-system,Blink
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-<script src="zt.js?v=1"></script>
-<script>window.addEventListener('load',function(){try{zk()}catch(e){document.getElementById('ztList').innerHTML='<div class="zti">加载失败：'+e.message+'</div>'}})</script>
-</body></html>
+<script src="zt.js?v=3"></script>
+<script>window.addEventListener('load',function(){try{window.zk()}catch(e){document.getElementById('ztList').innerHTML='<div class="zti">加载失败：'+(e&&e.message||e)+'</div>'}})</script>
+</body>
+</html>
