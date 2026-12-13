@@ -6,8 +6,8 @@
     senior: ['高一', '高二', '高三']
   };
   var ALIAS = { math: '数学', chinese: '语文', chi: '语文', eng: '英语', english: '英语', phy: '物理', physics: '物理', chem: '化学', bio: '生物', history: '历史', geo: '地理', pol: '政治', politics: '政治' };
-  var cur = {};      // stage|sub -> grade
-  var KW = {};       // sub|grade -> [词]
+  var cur = {};
+  var KW = {};
   var STOP = { '概念': 1, '应用': 1, '复习': 1, '小结': 1, '习题': 1, '探究': 1, '基本': 1, '一般': 1, '简单': 1, '实际': 1, '综合': 1, '初步': 1, '认识': 1, '性质': 1, '运算': 1, '练习': 1, '整理': 1, '单元': 1 };
 
   function st() { try { return (typeof S !== 'undefined' && S.stage) || 'senior'; } catch (e) { return 'senior'; } }
@@ -51,13 +51,14 @@
   function kws(sub, grade) {
     var k = sub + '|' + grade;
     if (KW[k]) return KW[k];
-    var out = [], seen = {};
+    var out = [], seen = {}, found = 0;
     var J = window.JY && window.JY[sub];
     var m = /考点[:：]([^。；]{6,120})|易错[:：]([^。；]{6,120})/g;
     if (J && J.books) {
       for (var i = 0; i < J.books.length; i++) {
         var b = J.books[i];
         if (b.grade !== grade) continue;
+        found++;
         for (var x = 0; x < b.units.length; x++) {
           var les = b.units[x][1];
           for (var y = 0; y < les.length; y++) {
@@ -69,11 +70,26 @@
         }
       }
     }
+    if (!found && window.LXS && window.LXS[sub]) {
+      var L = window.LXS[sub];
+      for (var bk in L) {
+        if (!L.hasOwnProperty(bk) || bk.indexOf(grade) !== 0) continue;
+        var units = L[bk] || [];
+        for (var u = 0; u < units.length; u++) {
+          var ls = units[u][1] || [];
+          for (var v = 0; v < ls.length; v++) {
+            tokens(ls[v][0], out, seen);
+            var t2 = String(ls[v][1] || ''), m2;
+            m.lastIndex = 0;
+            while ((m2 = m.exec(t2))) tokens(m2[1] || m2[2], out, seen);
+          }
+        }
+      }
+    }
     KW[k] = out;
     return out;
   }
 
-  /* —— 用年级关键词过滤随机题 —— */
   function wrapPool() {
     var op = window.pool;
     if (typeof op !== 'function' || op.__gx) return false;
@@ -109,7 +125,6 @@
     return true;
   }
 
-  /* —— 重画年级条 —— */
   function build(bar) {
     var list = gradesFor(), active = cur[key()] || '', i;
     var sig = st() + '#' + list.join(',') + '#' + active;
