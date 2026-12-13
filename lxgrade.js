@@ -174,8 +174,9 @@
       var d = grps[i];
       var sn = d.querySelector('summary span');
       var bk = sn ? sn.textContent : '';
-      var g = gradeOfBook(bk);
-      var ok = !!g && allow.indexOf(g) >= 0 && (!sel || g === sel);
+      var g = gradeOfBook(bk), ok;
+      if (g) ok = allow.indexOf(g) >= 0 && (!sel || g === sel);
+      else ok = (stage === 'senior' && (!sel || sel === '高一'));
       var hide = !ok;
       if (hide && d.style.display !== 'none') { d.style.display = 'none'; changed++; }
       else if (!hide && d.style.display === 'none') { d.style.display = ''; changed++; }
