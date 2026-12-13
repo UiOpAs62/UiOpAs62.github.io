@@ -41,7 +41,7 @@
 <section id="p-paperView" class="hide"><div class="top"><button class="back" id="backPaper">‹ 返回试卷列表</button><h2 id="paperTitle"></h2></div><div id="paperPaper"></div></section>
 <section id="p-wrong" class="hide"><h2>错题本</h2><div id="wrongBody"></div></section>
 <section id="p-video" class="hide">
-<div class="vhint">点「▶ 看课」即在新标签打开该课时的名师课堂，其余标签不关、本页仍在本站；看完全部关闭那个新标签，就回到这里。（国家平台打不开时点「B站」）</div>
+<div class="vhint">点「▶ 看课」会在新标签打开该课时的名师课堂，本站不关；看完关掉那个新标签，就回到这里。国家平台打不开时点「B站」。</div>
 <div class="seg" id="vSeg"><button class="on" data-s="primary">小学</button><button data-s="junior">初中</button><button data-s="senior">高中</button></div>
 <div id="vSubj"></div>
 <div id="vBody"></div>
@@ -86,7 +86,7 @@ function loadV(){
  var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js'];
  (function one(k){
   if(k>=V.length)return;
-  var s=document.createElement('script');s.src=B+V[k];
+  var s=document.createElement('script');s.src=V[k]+'?v=2';
   s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
   document.body.appendChild(s);
  })(0);
