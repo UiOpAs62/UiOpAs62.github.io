@@ -1,5 +1,8 @@
-<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>站内讲义 · 小学到高中</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f8fb;color:#1c2733;line-height:1.75}
@@ -24,59 +27,111 @@ details[open]>summary:before{content:"▾ "}
 .les details{background:#fcfdff}
 .txt{padding:2px 14px 14px;font-size:14px;color:#33404f}
 .note{font-size:13px;color:#68758a;background:#fff;border:1px dashed #cfdcea;border-radius:10px;padding:10px 12px}
-</style></head><body>
+</style>
+</head>
+<body>
 <header><h1>站内讲义</h1><a class="back" href="./index.html">← 返回首页</a></header>
 <div class="wrap">
-<div class="bar" id="subBar"></div>
-<div class="bar" id="gradeBar"></div>
-<div id="body"><p class="note">正在加载讲义…</p></div>
-<p class="note">讲义按「学科 → 年级 → 册 → 单元/章 → 课」逐节展开，每节含知识梳理、易错点与考点；每页右上可返回首页。已完成：高中语文、数学、英语、物理、化学、生物、政治、历史、地理必修；小学数学全 12 册。初中与小学其他学科在持续补齐。</p>
+  <p class="note" id="sum">正在加载讲义…</p>
+  <div class="bar" id="subBar"></div>
+  <div class="bar" id="gradeBar"></div>
+  <div id="body"></div>
+  <p class="note" style="margin-top:14px">说明：按「学科 → 年级 → 册 → 单元/章 → 课」逐节展开，每节含知识梳理、易错点与考点。小学数学已完成人教 2024 审定新教材全 12 册，其余学科逐步补齐。</p>
 </div>
+<script src="/lxvrun.js?v=31"></script>
 <script>
-(function(){
- var FS=[],v=4;
- for(var k=1;k<=20;k++)FS.push('jy'+k+'.js');
- var i=0;
- function next(){
-  if(i>=FS.length){boot();return;}
-  var s=document.createElement('script');
-  s.src=FS[i++]+'?v='+v;
-  s.onload=next;s.onerror=next;
-  document.head.appendChild(s);
- }
- next();
- function boot(){
-  var JY=window.JY||{},SUB=Object.keys(JY),curSub=SUB[0]||'',curG='';
-  function books(){var b=(JY[curSub]||{}).books||[];return curG?b.filter(function(x){return x.grade===curG}):b}
-  function render(){
-   var sb=document.getElementById('subBar');
-   if(!SUB.length){document.getElementById('body').innerHTML='<p class="note">讲义数据未加载成功，请刷新重试。</p>';return}
-   sb.innerHTML=SUB.map(function(s){return '<button class="chip'+(s===curSub?' on':'')+'" data-s="'+s+'">'+s+'</button>'}).join('');
-   var gs={};(JY[curSub]||{}).books&&JY[curSub].books.forEach(function(b){gs[b.grade]=1});
-   var gb=document.getElementById('gradeBar');
-   gb.innerHTML='<button class="chip'+(curG===''?' on':'')+'" data-g="">全部年级</button>'+Object.keys(gs).map(function(g){return '<button class="chip'+(g===curG?' on':'')+'" data-g="'+g+'">'+g+'</button>'}).join('');
-   var b=books(),h='',lastG='';
-   b.forEach(function(bk){
-    if(bk.grade!==lastG){h+='<div class="grade">'+bk.grade+'</div>';lastG=bk.grade}
-    var n=0;bk.units.forEach(function(u){n+=u[1].length});
-    h+='<details class="unit" open><summary>'+bk.book+'（'+bk.units.length+' 个单元/章，'+n+' 节）</summary>';
-    bk.units.forEach(function(u){
-     h+='<details><summary>'+u[0]+'（'+u[1].length+' 节）</summary><div class="les">';
-     u[1].forEach(function(L){h+='<details class="les"><summary>'+L[0]+'</summary><div class="txt">'+L[1]+'</div></details>'});
-     h+='</div></details>';
+(function () {
+  var ORDER = ['语文','数学','英语','物理','化学','生物','政治','历史','地理','科学','道法'];
+  var GORD = ['一年级','二年级','三年级','四年级','五年级','六年级','七年级','八年级','九年级','高一','高二','高三'];
+  var curSub = '', curG = '', tries = 0;
+  function JY() { return window.JY || {}; }
+  function subs() {
+    var j = JY(), k = [];
+    Object.keys(j).forEach(function (s) { if (j[s] && j[s].books && j[s].books.length) k.push(s); });
+    k.sort(function (a, b) {
+      var i = ORDER.indexOf(a), n = ORDER.indexOf(b);
+      if (i < 0) i = 99; if (n < 0) n = 99;
+      return i - n || a.localeCompare(b);
     });
-    h+='</details>';
-   });
-   document.getElementById('body').innerHTML=h||'<p class="note">该部分讲义正在补齐。</p>';
+    return k;
   }
-  document.addEventListener('click',function(e){
-   var t=e.target;if(!t.classList||!t.classList.contains('chip'))return;
-   if(t.dataset.s){curSub=t.dataset.s;curG=''}
-   if(t.dataset.g!==undefined){curG=t.dataset.g}
-   render();
+  function booksOf(s) {
+    var b = (JY()[s] || {}).books || [], map = {}, out = [];
+    b.forEach(function (x) {
+      if (!x) return;
+      var c = 0; (x.units || []).forEach(function (u) { c += (u[1] || []).length; });
+      var key = x.book || '';
+      if (!(key in map) || c > map[key].c) map[key] = { c: c, b: x };
+    });
+    Object.keys(map).forEach(function (k) { out.push(map[k].b); });
+    out.sort(function (x, y) {
+      var i = GORD.indexOf(x.grade), n = GORD.indexOf(y.grade);
+      if (i < 0) i = 99; if (n < 0) n = 99;
+      return i - n || String(x.book).localeCompare(String(y.book), 'zh');
+    });
+    return curG ? out.filter(function (x) { return x.grade === curG; }) : out;
+  }
+  function countOf(s) {
+    var n = 0;
+    booksOf.call(null, s);
+    ((JY()[s] || {}).books || []).forEach(function () {});
+    return n;
+  }
+  function stat() {
+    var ss = subs(), books = 0, les = 0;
+    ss.forEach(function (s) {
+      var map = {};
+      ((JY()[s] || {}).books || []).forEach(function (x) {
+        if (!x) return;
+        var c = 0; (x.units || []).forEach(function (u) { c += (u[1] || []).length; });
+        var key = x.book || '';
+        if (!(key in map) || c > map[key]) map[key] = c;
+      });
+      Object.keys(map).forEach(function (k) { books++; les += map[k]; });
+    });
+    document.getElementById('sum').textContent = '已加载 ' + ss.length + ' 个学科、' + books + ' 册、共 ' + les + ' 节讲义。';
+  }
+  function render() {
+    var ss = subs();
+    if (!ss.length) return;
+    if (!curSub || ss.indexOf(curSub) < 0) curSub = ss[0];
+    var sb = document.getElementById('subBar');
+    sb.innerHTML = ss.map(function (s) { return '<button class="chip' + (s === curSub ? ' on' : '') + '" data-s="' + s + '">' + s + '</button>'; }).join('');
+    var gs = {};
+    ((JY()[curSub] || {}).books || []).forEach(function (b) { if (b && b.grade) gs[b.grade] = 1; });
+    var gl = Object.keys(gs).sort(function (a, b) { return GORD.indexOf(a) - GORD.indexOf(b); });
+    document.getElementById('gradeBar').innerHTML =
+      '<button class="chip' + (curG === '' ? ' on' : '') + '" data-g="">全部年级</button>' +
+      gl.map(function (g) { return '<button class="chip' + (g === curG ? ' on' : '') + '" data-g="' + g + '">' + g + '</button>'; }).join('');
+    var list = booksOf(curSub), h = '', lastG = '';
+    list.forEach(function (bk) {
+      if (bk.grade !== lastG) { h += '<div class="grade">' + bk.grade + '</div>'; lastG = bk.grade; }
+      var n = 0; (bk.units || []).forEach(function (u) { n += (u[1] || []).length; });
+      h += '<details class="unit" open><summary>' + bk.book + '（' + (bk.units || []).length + ' 个单元/章，' + n + ' 节）</summary>';
+      (bk.units || []).forEach(function (u) {
+        h += '<details><summary>' + u[0] + '（' + (u[1] || []).length + ' 节）</summary><div class="les">';
+        (u[1] || []).forEach(function (L) { h += '<details class="les"><summary>' + L[0] + '</summary><div class="txt">' + (L[1] || '') + '</div></details>'; });
+        h += '</div></details>';
+      });
+      h += '</details>';
+    });
+    document.getElementById('body').innerHTML = h || '<p class="note">该学科讲义正在补齐。</p>';
+    stat();
+    var a = document.getElementById('lxjya');
+    if (a) a.style.display = 'none';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('chip')) return;
+    if (t.dataset.s) { curSub = t.dataset.s; curG = ''; render(); }
+    else if (t.dataset.g !== undefined) { curG = t.dataset.g; render(); }
   });
-  render();
- }
+  function wait() {
+    if (subs().length || tries > 80) { render(); return; }
+    tries++; setTimeout(wait, 250);
+  }
+  wait();
 })();
 </script>
-</body></html>
+</body>
+</html>
