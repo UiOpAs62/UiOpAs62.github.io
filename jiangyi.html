@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>站内讲义 · 小学到高中</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f8fb;color:#1c2733;line-height:1.75}
+header{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #e3e9f2;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:16px;margin:0;color:#14457a;font-weight:700}
+.back{margin-left:auto;text-decoration:none;font-size:13px;color:#14457a;border:1px solid #cfdcea;border-radius:8px;padding:5px 10px;transition:.26s}
+.back:hover{background:#14457a;color:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid #cfdcea;background:#fff;color:#14457a;border-radius:20px;padding:5px 12px;font-size:13px;cursor:pointer;transition:.26s}
+.chip.on{background:#14457a;color:#fff;border-color:#14457a}
+.grade{margin:18px 0 8px;font-size:15px;color:#a8201d;font-weight:700;border-left:4px solid #a8201d;padding-left:8px}
+details{background:#fff;border:1px solid #e3e9f2;border-radius:10px;margin-bottom:8px;transition:.26s}
+details[open]{box-shadow:0 2px 10px rgba(20,69,122,.07)}
+summary{cursor:pointer;padding:11px 14px;font-size:14px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸ ";color:#a8201d;font-weight:700}
+details[open]>summary:before{content:"▾ "}
+.unit>summary{color:#14457a;background:#f2f6fb;border-radius:10px 10px 0 0}
+.les{margin:0 0 8px;padding:0 14px}
+.les summary{font-weight:500;color:#233;border-top:1px dashed #e3e9f2}
+.txt{padding:2px 14px 14px;font-size:14px;color:#33404f}
+.txt b{color:#a8201d}
+.note{font-size:13px;color:#68758a;background:#fff;border:1px dashed #cfdcea;border-radius:10px;padding:10px 12px}
+</style></head><body>
+<header><h1>站内讲义</h1><a class="back" href="./index.html">← 返回首页</a></header>
+<div class="wrap">
+<div class="bar" id="subBar"></div>
+<div class="bar" id="gradeBar"></div>
+<div id="body"></div>
+<p class="note">说明：讲义按「学科 → 年级 → 册 → 单元 → 课」逐节展开，每节含内容梳理、写法与考点。当前上线：高中数学（5 册 73 节）、小学数学（12 册 259 节）、高中语文必修上册（8 单元 30 节）。</p>
+</div>
+<script src="./jy1.js?v=1"></script>
+<script>
+var JY=window.JY||{},SUB=Object.keys(JY),curSub=SUB[0]||'',curG='';
+var GB=['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
+function books(){var b=(JY[curSub]||{}).books||[];return curG?b.filter(function(x){return x.grade===curG}):b}
+function render(){
+ var sb=document.getElementById('subBar');sb.innerHTML=SUB.map(function(s){return '<button class="chip'+(s===curSub?' on':'')+'" data-s="'+s+'">'+s+'</button>'}).join('');
+ var gs={};(JY[curSub]||{}).books&&JY[curSub].books.forEach(function(b){gs[b.grade]=1});
+ var gb=document.getElementById('gradeBar');gb.innerHTML='<button class="chip'+(curG===''?' on':'')+'" data-g="">全部年级</button>'+Object.keys(gs).map(function(g){return '<button class="chip'+(g===curG?' on':'')+'" data-g="'+g+'">'+g+'</button>'}).join('');
+ var b=books(),h='',lastG='';
+ b.forEach(function(bk){
+  if(bk.grade!==lastG){h+='<div class="grade">'+bk.grade+'</div>';lastG=bk.grade}
+  (bk.units||[]).forEach(function(u){
+   h+='<details class="unit"><summary>'+bk.book+' · '+u[0]+'（'+u[1].length+' 节）</summary><div class="les">';
+   u[1].forEach(function(L){h+='<details class="les"><summary>'+L[0]+'</summary><div class="txt">'+L[1]+'</div></details>'});
+   h+='</div></details>';
+  });
+ });
+ document.getElementById('body').innerHTML=h||'<p class="note">该部分讲义正在补齐。</p>';
+}
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t.classList.contains('chip'))return;
+ if(t.dataset.s){curSub=t.dataset.s;curG=''}
+ if(t.dataset.g!==undefined){curG=t.dataset.g}
+ render();
+});
+render();
+</script>
+</body></html>
