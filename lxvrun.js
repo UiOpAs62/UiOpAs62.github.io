@@ -1,6 +1,6 @@
 /* lxvrun.js — 并行加载讲义数据 + 浏览器缓存复用 */
 (function () {
-  var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js'];
+  var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js'];
   var UI = ['lxvid.js','lxjyui.js'];
 
   function one(f, cb) {
