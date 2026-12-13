@@ -1,4 +1,4 @@
-var FS=['sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','lxvid.js'];
+var FS=['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','lxvid.js'];
 var __i=0;
 (function nx(){
   if(__i>=FS.length){ if(window.vBuild){try{window.vBuild()}catch(e){}}
