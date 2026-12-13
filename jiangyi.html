@@ -30,15 +30,17 @@ details[open]>summary:before{content:"▾ "}
 <div class="bar" id="subBar"></div>
 <div class="bar" id="gradeBar"></div>
 <div id="body"><p class="note">正在加载讲义…</p></div>
-<p class="note">讲义按「学科 → 年级 → 册 → 单元/章 → 课」逐节展开，每节含知识梳理、易错点与考点。目前教材：高中语文必修上册、高中生物必修1、高中物理必修一、高中化学必修一；数学见视频课页（小学 12 册 / 高中 5 册）。其余学科持续补齐。</p>
+<p class="note">讲义按「学科 → 年级 → 册 → 单元/章 → 课」逐节展开，每节含知识梳理、易错点与考点；每页右上可返回首页。已完成：高中语文、数学、英语、物理、化学、生物、政治、历史、地理必修；小学数学全 12 册。初中与小学其他学科在持续补齐。</p>
 </div>
 <script>
 (function(){
- var FS=['jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js'],i=0;
+ var FS=[],v=4;
+ for(var k=1;k<=20;k++)FS.push('jy'+k+'.js');
+ var i=0;
  function next(){
   if(i>=FS.length){boot();return;}
   var s=document.createElement('script');
-  s.src=FS[i++]+'?v=3';
+  s.src=FS[i++]+'?v='+v;
   s.onload=next;s.onerror=next;
   document.head.appendChild(s);
  }
@@ -48,6 +50,7 @@ details[open]>summary:before{content:"▾ "}
   function books(){var b=(JY[curSub]||{}).books||[];return curG?b.filter(function(x){return x.grade===curG}):b}
   function render(){
    var sb=document.getElementById('subBar');
+   if(!SUB.length){document.getElementById('body').innerHTML='<p class="note">讲义数据未加载成功，请刷新重试。</p>';return}
    sb.innerHTML=SUB.map(function(s){return '<button class="chip'+(s===curSub?' on':'')+'" data-s="'+s+'">'+s+'</button>'}).join('');
    var gs={};(JY[curSub]||{}).books&&JY[curSub].books.forEach(function(b){gs[b.grade]=1});
    var gb=document.getElementById('gradeBar');
