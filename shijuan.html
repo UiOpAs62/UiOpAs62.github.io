@@ -34,10 +34,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .q{border:1px solid #e6ecf5;border-radius:10px;padding:12px;margin:10px 0;animation:fi .26s ease both}
 .q .qn{font-size:12px;color:#a8201d;font-weight:600}
 .q .qm{font-size:13px;margin:6px 0;line-height:1.7;color:#33455c}
-.q .match{font-size:12px;color:#14457a;margin:4px 0}
+.q .match{font-size:12px;color:#14457a;margin:4px 0;line-height:1.8}
 .q .ana{font-size:13px;line-height:1.75;background:#f8fafd;border-left:3px solid #14457a;padding:8px 10px;border-radius:6px;margin-top:6px}
 .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#eef4ff;color:#14457a;margin-right:6px}
 .badge.red{background:#fdeeec;color:#a8201d}
+.hit{color:#a8201d;font-weight:600}
 footer{text-align:center;font-size:12px;color:#8a97a8;padding:20px}
 a.back{display:inline-block;font-size:13px;color:#14457a;text-decoration:none;margin-bottom:10px}
 </style>
@@ -45,7 +46,7 @@ a.back{display:inline-block;font-size:13px;color:#14457a;text-decoration:none;ma
 <body>
 <header>
   <h1>试卷扫描 · 知识点弱项分析</h1>
-  <p>上传试卷照片或粘贴题目文本，自动对到站内 1400+ 节讲义的知识点，给出弱项排序与错题解析</p>
+  <p>上传试卷照片或粘帖题目文本，自动对到站内 1400+ 节讲义的知识点，给出弱项排序与错题解析</p>
 </header>
 <div class="wrap">
   <a class="back" href="./index.html">← 返回首页</a>
@@ -59,13 +60,13 @@ a.back{display:inline-block;font-size:13px;color:#14457a;text-decoration:none;ma
       <button id="ocr" class="ghost">在线识别图片文字</button>
       <span id="ocrTip" class="tip"></span>
     </div>
-    <div class="tip">识别不完整时可直接在下方文本框里改，也可不传图、直接手打题目。格式建议一题一行，如：<br>
+    <div class="tip">识别不完整时可直接在下方文本框里改。建议一题一行，如：<br>
       3. 下列各数中是无理数的是（ ） A.-2 B.π C.0.5 D.1/3</div>
-    <textarea id="txt" placeholder="在此粘贴或修改试卷题目文本，一题一行…"></textarea>
+    <textarea id="txt" placeholder="在此粘帖或修改试卷题目文本，一题一行…"></textarea>
   </div>
 
   <div class="card">
-    <h2>2。选择学科与年级（用于限定匹配范围）</h2>
+    <h2>2。选择学科与年级（建议选准，可大幅提高命中准确度）</h2>
     <select id="subj"><option value="">全部学科</option></select>
     <select id="grade"><option value="">全部年级</option></select>
     <button class="red" id="go">开始分析</button>
@@ -75,7 +76,7 @@ a.back{display:inline-block;font-size:13px;color:#14457a;text-decoration:none;ma
   <div class="card" id="weakCard" style="display:none">
     <h2>3。知识点弱项分析</h2>
     <div id="weak"></div>
-    <div class="tip">计分说明：题目关键词命中某节课讲义的「考点/易错」表述越多，得分越高；得分靠前的就是本次试卷暴露的弱项知识点。</div>
+    <div class="tip">计分：题干与某节讲义的「标题、考点、正文」最长公共片段越长、命中处越多，得分越高。得分靠前的章节就是本次试卷暴露的弱项。</div>
   </div>
 
   <div class="card" id="qCard" style="display:none">
@@ -98,13 +99,18 @@ function loadSeq(list,done){
     var f=list[i++];
     var s=document.createElement('script');
     s.src='./'+f;
-    s.onload=next;
-    s.onerror=function(){next();};
+    s.onload=next; s.onerror=function(){next();};
     document.head.appendChild(s);
   })();
 }
 
-var LESSONS=[];   /* {sub,book,grade,ch,title,text,tag} */
+var LESSONS=[];
+var STOP=['下列','以下','关于','说法','正确','错误','的是','一项','小题','选择','填空','已知','如图','可以','不能','应当','要求','的是'];
+function clean(s){
+  s=String(s||'').replace(/[\s，。、；“”"'（）()【】\[\]？?！!：:；;·.,\/\\|—－-]/g,'');
+  STOP.forEach(function(w){while(s.indexOf(w)>=0)s=s.split(w).join('');});
+  return s;
+}
 function buildIndex(){
   var J=window.JY||{};
   Object.keys(J).forEach(function(sub){
@@ -113,91 +119,99 @@ function buildIndex(){
         (u[1]||[]).forEach(function(L){
           var t=String(L[1]||'');
           var tag='';
-          var m=t.match(/考点[：:]([^。]*)/); if(m) tag+=m[1];
-          var e=t.match(/易错[：:]([^。]*)/); if(e) tag+=' '+e[1];
-          LESSONS.push({sub:sub,book:b.book,grade:b.grade,ch:u[0],title:L[0],text:t,tag:tag||t.slice(0,60)});
+          var m=t.match(/考点[：:]([^。]*)/); if(m)tag+=m[1];
+          var e=t.match(/易错[：:]([^。]*)/); if(e)tag+=' '+e[1];
+          LESSONS.push({sub:sub,book:b.book,grade:b.grade,ch:u[0],title:L[0],text:t,tag:tag,ct:clean(L[0]),cg:clean(tag),cx:clean(t)});
         });
       });
     });
   });
 }
 
-function grams(s,len){
-  var out={},i,c;
-  s=String(s||'').replace(/[\s，。、；“”"'（）()？?！!：:；;]/g,'');
-  for(i=0;i+len<=s.length;i++){c=s.substr(i,len);out[c]=1;}
-  return out;
+/* 最长公共子串 */
+function lcs(a,b,max){
+  if(!a||!b)return '';
+  if(a.length>260)a=a.slice(0,260);
+  if(b.length>400)b=b.slice(0,400);
+  var i,j,best=0,endi=0,prev=new Array(b.length+1);
+  for(i=0;i<=b.length;i++)prev[i]=0;
+  for(i=1;i<=a.length;i++){
+    var cur=new Array(b.length+1);cur[0]=0;
+    for(j=1;j<=b.length;j++){
+      if(a.charAt(i-1)===b.charAt(j-1)){
+        cur[j]=(prev[j-1]||0)+1;
+        if(cur[j]>best){best=cur[j];endi=i;}
+      } else cur[j]=0;
+    }
+    prev=cur;
+    if(max&&best>=max)break;
+  }
+  return best? a.substr(endi-best,best):'';
 }
-function scoreLesson(L,qset,qtext){
-  var sc=0,k;
-  var tg=grams(L.title,2);
-  for(k in tg){ if(qset[k]) sc+=6; }
-  var tp=grams(L.tag,3);
-  for(k in tp){ if(qset[k]) sc+=2; }
-  var tx=grams(L.text,4);
-  for(k in tx){ if(qset[k]) sc+=1; }
-  return sc;
+
+function scoreL(L,q){
+  var h1=lcs(q,L.ct),h2=lcs(q,L.cg),h3=lcs(q,L.cx);
+  var s=0;
+  if(h1.length>=3) s+=h1.length*h1.length*4;
+  if(h2.length>=3) s+=h2.length*h2.length*2;
+  if(h3.length>=4) s+=h3.length*3;
+  return {s:s,hit:(h1.length>=3?h1:(h2.length>=3?h2:h3))};
 }
 
 function analyze(){
   var txt=document.getElementById('txt').value||'';
   var sub=document.getElementById('subj').value;
   var gr=document.getElementById('grade').value;
-  if(!txt.trim()){alert('请先上传识别或粘贴题目文本');return;}
-  var qset=grams(txt,2),q3=grams(txt,3);
-  for(var k in q3) qset[k]=1;
-
+  if(!txt.trim()){alert('请先上传识别或粘帖题目文本');return;}
   var pool=LESSONS.filter(function(L){
-    if(sub&&L.sub!==sub) return false;
-    if(gr&&L.grade!==gr) return false;
+    if(sub&&L.sub!==sub)return false;
+    if(gr&&L.grade!==gr)return false;
     return true;
   });
-  var scored=pool.map(function(L){return {L:L,s:scoreLesson(L,qset,txt)};}).filter(function(x){return x.s>0;});
-  scored.sort(function(a,b){return b.s-a.s;});
 
-  /* 弱项：按学科+章节聚合 */
-  var agg={};
-  scored.slice(0,80).forEach(function(x){
-    var key=x.L.sub+' · '+x.L.book+' · '+x.L.ch;
-    agg[key]=(agg[key]||0)+x.s;
+  var lines=txt.split(/\n+/).map(function(s){return s.trim();}).filter(function(s){return s.length>5;});
+  var used={},qhtml='',cnt=0,hitTotal=0;
+
+  lines.forEach(function(line,idx){
+    if(cnt>=15)return;
+    var q=clean(line);
+    var cand=[];
+    pool.forEach(function(L){
+      var r=scoreL(L,q);
+      if(r.s>0) cand.push({L:L,s:r.s,hit:r.hit});
+    });
+    cand.sort(function(a,b){return b.s-a.s;});
+    if(!cand.length||cand[0].s<30) return;
+    cnt++; hitTotal+=1;
+    var top=cand.slice(0,3);
+    var best=top[0];
+    used[best.L.sub+' · '+best.L.book+' · '+best.L.ch]=(used[best.L.sub+' · '+best.L.book+' · '+best.L.ch]||0)+best.s;
+    var alt=top.slice(1).map(function(x){return x.L.title+'(相关度 '+x.s+')';}).join('；');
+    qhtml+='<div class="q"><div class="qn">第 '+(idx+1)+' 行题</div>'+
+      '<div class="qm">'+line.replace(/</g,'&lt;').slice(0,200)+'</div>'+
+      '<div class="match"><span class="badge">'+best.L.sub+'</span><span class="badge">'+best.L.grade+'</span>'+
+      '<span class="badge red">'+best.L.title+'</span>命中「<span class="hit">'+best.hit+'</span>」（相关度 '+best.s+'）<br>'+
+      '所属：'+best.L.book+' · '+best.L.ch+(alt?'<br>次优候选：'+alt:'')+'</div>'+
+      '<div class="ana"><b>错因/考点解析：</b>'+best.L.text+'</div></div>';
   });
-  var arr=Object.keys(agg).map(function(k){return {k:k,v:agg[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,8);
-  var max=arr.length?arr[0].v:1;
-  var html='<div class="bars">';
-  if(!arr.length){html+='<p class="tip">没有命中任何知识点。请检查是否选错学科/年级，或文本识别质量太差。</p>';}
+
+  var arr=Object.keys(used).map(function(k){return {k:k,v:used[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,8);
+  var max=arr.length?arr[0].v:1,h='<div class="bars">';
+  if(!arr.length) h+='<p class="tip">没有命中任何知识点。请确认选了正确的学科/年级，或题目文本太少（建议一题一行、把概念名称写全）。</p>';
   arr.forEach(function(a,i){
-    html+='<div class="bar"><div class="lb"><span>'+(i+1)+'. '+a.k+'</span><span>'+a.v+' 分</span></div>'+
-      '<div class="tr"><div class="fl" style="width:'+Math.round(a.v/max*100)+'%"></div></div></div>';
+    h+='<div class="bar"><div class="lb"><span>'+(i+1)+'. '+a.k+'</span><span>'+a.v+' 分</span></div><div class="tr"><div class="fl" style="width:'+Math.round(a.v/max*100)+'%"></div></div></div>';
   });
-  html+='</div>';
-  html+='<p class="tip">建议：先按上面排序从前两项开始，在「视频课」页展开对应章节的讲义重读「易错」与「考点」，再做同章练习。</p>';
-  document.getElementById('weak').innerHTML=html;
+  h+='</div><p class="tip">建议：从前两项开始，在「视频课」页展开对应章节重读「易错」与「考点」，再做同章练习；连续两次都排在前面的章节，就是需要专题补的弱项。</p>';
+  document.getElementById('weak').innerHTML=h;
   document.getElementById('weakCard').style.display='block';
 
-  /* 逐题解析 */
-  var lines=txt.split(/\n+/).map(function(s){return s.trim();}).filter(function(s){return s.length>6;});
-  var qhtml='',cnt=0;
-  lines.forEach(function(line,idx){
-    if(cnt>=12) return;
-    var set=grams(line,2),s3=grams(line,3); for(var k in s3) set[k]=1;
-    var best=null;
-    pool.forEach(function(L){var s=scoreLesson(L,set,line);if(!best||s>best.s)best={L:L,s:s};});
-    if(!best||best.s<4) return;
-    cnt++;
-    qhtml+='<div class="q"><div class="qn">第 '+(idx+1)+' 行题</div>'+
-      '<div class="qm">'+line.replace(/</g,'&lt;').slice(0,180)+'</div>'+
-      '<div class="match"><span class="badge">'+best.L.sub+'</span><span class="badge">'+best.L.grade+'</span>'+
-      '<span class="badge red">'+best.L.book+' · '+best.L.ch+'</span>对应讲义：'+best.L.title+'</div>'+
-      '<div class="ana"><b>解析：</b>'+best.L.text+'</div></div>';
-  });
-  if(!cnt) qhtml='<p class="tip">未能把单题对到具体讲义，试试每行只写一道题、并把题干关键词（概念名称、公式、人名、结论）写全。</p>';
+  if(!qhtml) qhtml='<p class="tip">单题没能稳定对到具体讲义。试试：①每行只写一道题；②把学科和年级选准；③把题干里的概念名称保留（如“一次函数”“牛顿第一定律”）。</p>';
   document.getElementById('qs').innerHTML=qhtml;
   document.getElementById('qCard').style.display='block';
-  document.getElementById('stat').textContent='已索引 '+LESSONS.length+' 节讲义，命中 '+scored.length+' 节';
+  document.getElementById('stat').textContent='已索引 '+LESSONS.length+' 节讲义；本次定位 '+hitTotal+' 道题';
   document.getElementById('weakCard').scrollIntoView({behavior:'smooth'});
 }
 
-/* 图片处理 */
 var imgs=[];
 function addFiles(fs){
   Array.prototype.forEach.call(fs,function(f){
@@ -206,9 +220,7 @@ function addFiles(fs){
     r.readAsDataURL(f);
   });
 }
-function render(){
-  document.getElementById('thumbs').innerHTML=imgs.map(function(s){return '<img src="'+s+'">';}).join('');
-}
+function render(){document.getElementById('thumbs').innerHTML=imgs.map(function(s){return '<img src="'+s+'">';}).join('');}
 document.getElementById('drop').onclick=function(){document.getElementById('file').click();};
 document.getElementById('file').onchange=function(e){addFiles(e.target.files);};
 ['dragover','dragenter'].forEach(function(ev){document.getElementById('drop').addEventListener(ev,function(e){e.preventDefault();});});
@@ -223,16 +235,10 @@ document.getElementById('ocr').onclick=function(){
   s.onload=function(){
     tip.textContent='正在识别 '+imgs.length+' 张图片…';
     (function step(i,acc){
-      if(i>=imgs.length){
-        document.getElementById('txt').value=acc;
-        tip.textContent='识别完成，可在上面文本框里修正后点“开始分析”';
-        return;
-      }
-      Tesseract.recognize(imgs[i],'chi_sim',{logger:function(m){if(m.status==='recognizing text'){tip.textContent='第 '+(i+1)+' 张：'+Math.round(m.progress*100)+'%';}}}).then(function(r){
-        step(i+1,acc+(r.data.text||'')+'\n');
-      }).catch(function(){
-        step(i+1,acc+'\n');
-      });
+      if(i>=imgs.length){document.getElementById('txt').value=acc;tip.textContent='识别完成，可在文本框修正后点“开始分析”';return;}
+      Tesseract.recognize(imgs[i],'chi_sim',{logger:function(m){if(m.status==='recognizing text')tip.textContent='第 '+(i+1)+' 张：'+Math.round(m.progress*100)+'%';}})
+        .then(function(r){step(i+1,acc+(r.data.text||'')+'\n');})
+        .catch(function(){step(i+1,acc+'\n');});
     })(0,'');
   };
   s.onerror=function(){tip.textContent='识别引擎加载失败（网络受限）。请直接在文本框里手打题目，分析功能照样可用。';};
