@@ -1,15 +1,11 @@
-/* lxvid.js — 视频课页：按页面选中学段/学科渲染，并防止被其它脚本清空 */
+/* lxvid.js — 视频课页：按选中学段/学科渲染讲义，并持续掌回内容区 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var XORDER = ['一年级上册','一年级下册','二年级上册','二年级下册','三年级上册','三年级下册','四年级上册','四年级下册','五年级上册','五年级下册','六年级上册','六年级下册'];
   var HORDER = ['必修第一册','必修第二册','选择性必修第一册','选择性必修第二册','选择性必修第三册'];
   var HGRADE = {'必修第一册':'高一','必修第二册':'高一','选择性必修第一册':'高二','选择性必修第二册':'高二','选择性必修第三册':'高三'};
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
-  var POOL = {
-    senior: ['高一','高二','高三'],
-    junior: ['七年级','八年级','九年级'],
-    primary: ['一年级','二年级','三年级','四年级','五年级','六年级']
-  };
+  var POOL = { senior: ['高一','高二','高三'], junior: ['七年级','八年级','九年级'], primary: ['一年级','二年级','三年级','四年级','五年级','六年级'] };
   var SNAME = { primary: '小学', junior: '初中', senior: '高中' };
 
   function norm(s) {
@@ -66,17 +62,21 @@
     return h + '</details>';
   }
 
-  function jyRender(box, sub, st) {
-    var JY = window.JY || {};
-    var all = (JY[sub] || {}).books || [];
-    if (!all.length) return false;
-    var allow = POOL[st] || [];
-    var seen = {}, books = [];
+  function jyBooksFor(sub, st) {
+    var all = ((window.JY || {})[sub] || {}).books || [];
+    var allow = POOL[st] || [], seen = {}, out = [];
     all.forEach(function (b) {
       if (allow.indexOf(b.grade) < 0) return;
       var k = (b.book || '') + '|' + (b.grade || '');
-      if (seen[k]) return; seen[k] = 1; books.push(b);
+      if (seen[k]) return; seen[k] = 1; out.push(b);
     });
+    return out;
+  }
+
+  function jyRender(box, sub, st) {
+    var all = ((window.JY || {})[sub] || {}).books || [];
+    if (!all.length) return false;
+    var books = jyBooksFor(sub, st);
     if (!books.length) {
       box.innerHTML = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '的讲义正在编写中。' + esc(sub) + '目前上线的是高中部分，可切到「高中」查看。</p>';
       box.setAttribute('data-lx', '1');
@@ -179,8 +179,9 @@
     if (!box) return;
     var s = selState();
     var key = s.st + '|' + s.sub + '|' + (window.JY ? Object.keys(window.JY).length : 0);
-    var empty = box.childElementCount === 0;
-    if (key !== lastKey || box.getAttribute('data-lx') !== '1' || empty) {
+    var expectJy = jyBooksFor(s.sub, s.st).length > 0;
+    var lost = expectJy && !box.querySelector('.jytxt');
+    if (key !== lastKey || box.getAttribute('data-lx') !== '1' || box.childElementCount === 0 || lost) {
       lastKey = key;
       try { vBuild(); } catch (e) {}
     }
