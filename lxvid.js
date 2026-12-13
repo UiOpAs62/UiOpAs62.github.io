@@ -1,10 +1,16 @@
-/* lxvid.js — 视频课页：按页面上选中的学段/学科渲染，每课一视频 + 同节讲义 */
+/* lxvid.js — 视频课页：按页面上选中的学段/学科渲染，学段不匹配时不再串到其他年级 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var XORDER = ['一年级上册','一年级下册','二年级上册','二年级下册','三年级上册','三年级下册','四年级上册','四年级下册','五年级上册','五年级下册','六年级上册','六年级下册'];
   var HORDER = ['必修第一册','必修第二册','选择性必修第一册','选择性必修第二册','选择性必修第三册'];
   var HGRADE = {'必修第一册':'高一','必修第二册':'高一','选择性必修第一册':'高二','选择性必修第二册':'高二','选择性必修第三册':'高三'};
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
+  var POOL = {
+    senior: ['高一','高二','高三'],
+    junior: ['七年级','八年级','九年级'],
+    primary: ['一年级','二年级','三年级','四年级','五年级','六年级']
+  };
+  var SNAME = { primary: '小学', junior: '初中', senior: '高中' };
 
   function norm(s) {
     return String(s || '').replace(/^\s*\d+\s*[.、．]\s*/, '').replace(/[～~]/g, '~')
@@ -60,23 +66,29 @@
     return h + '</details>';
   }
 
-  function jyRender(box, sub) {
+  function jyRender(box, sub, st) {
     var JY = window.JY || {};
-    var books = (JY[sub] || {}).books || [];
-    if (!books.length) return false;
-    var seen = {}, uniq = [];
-    books.forEach(function (b) {
+    var all = (JY[sub] || {}).books || [];
+    if (!all.length) return false;
+    var allow = POOL[st] || [];
+    var seen = {}, books = [];
+    all.forEach(function (b) {
+      if (allow.indexOf(b.grade) < 0) return;
       var k = (b.book || '') + '|' + (b.grade || '');
-      if (seen[k]) return; seen[k] = 1; uniq.push(b);
+      if (seen[k]) return; seen[k] = 1; books.push(b);
     });
-    books = uniq;
-    var h = '<p class="vhint">' + esc(sub) + '：已上线 ' + books.length + ' 册，展开每一节可同页读讲义；有视频源的课时直接给一个链接。</p>';
+    if (!books.length) {
+      box.innerHTML = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '的讲义正在编写中。已上线的是' + esc(sub) + '高中部分，可先切到「高中」查看；本页不会把其他年级的内容混过来。</p>';
+      box.setAttribute('data-lx', '1');
+      return true;
+    }
+    var h = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '：已上线 ' + books.length + ' 册，展开每一节可同页读讲义。</p>';
     GORDER.forEach(function (g) {
       var sel = books.filter(function (b) { return b.grade === g; });
       if (!sel.length) return;
       var n = 0;
       sel.forEach(function (bk) { bk.units.forEach(function (u) { n += u[1].length; }); });
-      h += '<h3 class="vgrade">' + g + ' · 共 ' + n + ' 节</h3>';
+      h += '<h3 class="vgrade">' + (st === 'senior' ? '高中' : (st === 'junior' ? '初中' : '小学')) + g + ' · 共 ' + n + ' 节</h3>';
       sel.forEach(function (bk) {
         bk.units.forEach(function (u) {
           h += '<details class="grp" open><summary><span>' + esc(bk.book) + ' · ' + esc(u[0]) + '</span><span class="num">' + u[1].length + ' 节</span></summary>';
@@ -93,7 +105,7 @@
 
   function selState() {
     var st = 'primary', sub = '数学';
-    var seg = document.querySelector('#vSeg button.on') || document.querySelector('#vSeg button.active');
+    var seg = document.querySelector('#vSeg button.on');
     if (seg) st = seg.getAttribute('data-s') || st;
     else if (window.S && S.stage) st = S.stage;
     var sb = document.querySelector('#vSubj .vchip.on') || document.querySelector('#vSubj button.on');
@@ -107,7 +119,7 @@
     if (!box) return;
     var s = selState(), st = s.st, sub = s.sub;
 
-    if (sub !== '数学' && jyRender(box, sub)) return;
+    if (sub !== '数学' && jyRender(box, sub, st)) return;
 
     if (st === 'primary') {
       var SM = window.SDMP || {}, got = 0, total = 0, books = [];
@@ -121,7 +133,7 @@
         books.push({ bn: bn, g: bn.slice(0, 3), arr: arr });
       });
       if (!books.length) {
-        box.innerHTML = '<p class="vhint">小学' + esc(sub) + '的讲义与视频正在编写，目前小学已上线的是数学。可先到「学习」页看高中数学与初中、高中的其他学科。</p>';
+        box.innerHTML = '<p class="vhint">小学' + esc(sub) + '的讲义与视频正在编写。目前小学已上线的是数学。</p>';
         box.setAttribute('data-lx', '1'); return;
       }
       var h = '<p class="vhint">小学' + esc(sub) + '：共 ' + total + ' 节，其中 ' + got + ' 节已锁定到唯一指定视频；每节展开后可同页阅读讲义。</p>';
