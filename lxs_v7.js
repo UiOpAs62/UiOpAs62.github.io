@@ -48,15 +48,15 @@ function goGrade(g){
  var onQuiz=document.getElementById('p-quiz')&&document.getElementById('p-quiz').className!=='hide';
  var onPaper=document.getElementById('p-paper')&&document.getElementById('p-paper').className!=='hide';
  try{
-  if(onCourse&&isSenior())showH(S.sub||'数学');
-  else if(onQuiz){if(typeof startQuiz==='function')startQuiz()}
-  else if(onPaper){if(typeof startPaper==='function')startPaper()}
+  if(onCourse&&isSenior())showH(S.sub||'math');
+  else if(onQuiz){if(typeof startQuiz==='function')startQuiz();else if(typeof quizAgain==='function')quizAgain()}
+  else if(onPaper){if(typeof paperList==='function')paperList()}
  }catch(e){}
 }
 var KW={};
 function kwsOf(g){
  if(KW[g])return KW[g];
- var out=[],seen={},B=books('数学');if(!B){return out}
+ var out=[],seen={},B=books('数学');if(!B)return out;
  var i,j,k;
  for(i=0;i<B.length;i++){
   if((GRADE[B[i][0]]||'')!==g)continue;
@@ -90,14 +90,25 @@ if(!window.__lxPool7&&typeof window.pool==='function'){
 function injectChips(boxSel,titleSel){
  var box=document.querySelector(boxSel);if(!box)return;
  var old=box.querySelector('.gbar');if(old)old.remove();
- var t=document.querySelector(titleSel);if(t&&CURG&&t.textContent.indexOf('· '+CURG)<0)t.textContent=t.textContent.replace(/ · (全部|高一|高二|高三)/,'')+' · '+CURG;
- box.insertAdjacentHTML('afterbegin',CURG?'':'<div class="gtip">点年级可把本轮题限定在本年级教材范围内（目前支持高中数学）。</div>');
+ var t=document.querySelector(titleSel);
+ if(t&&CURG&&t.textContent.indexOf(CURG)<0)t.textContent=t.textContent.replace(/ · (全部|高一|高二|高三)/,'')+' · '+CURG;
  box.insertAdjacentHTML('afterbegin',gbar(CURG));
 }
 var oq=window.startQuiz;
-if(oq){window.startQuiz=function(){oq();try{injectChips('#quizBody','#quizTitle')}catch(e){}}}
+if(oq&&!oq.__w7){var f=function(){oq();try{injectChips('#quizBody','#quizTitle')}catch(e){}};f.__w7=1;window.startQuiz=f}
 var opap=window.startPaper;
-if(opap){window.startPaper=function(){opap();try{injectChips('#paperBody','#p-paper h2');injectChips('#paperPaper','#paperTitle')}catch(e){}}}
+if(opap&&!opap.__w7){var f2=function(){opap();try{injectChips('#paperBody','#p-paper h2');injectChips('#paperPaper','#paperTitle')}catch(e){}};f2.__w7=1;window.startPaper=f2}
+var opl=window.paperList;
+if(opl&&!opl.__w7){var f3=function(){
+  if(CURG&&isSenior()){
+   var box=document.getElementById('paperBody');if(!box){opl();return}
+   var h=gbar(CURG)+'<div class="gtip">已只看「数学 · '+CURG+'」的卷子：每套 10 题，全部取自'+CURG+'教材范围（按本年级课时考点选题）。</div><div class="sec">';
+   for(var i=1;i<=24;i++)h+='<div class="row" onclick="openPaper('+i+')"><div><div class="t">数学 · '+CURG+' · 第 '+i+' 套</div><div class="m">10 题 · 站内作答 · 带 AI 解析</div></div><span class="go">作答 ›</span></div>';
+   h+='</div>';
+   box.innerHTML=h;return;
+  }
+  opl();try{injectChips('#paperBody','#p-paper h2')}catch(e){}
+};f3.__w7=1;window.paperList=f3}
 window.__lxH7=showH;window.__lxG7=goGrade;window.lxG=goGrade;window.lxShowH=showH;
 function installEvt(){
  if(window.__lxg7)return;window.__lxg7=1;
@@ -108,9 +119,7 @@ function installEvt(){
 }
 installEvt();
 function wrapCourse(){
- var prev=window.__lxPrevCourse||window.showCourse;
- window.__lxPrevCourse=prev;
- if(!window.__lxC7){window.__lxC7=1;window.showCourse=function(sub){if(showH(sub))return;if(prev)prev(sub)}}
+ if(!window.__lxC7){window.__lxC7=1;var prev=window.showCourse;window.__lxPrevCourse=prev;window.showCourse=function(sub){if(showH(sub))return;if(prev)prev(sub)}}
  var og=window.renderGrid;
  if(og&&!window.__lxGrid7){window.__lxGrid7=1;window.renderGrid=function(){og();if(!isSenior())return;try{var cs=document.querySelectorAll('#grid .card'),i,id,n,c;for(i=0;i<cs.length;i++){id=cs[i].getAttribute('data-sub');n=count(id);if(!n)continue;c=cs[i].querySelector('.cnt');if(!c)continue;c.textContent=n+' 节课 · 高一→高三'}}catch(e){}}}
 }
@@ -119,7 +128,6 @@ var tick=0,iv=setInterval(function(){
  tick++;installEvt();
  if(window.lxShowH!==showH)window.lxShowH=showH;
  if(window.lxG!==goGrade)window.lxG=goGrade;
- if(typeof window.pool==='function'&&!window.__lxPool7&&typeof window.S!=='undefined'){window.__lxPool7=1;}
  if(window.showCourse&&!window.showCourse.__w7){var sc=window.showCourse;var w=function(sub){if(showH(sub))return;sc(sub)};w.__w7=1;window.showCourse=w;}
  if(tick>240)clearInterval(iv);
 },500);
