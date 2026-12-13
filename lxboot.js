@@ -1,5 +1,5 @@
 (function(){
-var a=['lxs_v7.js','lxclean.js'],i=0;
+var a=['lxs_v7.js','lxclean.js','lxvrun.js'],i=0;
 (function load(){
  if(i>=a.length)return;
  var s=document.createElement('script');
