@@ -5,6 +5,8 @@ function next(){
  var s=document.createElement('script');s.src=q[i++];s.onload=next;s.onerror=next;document.body.appendChild(s);
 }
 if(typeof document!=='undefined'&&document.body)next();
+var GRADE={'必修第一册':'高一','必修第二册':'高一','选择性必修第一册':'高二','选择性必修第二册':'高二','选择性必修第三册':'高三'};
+var CURG='';
 function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function nameOf(sub){try{return (typeof subName==='function')?subName(sub):sub}catch(e){return sub}}
 function isSenior(){try{return typeof S!=='undefined'&&S.stage==='senior'}catch(e){return false}}
@@ -20,6 +22,7 @@ function count(sub){
  for(i=0;i<B.length;i++)for(j=0;j<B[i][1].length;j++)for(k=0;k<B[i][1][j][1].length;k++)n++;
  return n;
 }
+window.lxG=function(g){CURG=g||'';try{if(typeof S!=='undefined'&&S.stage==='senior'&&S.sub==='数学')lxShowH('数学')}catch(e){}};
 window.lxShowH=function(sub){
  try{
   if(typeof S==='undefined')return false;
@@ -28,13 +31,22 @@ window.lxShowH=function(sub){
   S.sub=sub;if(typeof saveS==='function')saveS();
   var t=document.getElementById('courseTitle'),sc=document.getElementById('courseSub');
   if(t)t.textContent='高中 · '+nameOf(sub);
-  if(sc)sc.textContent='教材同步讲义 · 按册分单元逐课讲 · 共 '+count(sub)+' 节课';
-  var h='<div class="gtip">下面按册列出：点册展开，再点单元、点课时看讲解。每节课写了核心概念、方法步骤和易错点，按人教A版教材目录编排；带蓝胶囊的课时可一键打开国家平台该课名师授课视频。</div>';
-  var i,j,k;
+  var total=count(sub);
+  if(sc)sc.textContent='教材同步讲义 · 按年级、按册、按单元逐课讲 · 共 '+total+' 节课';
+  var h='<div class="gbar"><span class="glb">选年级：</span>';
+  var gs=['','高一','高二','高三'],gl=['全部','高一','高二','高三'],gi,jj;
+  for(gi=0;gi<gs.length;gi++){
+   h+='<button class="gchip'+(CURG===gs[gi]?' on':'')+'" onclick="lxG(\''+gs[gi]+'\')">'+gl[gi]+'</button>';
+  }
+  h+='</div>';
+  h+='<div class="gtip">先选年级，再点册展开、点单元、点课时看讲解。每节写了核心概念、方法步骤和易错点，按人教A版教材目录编排；蓝色胶囊可一键打开国家平台该课名师授课视频。</div>';
+  var shown=0,i,j,k;
   for(i=0;i<B.length;i++){
-   var bk=B[i][0],us=B[i][1],n=0;
+   var bk=B[i][0],us=B[i][1],n=0,gr=GRADE[bk]||'';
+   if(CURG&&gr!==CURG)continue;
+   shown++;
    for(j=0;j<us.length;j++)n+=us[j][1].length;
-   h+='<details class="grp"'+(i===0?' open':'')+'><summary><span>'+E(bk)+'</span><span class="num">'+n+' 节课</span></summary>';
+   h+='<details class="grp"'+(shown===1?' open':'')+'><summary><span>'+(gr?'['+gr+'] ':'')+E(bk)+'</span><span class="num">'+n+' 节课</span></summary>';
    for(j=0;j<us.length;j++){
     h+='<details class="unit"><summary><span class="u">'+E(us[j][0])+'</span>（'+us[j][1].length+' 节）</summary>';
     for(k=0;k<us[j][1].length;k++){
@@ -44,6 +56,7 @@ window.lxShowH=function(sub){
    }
    h+='</details>';
   }
+  if(!shown)h+='<div class="gtip">该年级本学科的讲义还在编写中。</div>';
   h+='<div class="sec"><div class="st">✍️ 本学科练习</div><div class="row" onclick="startQuiz()"><div><div class="t">开始做题 · 随机 20 题</div><div class="m">做完立刻出解析</div></div><span class="go">开始 ›</span></div><div class="row" onclick="startPaper()"><div><div class="t">组一套试卷</div><div class="m">10 题一套，交卷出解析</div></div><span class="go">组卷 ›</span></div></div>';
   var b=document.getElementById('courseBody');if(b)b.innerHTML=h;
   if(typeof go==='function')go('course');
@@ -64,7 +77,7 @@ if(og){window.renderGrid=function(){
   for(i=0;i<cards.length;i++){
    id=cards[i].getAttribute('data-sub');n=count(id);if(!n)continue;
    c=cards[i].querySelector('.cnt');if(!c)continue;
-   t=c.textContent.replace(/[0-9]+ 讲$/,'');c.textContent=t+n+' 节课';
+   t=c.textContent.replace(/[0-9]+ 讲$/,'');c.textContent=t+n+' 节课 · 高一→高三';
   }
  }catch(e){}
 }}
