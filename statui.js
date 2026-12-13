@@ -32,7 +32,7 @@ function bars(days){
 function panel(u){
  var g=A(u),a=advice(u),c=a.lv>=2?'#a8201d':a.lv===1?'#c98300':'#0a7a3d',i,k;
  var h='<div class="saP"><div class="saGrid">';
- h+='<div><b>'+F(g.sec)+'</b><span>累计学习时长</span></div><div><b>'+F(g.sec7)+'</b><span>近 7 天时长</span></div><div><b>'+g.q+'</b><span>累计做题</span></div><div><b>'+(g.q?P(g.acc):'—')+'</b><span>总体正确率</span></div><div><b>'+(g.q7?P(g.acc7):'—')+'</b><span>近 7 天正确率</span></div><div><b>'+AG(g.last)+'</b><span>最近学习</span></div></div>';
+ h+='<div><b>'+F(g.sec)+'</b><span>累计学习时长</span></div><div><b>'+F(g.sec7)+'</b><span>近 7 天时长</span></div><div><b>'+g.q+'</b><span>累计做题</span></div><div><b>'+(g.q?P(g.acc):'—')+'</b><span>总体正确率</span></div><div><b>'+(g.q7?P(g.acc7):'—')+'</b><span>近 7 天正确率</span></div><div><b>'+g.p+'</b><span>交卷试卷</span></div><div><b>'+AG(g.last)+'</b><span>最近学习</span></div></div>';
  h+='<div class="saT">近 7 天学习时长</div>'+bars(g.days);
  var ss='';for(k in g.sub){var s=g.sub[k];ss+='<div class="saS"><span>'+E(k)+'</span><em>'+s.q+' 题 · 正确率 '+P(s.r/s.q)+'</em><i style="width:'+Math.round(s.r/s.q*100)+'%"></i></div>'}
  if(ss)h+='<div class="saT">分学科表现</div><div class="saSub">'+ss+'</div>';
@@ -49,7 +49,7 @@ function block(){
  h+='<table class="atb"><tr><th>用户</th><th>学习时长</th><th>近7天</th><th>做题</th><th>正确率</th><th>最近学习</th><th>学情</th><th>操作</th></tr>';
  for(i=0;i<us.length;i++){
   var x=us[i];g=A(x.u);var a=advice(x.u),c=a.lv>=2?'#a8201d':a.lv===1?'#c98300':'#0a7a3d';
-  h+='<tr><td>'+E(x.u)+'<br><span style="color:#999">'+E(x.n)+(x.r==='admin'?' · 管理员':'')+(x.d?' · 已停用':'')+'</span></td>'+
+  h+='<tr><td>'+E(x.u)+'<br><span style="color:#999">'+E(x.n==='管理员'?'管理员':x.n)+(x.r==='admin'&&x.n!=='管理员'?' · 管理员':'')+(x.d?' · 已停用':'')+'</span></td>'+
   '<td>'+F(g.sec)+'</td><td>'+F(g.sec7)+'</td><td>'+g.q+'</td><td>'+(g.q?P(g.acc):'—')+'</td><td>'+AG(g.last)+'</td>'+
   '<td><span style="color:'+c+'">'+E(a.tag)+'</span></td><td><button data-act="anal" data-u="'+E(x.u)+'">学习分析</button>'+
   '<button data-act="role" data-u="'+E(x.u)+'">'+(x.r==='admin'?'设为普通':'设为管理员')+'</button>'+
