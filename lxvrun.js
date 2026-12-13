@@ -1,7 +1,7 @@
 /* lxvrun.js — 按顺序并发加载（并发 6，保序），失败重试 */
 (function () {
-  var V = '17';
-  var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js','jy15.js','jy15fix.js','jy16.js','jy17.js','jy18.js','jy19.js','jy20.js','jy21.js','jy22.js','jy23.js','jy24.js','jy25.js','jy26.js','jy27.js','jy28.js','jy29.js','jy30.js','jy31.js','jy32.js','jy33.js','jy34.js','jy35.js','jy36.js','jy37.js','jy38.js','jy39.js','jy40.js','jy41.js','jyfix.js'];
+  var V = '18';
+  var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js','jy15.js','jy15fix.js','jy16.js','jy17.js','jy18.js','jy19.js','jy20.js','jy21.js','jy22.js','jy23.js','jy24.js','jy25.js','jy26.js','jy27.js','jy28.js','jy29.js','jy30.js','jy31.js','jy32.js','jy33.js','jy34.js','jy35.js','jy36.js','jy37.js','jy38.js','jy39.js','jy40.js','jy41.js','jy42.js','jy43.js','jy44.js','jy45.js','jy46.js','jy47.js','jy48.js','jyfix.js'];
   var UI = ['lxvid2.js','lxvfix.js','lxjyui.js'];
   var POOL = 6;
 
@@ -45,6 +45,14 @@
     (document.body || document.documentElement).appendChild(t);
   }
 
+  function link(id, href, txt, bottom, bg) {
+    if (document.getElementById(id)) return;
+    var a = document.createElement('a');
+    a.id = id; a.href = href; a.textContent = txt;
+    a.style.cssText = 'position:fixed;right:14px;bottom:' + bottom + 'px;z-index:98;background:' + bg + ';color:#fff;padding:9px 14px;border-radius:22px;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(20,69,122,.3)';
+    (document.body || document.documentElement).appendChild(a);
+  }
+
   function boot() {
     if (window.__lxchain) return;
     window.__lxchain = 1;
@@ -54,12 +62,8 @@
         tip(false);
         try { if (window.vBuild) window.vBuild(); } catch (e) {}
         try { if (window.renderGrid) window.renderGrid(); } catch (e) {}
-        if (!document.getElementById('lxjya')) {
-          var a = document.createElement('a');
-          a.id = 'lxjya'; a.href = './jiangyi.html'; a.textContent = '站内讲义';
-          a.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:98;background:#a8201d;color:#fff;padding:9px 14px;border-radius:22px;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(168,32,29,.35)';
-          (document.body || document.documentElement).appendChild(a);
-        }
+        link('lxsja', './shijuan.html', '试卷分析', 14, '#a8201d');
+        link('lxjya', './jiangyi.html', '站内讲义', 58, '#14457a');
       }, V);
     });
   }
