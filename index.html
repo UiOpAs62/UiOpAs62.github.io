@@ -44,6 +44,21 @@ header{position:relative}
 .copt.right{background:#e9f8ef;border-color:#8fd3a9}
 .copt.wrong{background:#fdeaea;border-color:#e5a3a3}
 .cexp{font-size:13px;color:#333;background:#f4f8fd;border-radius:9px;padding:9px 11px;line-height:1.7}
+.gbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.gbar .glb{font-size:13px;color:#666}
+.gchip{padding:6px 14px;border:1px solid #d6e0ec;background:#fff;border-radius:999px;font-size:13px;color:#14457a;cursor:pointer}
+.gchip.on{background:#a8201d;color:#fff;border-color:#a8201d}
+.gtip{background:#f4f8fd;border:1px solid #e0ebf7;border-radius:10px;padding:9px 12px;font-size:12px;color:#557;line-height:1.7;margin:0 0 12px}
+details.grp{background:#fff;border:1px solid #e6edf5;border-radius:12px;margin:0 0 12px;padding:2px 12px 8px}
+details.grp>summary{cursor:pointer;font-size:15px;font-weight:600;color:#14457a;padding:10px 0;display:flex;justify-content:space-between;gap:10px}
+details.grp>summary .num{font-size:12px;font-weight:400;color:#888}
+details.unit{margin:4px 0 8px;padding-left:2px}
+details.unit>summary{cursor:pointer;font-size:13px;color:#222;padding:6px 0}
+details.unit>summary .u{font-weight:600}
+details.les{padding-left:12px}
+details.les>summary{cursor:pointer;font-size:13px;color:#14457a;padding:6px 0}
+details.les .lx{font-size:13px;color:#333;line-height:1.85;background:#fafcff;border-left:3px solid #14457a;border-radius:0 8px 8px 0;padding:10px 12px;margin:0 0 8px}
+a.sdmv{display:inline-block;margin-top:8px;font-size:12px;color:#fff;background:#14457a;border-radius:8px;padding:5px 11px;text-decoration:none}
 #p-video .vhint{background:#fff7e8;border:1px solid #f0d9a8;color:#8a5a00;font-size:13px;line-height:1.6;padding:10px 12px;border-radius:10px;margin:0 0 12px}
 #p-video .seg{display:flex;gap:8px;margin:0 0 10px}
 #p-video .seg button{flex:1;padding:9px;border:1px solid #d6e0ec;background:#fff;border-radius:10px;font-size:14px;color:#14457a}
@@ -138,10 +153,10 @@ function next(i){
  document.body.appendChild(s);
 }
 function loadV(){
- var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','lxs1.js','lxs2.js','lxs3.js','lxui3.js','auth.js','admin.js'];
+ var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','lxs1.js','lxs2.js','lxs3.js','lxui3.js','auth.js','admin.js','lxs_v7.js'];
  (function one(k){
   if(k>=V.length)return;
-  var s=document.createElement('script');s.src=V[k]+'?v=9';
+  var s=document.createElement('script');s.src=V[k]+'?v=7';
   s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
   document.body.appendChild(s);
  })(0);
