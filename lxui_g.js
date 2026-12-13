@@ -1,0 +1,63 @@
+(function(){
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function nameOf(sub){try{return (typeof subName==='function')?subName(sub):sub}catch(e){return sub}}
+function books(sub){
+ var L=window.LXH&&window.LXH[nameOf(sub)];
+ if(!L)return null;
+ var ks=Object.keys(L),out=[],i;for(i=0;i<ks.length;i++)out.push([ks[i],L[ks[i]]]);
+ return out;
+}
+function count(sub){
+ var B=books(sub);if(!B)return 0;var n=0,i,j,k;
+ for(i=0;i<B.length;i++)for(j=0;j<B[i][1].length;j++)for(k=0;k<B[i][1][j][1].length;k++)n++;
+ return n;
+}
+window.lxShowH=function(sub){
+ try{
+  if(typeof S==='undefined')return false;
+  if(S.stage==='primary')return false;
+  var B=books(sub);if(!B)return false;
+  S.sub=sub;if(typeof saveS==='function')saveS();
+  var ch=(S.stage==='senior')?'高中':'初中';
+  var t=document.getElementById('courseTitle'),s=document.getElementById('courseSub');
+  if(t)t.textContent=ch+' · '+nameOf(sub);
+  if(s)s.textContent='教材同步讲义 · 按册分单元逐课讲 · 共 '+count(sub)+' 节课';
+  var h='<div class="gtip">下面按册列出：点册展开，再点单元、点课时看讲解。每节课写了核心概念、方法步骤和易错点，按人教A版教材目录编排，一个知识点都不跳。</div>';
+  var i,j,k;
+  for(i=0;i<B.length;i++){
+   var bk=B[i][0],us=B[i][1],n=0;
+   for(j=0;j<us.length;j++)n+=us[j][1].length;
+   h+='<details class="grp"'+(i===0?' open':'')+'><summary><span>'+E(bk)+'</span><span class="num">'+n+' 节课</span></summary>';
+   for(j=0;j<us.length;j++){
+    h+='<details class="unit"><summary><span class="u">'+E(us[j][0])+'</span>（'+us[j][1].length+' 节）</summary>';
+    for(k=0;k<us[j][1].length;k++){
+     h+='<details class="les"><summary><span>'+E(us[j][1][k][0])+'</span></summary><div class="lx">'+E(us[j][1][k][1])+'</div></details>';
+    }
+    h+='</details>';
+   }
+   h+='</details>';
+  }
+  h+='<div class="sec"><div class="st">✍️ 本学科练习</div><div class="row" onclick="startQuiz()"><div><div class="t">开始做题 · 随机 20 题</div><div class="m">做完立刻出解析</div></div><span class="go">开始 ›</span></div><div class="row" onclick="startPaper()"><div><div class="t">组一套试卷</div><div class="m">10 题一套，交卷出解析</div></div><span class="go">组卷 ›</span></div></div>';
+  var b=document.getElementById('courseBody');if(b)b.innerHTML=h;
+  if(typeof go==='function')go('course');
+  return true;
+ }catch(e){return false}
+};
+var prev=window.showCourse;
+window.showCourse=function(sub){
+ if(window.lxShowH&&window.lxShowH(sub))return;
+ if(prev)prev(sub);
+};
+var og=window.renderGrid;
+if(og){window.renderGrid=function(){
+ og();
+ try{
+  var cards=document.querySelectorAll('#grid .card'),i,id,n,c,t;
+  for(i=0;i<cards.length;i++){
+   id=cards[i].getAttribute('data-sub');n=count(id);if(!n)continue;
+   c=cards[i].querySelector('.cnt');if(!c)continue;
+   t=c.textContent.replace(/[0-9]+ 讲$/,'');c.textContent=t+n+' 节课';
+  }
+ }catch(e){}
+}}
+})();
