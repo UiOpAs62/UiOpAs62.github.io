@@ -1,4 +1,7 @@
 (function(){
+var s=document.createElement('script');s.src='lxg2.js?v=1';
+s.onload=function(){try{if(typeof lxShowH==='function'&&typeof S!=='undefined'&&S.stage&&S.stage!=='primary'&&S.sub==='数学'){var b=document.getElementById('courseBody');if(b&&b.innerHTML.indexOf('必修第二册')<0)lxShowH('数学')}}catch(e){}};
+document.body.appendChild(s);
 function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function nameOf(sub){try{return (typeof subName==='function')?subName(sub):sub}catch(e){return sub}}
 function books(sub){
@@ -19,10 +22,10 @@ window.lxShowH=function(sub){
   var B=books(sub);if(!B)return false;
   S.sub=sub;if(typeof saveS==='function')saveS();
   var ch=(S.stage==='senior')?'高中':'初中';
-  var t=document.getElementById('courseTitle'),s=document.getElementById('courseSub');
+  var t=document.getElementById('courseTitle'),sc=document.getElementById('courseSub');
   if(t)t.textContent=ch+' · '+nameOf(sub);
-  if(s)s.textContent='教材同步讲义 · 按册分单元逐课讲 · 共 '+count(sub)+' 节课';
-  var h='<div class="gtip">下面按册列出：点册展开，再点单元、点课时看讲解。每节课写了核心概念、方法步骤和易错点，按人教A版教材目录编排，一个知识点都不跳。</div>';
+  if(sc)sc.textContent='教材同步讲义 · 按册分单元逐课讲 · 共 '+count(sub)+' 节课';
+  var h='<div class="gtip">下面按册列出：点册展开，再点单元、点课时看讲解。每节课写了核心概念、方法步骤和易错点，按人教A版教材目录编排；带蓝胶囊的课时可一键打开国家平台该课名师授课视频。</div>';
   var i,j,k;
   for(i=0;i<B.length;i++){
    var bk=B[i][0],us=B[i][1],n=0;
