@@ -5,19 +5,9 @@
   var HORDER = ['必修第一册','必修第二册','选择性必修第一册','选择性必修第二册','选择性必修第三册'];
   var HGRADE = {'必修第一册':'高一','必修第二册':'高一','选择性必修第一册':'高二','选择性必修第二册':'高二','选择性必修第三册':'高三'};
 
-  function parseRaw() {
-    var raw = window.SDMPRAW || '', out = {}, cur = null;
-    raw.split('|').forEach(function (seg) {
-      if (!seg) return;
-      var i = seg.indexOf(':');
-      if (i > 0 && seg.indexOf('=') > i) { cur = seg.slice(0, i); out[cur] = {}; seg = seg.slice(i + 1); }
-      if (!cur) return;
-      seg.split('^').forEach(function (kv) {
-        var p = kv.split('=');
-        if (p.length === 2 && p[0] && p[1]) out[cur][p[0]] = p[1];
-      });
-    });
-    return out;
+  function norm(s) {
+    return String(s || '').replace(/^\s*\d+\s*[.、．]\s*/, '').replace(/[～~]/g, '~')
+      .replace(/[（(]/g, '').replace(/[）)]/g, '').replace(/[\s、，,。／\/·]/g, '').toLowerCase();
   }
   function urlOf(v) {
     if (!v) return '';
@@ -26,6 +16,33 @@
     if (a.length !== 2 || !a[0] || !a[1]) return '';
     return BASE + a[0] + '&chapterId=' + a[1];
   }
+  function buildIndex(bookMap) {
+    var idx = {};
+    Object.keys(bookMap || {}).forEach(function (k) {
+      var v = bookMap[k];
+      if (!v) return;
+      idx[norm(k)] = v;
+      var k2 = norm(k).replace(/的/g, '');
+      if (!(k2 in idx)) idx[k2] = v;
+    });
+    return idx;
+  }
+  function find(idx, name) {
+    var n = norm(name);
+    if (idx[n]) return idx[n];
+    var n2 = n.replace(/的/g, '');
+    if (idx[n2]) return idx[n2];
+    var best = '', bl = 0;
+    Object.keys(idx).forEach(function (k) {
+      if (!k) return;
+      var hit = (k.indexOf(n) >= 0 || n.indexOf(k) >= 0);
+      if (hit) {
+        var l = Math.min(k.length, n.length);
+        if (l > bl) { bl = l; best = idx[k]; }
+      }
+    });
+    return best;
+  }
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
   function bookBlock(name, lessons, tag) {
     var h = '<details class="grp" open><summary><span>' + esc(name) + '</span><span class="num">' + esc(tag) + ' · ' + lessons.length + ' 节课</span></summary>';
@@ -33,8 +50,8 @@
       var u = urlOf(L[1]);
       h += '<details class="les"><summary>' + esc(L[0]) + '</summary><div class="lbody">';
       if (u) {
-        h += '<p><a class="sdmv" target="_blank" rel="noopener" href="' + u + '">▶ 播放本课指定视频（智慧教育平台 · 本课时）</a></p>';
-        h += '<p class="vhint">链接直达本课时视频页，打开即可观看该课授课视频。</p>';
+        h += '<p><a class="sdmv" target="_blank" rel="noopener" href="' + u.replace(/&/g, '&amp;') + '">▶ 播放本课指定视频（智慧教育平台 · 本课时）</a></p>';
+        h += '<p class="vhint">链接直达本课时视频页，打开即为该课授课视频。</p>';
       } else {
         h += '<p><span class="vempty">（本课暂无指定的单一视频）</span></p>';
       }
@@ -51,19 +68,20 @@
     var h = '';
 
     if (st === 'primary') {
-      var SM = window.SDMP = parseRaw();
+      var SM = window.SDMP || {};
       var got = 0, total = 0, books = [];
       XORDER.forEach(function (bn) {
         var les = (window.LXS && LXS[sub] && LXS[sub][bn]) || null;
         if (!les) return;
+        var idx = buildIndex(SM[bn]);
         var arr = [];
-        les.forEach(function (u) { (u[1] || []).forEach(function (L) { arr.push([L[0], (SM[bn] || {})[L[0]] || '']); }); });
+        les.forEach(function (u) { (u[1] || []).forEach(function (L) { arr.push([L[0], find(idx, L[0])]); }); });
         total += arr.length;
         got += arr.filter(function (x) { return x[1]; }).length;
         books.push({ bn: bn, g: bn.slice(0, 3), arr: arr });
       });
       if (!books.length) { box.innerHTML = '<p class="vhint">该学科的讲义与视频正在补齐，可先看数学。</p>'; box.setAttribute('data-lx','1'); return; }
-      h += '<p class="vhint">共 ' + total + ' 节课，其中 ' + got + ' 节已锁定到唯一指定视频；未锁定的课文不列搜索页、不列视频列表。</p>';
+      h += '<p class="vhint">共 ' + total + ' 节课，其中 ' + got + ' 节已锁定到唯一指定视频；其余课文不列搜索页、不列视频列表，避免让你自己挑。</p>';
       ['一年级','二年级','三年级','四年级','五年级','六年级'].forEach(function (g) {
         var sel = books.filter(function (b) { return b.g === g; });
         if (!sel.length) return;
