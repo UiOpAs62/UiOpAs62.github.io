@@ -25,7 +25,6 @@ select,input{border:1px solid #d6e0ec;border-radius:9px;padding:8px;font-size:13
 button{border:0;border-radius:10px;padding:9px 16px;font-size:13px;cursor:pointer;background:#f2f6fb;color:#14457a}
 button.pri{background:#a8201d;color:#fff}
 button.blue{background:#14457a;color:#fff}
-button:disabled{opacity:.5;cursor:not-allowed}
 .hint{font-size:12px;color:#7b8794;line-height:1.7}
 .q{border:1px solid #e6edf5;border-radius:12px;padding:12px;margin:0 0 10px;background:#fff}
 .q .qt{font-size:14px;line-height:1.7;margin:0 0 8px}
@@ -107,15 +106,15 @@ var KNOW = [
   {s:'数学',k:'长方形、正方形的周长',w:['周长','长方形','正方形'],t:'长方形周长=（长+宽）×2，正方形周长=边长×4。注意单位要与长度一致，面积不能当周长。'},
   {s:'数学',k:'长方形、正方形的面积',w:['面积','平方米','平方厘米','平方分米'],t:'长方形面积=长×宽，正方形面积=边长×边长。面积单位带“平方”。'},
   {s:'数学',k:'有余数的除法',w:['余数','除以','商是','余'],t:'被除数=除数×商+余数，余数一定小于除数。验算时先算乘再加余数。'},
-  {s:'数学',k:'整数乘除法',w:['乘','除','口算','竖式'],t:'先估后算：两位数乘一位数可拆成整十数与个位分别乘再相加；乘法可用除法验算。'},
+  {s:'数学',k:'整数乘除法',w:['乘','除以','口算','竖式','多少'],t:'先估后算：两位数乘一位数可拆成整十数与个位分别乘再相加；乘法可用除法验算。'},
   {s:'数学',k:'分数的意义与运算',w:['分数','分子','分母','通分','约分'],t:'同分母分数相加减，分母不变、分子相加减；异分母先通分再算。'},
   {s:'数学',k:'小数的意义与运算',w:['小数','小数点','十分位','百分位'],t:'小数加减要小数点对齐，乘法先按整数算再数小数位数。'},
   {s:'数学',k:'三角形内角和',w:['三角形','内角','直角','钝角','锐角'],t:'三角形内角和是180°，任意两边之和大于第三边。'},
-  {s:'数学',k:'平行四边形的面积',w:['平行四边形','底','高'],t:'平行四边形面积=底×高，三角形面积=底×高÷2，梯形=（上底+下底）×高÷2。'},
+  {s:'数学',k:'平行四边形的面积',w:['平行四边形','底','高','梯形'],t:'平行四边形面积=底×高，三角形面积=底×高÷2，梯形=（上底+下底）×高÷2。'},
   {s:'数学',k:'圆的周长与面积',w:['圆','半径','直径','圆周率'],t:'圆周长=2πr=πd，圆面积=πr²，注意区分周长与面积。'},
   {s:'数学',k:'比例与百分数',w:['比例','百分数','比值','折扣','成数'],t:'求一个数的百分之几用乘法；已知部分求整体用除法。折扣=现价÷原价。'},
-  {s:'数学',k:'简易方程',w:['方程','解方程','x=','未知数'],t:'等式两边同时加减乘除同一个数（除数不为0），等式仍成立，据此把x单独留下。'},
-  {s:'数学',k:'时间、单位换算',w:['时','分','秒','千米','米','千克','克','换算'],t:'1时=60分，1分=60秒；长度、质量、面积单位进率不同，换算先看进率再决定乘除。'},
+  {s:'数学',k:'简易方程',w:['方程','解方程','未知数'],t:'等式两边同时加减乘除同一个数（除数不为0），等式仍成立，据此把x单独留下。'},
+  {s:'数学',k:'时间与单位换算',w:['时','分','秒','千米','米','千克','克','换算'],t:'1时=60分，1分=60秒；长度、质量、面积单位进率不同，换算先看进率再决定乘除。'},
   {s:'语文',k:'字音字形',w:['拼音','读音','字形','错别字','加点字'],t:'多音字看词义定音，形近字看偏旁辨义；书写注意笔画与结构。'},
   {s:'语文',k:'词语理解与搭配',w:['词语','近义词','反义词','搭配','成语'],t:'先看词语在句中的对象和语境，再用“换词代入”检验是否通顺。'},
   {s:'语文',k:'病句修改',w:['病句','修改','语病','搭配不当','成分残缺'],t:'常见四类：成分残缺、搭配不当、语序不当、重复啰嗦。先找主干（谁+做什么），再看修饰。'},
@@ -182,8 +181,7 @@ var KNOW = [
       var books = (J[sub] && J[sub].books) || [];
       for (var b = 0; b < books.length; b++) {
         var bk = books[b];
-        if (!bk) continue;
-        scanUnits(sub, bk.grade, bk.book, bk.units);
+        if (bk) scanUnits(sub, bk.grade, bk.book, bk.units);
       }
     });
     var X = window.LXS || {};
@@ -207,7 +205,8 @@ var KNOW = [
 
   var STOP = ['下列','关于','说法','正确','的是','不正确','错误','以下','选项','如图','根据','材料','回答','问题','可以','我们','这个','一个','其中','因此','所以','下列各题','计算','结果'];
   function clean(s) {
-    var t = String(s || '').replace(/[，。；：？！、“”‘’（）()【】\[\]《》<>·—\-…\s]/g, '');
+    var t = String(s || '').replace(/[×✕xX]/g, '乘').replace(/÷/g, '除');
+    t = t.replace(/[，。；：？！、“”‘’（）()【】\[\]《》<>·—\-…\s]/g, '');
     for (var i = 0; i < STOP.length; i++) t = t.split(STOP[i]).join('');
     return t;
   }
@@ -230,21 +229,26 @@ var KNOW = [
 
   function scoreLesson(q, L) {
     var title = clean(L.title), text = clean(L.text), s = 0;
-    var t1 = lcs(q, title); if (t1 >= 3) s += t1 * t1 * 6;
+    var t1 = lcs(q, title);
     var kd = (L.text.match(/考点[:：]([^。；]{4,80})/g) || []).join('').replace(/考点[:：]/g, '');
     var yd = (L.text.match(/易错[:：]([^。；]{4,80})/g) || []).join('').replace(/易错[:：]/g, '');
-    var t2 = lcs(q, clean(kd)); if (t2 >= 3) s += t2 * t2 * 3;
-    var t3 = lcs(q, clean(yd)); if (t3 >= 3) s += t3 * t3 * 3;
-    var t4 = lcs(q, text); if (t4 >= 5) s += t4 * 2;
-    return s;
+    var t2 = lcs(q, clean(kd));
+    var t3 = lcs(q, clean(yd));
+    var t4 = lcs(q, text);
+    if (t1 >= 3) s += t1 * t1 * 6;
+    if (t2 >= 3) s += t2 * t2 * 3;
+    if (t3 >= 3) s += t3 * t3 * 3;
+    if (t4 >= 5) s += t4 * 2;
+    var cov = q.length ? Math.max(t1, t2, t3, t4) / q.length : 0;
+    return { s: s, cov: cov };
   }
   function match(q, sub, grade) {
     var pool = LESSONS.filter(function (L) { return (!sub || L.sub === sub) && (!grade || L.grade === grade); });
     if (!pool.length) pool = LESSONS.filter(function (L) { return !sub || L.sub === sub; });
     var arr = [], cq = clean(q).slice(0, 120);
     for (var i = 0; i < pool.length; i++) {
-      var s = scoreLesson(cq, pool[i]);
-      if (s > 0) arr.push({ L: pool[i], s: s });
+      var r = scoreLesson(cq, pool[i]);
+      if (r.s > 0 && r.cov >= 0.3) arr.push({ L: pool[i], s: Math.round(r.s * (0.5 + r.cov)) });
     }
     arr.sort(function (a, b) { return b.s - a.s; });
     return arr.slice(0, 3);
@@ -321,15 +325,19 @@ var KNOW = [
     if (!txt) { alert('先粘贴或识别试卷文字'); return; }
     QS = parsePaper(txt);
     var sub = $('sub').value, grade = $('grade').value;
-    var t0 = Date.now();
+    var t0 = Date.now(), skipped = 0;
     RES = QS.map(function (q) {
       var qs = q.stem + ' ' + q.opts.map(function (o) { return o.v; }).join(' ');
-      var cand = match(qs, sub, grade);
-      return { q: q, cand: cand, know: knowMatch(qs, sub) };
+      var k = knowMatch(qs, sub);
+      var shortQ = clean(q.stem).length < 8;
+      var cand = [];
+      if (!(shortQ && !sub)) cand = match(qs, sub || (k ? k.s : ''), grade);
+      else skipped++;
+      return { q: q, cand: cand, know: k, short: shortQ };
     });
     $('setCard').className = 'card';
     renderQ();
-    $('stat').textContent = '拆出 ' + QS.length + ' 题，已对到讲义（' + (Date.now() - t0) + 'ms），先校对答案再出报告';
+    $('stat').textContent = '拆出 ' + QS.length + ' 题，已完成知识点定位（' + (Date.now() - t0) + 'ms）' + (skipped ? '，其中 ' + skipped + ' 题题干过短只做知识点判断' : '') + '，校对答案后点「生成分析报告」';
     try { $('setCard').scrollIntoView({ behavior: 'smooth' }); } catch (e) { }
   }
 
@@ -362,7 +370,7 @@ var KNOW = [
         if (ok === true) byPoint[key].ok++;
         if (top && byPoint[key].titles.indexOf(top.L.title) < 0) byPoint[key].titles.push(top.L.title);
       }
-      rows.push({ q: q, ok: ok, top: top, cand: r.cand, know: r.know });
+      rows.push({ q: q, ok: ok, top: top, cand: r.cand, know: r.know, short: r.short });
     });
 
     var list = Object.keys(byPoint).map(function (k) { return byPoint[k]; }).sort(function (a, b) { return (a.ok / a.n) - (b.ok / b.n) || b.n - a.n; });
@@ -395,14 +403,14 @@ var KNOW = [
       html += '<div class="q" data-llm="' + ri + '"><div class="qt">' + flag + ' <b>' + r.q.num + '.</b> ' + esc(r.q.stem.slice(0, 120)) + '</div>';
       if (r.q.chosen || r.q.std) html += '<div class="hint">你的答案：' + (r.q.chosen || '未填') + '　正确答案：' + (r.q.std || '未填') + '</div>';
       if (r.top) {
-        html += '<div class="kv" style="margin-top:6px">对应课时：<b>' + esc(r.top.L.book + ' · ' + r.top.L.unit + ' · ' + r.top.L.title) + '</b>　相关度 ' + Math.round(r.top.s) + '</div>';
+        html += '<div class="kv" style="margin-top:6px">对应课时：<b>' + esc(r.top.L.book + ' · ' + r.top.L.unit + ' · ' + r.top.L.title) + '</b>　匹配分 ' + r.top.s + '</div>';
         var parts = lectureParts(r.top.L.text);
         if (parts.易错) html += '<div class="exp"><b>常见错因</b>\n' + esc(parts.易错.slice(0, 200)) + '</div>';
         if (parts.方法) html += '<div class="exp"><b>正确思路</b>\n' + esc(parts.方法.slice(0, 200)) + '</div>';
         if (!parts.方法 && parts.要点) html += '<div class="exp"><b>知识要点</b>\n' + esc(parts.要点.slice(0, 200)) + '</div>';
       }
       if (r.know) html += '<div class="exp"><b>知识点：' + esc(r.know.k) + '</b>\n' + esc(r.know.t) + '</div>';
-      if (!r.top && !r.know) html += '<div class="tagline">这题没对上讲义也没命中知识点词典：题干太短时可补一句已知条件，或在上方选准学科再试。</div>';
+      if (!r.top && !r.know) html += '<div class="tagline">这题没对上讲义也没命中知识点词典：可在上方指定学科后重试，或在题干里多写一点已知条件。</div>';
       html += '</div>';
     });
 
