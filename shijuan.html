@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>试卷扫描 · 知识点弱项分析</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#1d2b3a}
+header{background:#fff;border-bottom:3px solid #a8201d;padding:12px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(20,69,122,.08)}
+header h1{font-size:17px;margin:0;color:#14457a}
+header p{margin:4px 0 0;font-size:12px;color:#6b7a8d}
+.wrap{max-width:980px;margin:16px auto;padding:0 14px 60px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 12px rgba(20,69,122,.07);animation:fi .26s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card h2{font-size:15px;margin:0 0 12px;color:#14457a;border-left:4px solid #a8201d;padding-left:8px}
+.drop{border:2px dashed #c3d0e0;border-radius:10px;padding:22px;text-align:center;color:#6b7a8d;font-size:13px;cursor:pointer;transition:.26s}
+.drop:hover{border-color:#14457a;color:#14457a}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f1}
+textarea{width:100%;min-height:150px;border:1px solid #dbe3ee;border-radius:10px;padding:10px;font-size:13px;line-height:1.7;font-family:inherit;resize:vertical}
+select,button{font-family:inherit}
+select{border:1px solid #dbe3ee;border-radius:8px;padding:7px 10px;font-size:13px;margin-right:8px}
+button{background:#14457a;color:#fff;border:0;border-radius:22px;padding:9px 18px;font-size:13px;cursor:pointer;transition:.26s}
+button.ghost{background:#fff;color:#14457a;border:1px solid #14457a}
+button.red{background:#a8201d}
+button:disabled{opacity:.55;cursor:not-allowed}
+.tip{font-size:12px;color:#8a97a8;margin-top:8px;line-height:1.7}
+.bars{margin-top:6px}
+.bar{margin:8px 0}
+.bar .lb{font-size:13px;display:flex;justify-content:space-between;margin-bottom:3px}
+.bar .tr{height:9px;background:#eef2f8;border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:linear-gradient(90deg,#14457a,#a8201d);border-radius:6px;transition:width .26s}
+.q{border:1px solid #e6ecf5;border-radius:10px;padding:12px;margin:10px 0;animation:fi .26s ease both}
+.q .qn{font-size:12px;color:#a8201d;font-weight:600}
+.q .qm{font-size:13px;margin:6px 0;line-height:1.7;color:#33455c}
+.q .match{font-size:12px;color:#14457a;margin:4px 0}
+.q .ana{font-size:13px;line-height:1.75;background:#f8fafd;border-left:3px solid #14457a;padding:8px 10px;border-radius:6px;margin-top:6px}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#eef4ff;color:#14457a;margin-right:6px}
+.badge.red{background:#fdeeec;color:#a8201d}
+footer{text-align:center;font-size:12px;color:#8a97a8;padding:20px}
+a.back{display:inline-block;font-size:13px;color:#14457a;text-decoration:none;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>试卷扫描 · 知识点弱项分析</h1>
+  <p>上传试卷照片或粘贴题目文本，自动对到站内 1400+ 节讲义的知识点，给出弱项排序与错题解析</p>
+</header>
+<div class="wrap">
+  <a class="back" href="./index.html">← 返回首页</a>
+
+  <div class="card">
+    <h2>1。导入试卷</h2>
+    <div class="drop" id="drop">点此选择图片，或把试卷照片拖到这里（可多张）</div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <div style="margin-top:12px">
+      <button id="ocr" class="ghost">在线识别图片文字</button>
+      <span id="ocrTip" class="tip"></span>
+    </div>
+    <div class="tip">识别不完整时可直接在下方文本框里改，也可不传图、直接手打题目。格式建议一题一行，如：<br>
+      3. 下列各数中是无理数的是（ ） A.-2 B.π C.0.5 D.1/3</div>
+    <textarea id="txt" placeholder="在此粘贴或修改试卷题目文本，一题一行…"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>2。选择学科与年级（用于限定匹配范围）</h2>
+    <select id="subj"><option value="">全部学科</option></select>
+    <select id="grade"><option value="">全部年级</option></select>
+    <button class="red" id="go">开始分析</button>
+    <span id="stat" class="tip"></span>
+  </div>
+
+  <div class="card" id="weakCard" style="display:none">
+    <h2>3。知识点弱项分析</h2>
+    <div id="weak"></div>
+    <div class="tip">计分说明：题目关键词命中某节课讲义的「考点/易错」表述越多，得分越高；得分靠前的就是本次试卷暴露的弱项知识点。</div>
+  </div>
+
+  <div class="card" id="qCard" style="display:none">
+    <h2>4。错题解析（逐题对到讲义）</h2>
+    <div id="qs"></div>
+  </div>
+</div>
+<footer>数据源：本站站内讲义（语文/数学/英语/物理/化学/生物/历史/地理/政治，小学到高中）</footer>
+
+<script>
+var DATA=[];
+for(var i=1;i<=48;i++){DATA.push('jy'+i+'.js');}
+DATA.push('jy15fix.js','jyfix.js');
+
+function loadSeq(list,done){
+  var i=0,n=list.length;
+  if(!n){done();return;}
+  (function next(){
+    if(i>=n){done();return;}
+    var f=list[i++];
+    var s=document.createElement('script');
+    s.src='./'+f;
+    s.onload=next;
+    s.onerror=function(){next();};
+    document.head.appendChild(s);
+  })();
+}
+
+var LESSONS=[];   /* {sub,book,grade,ch,title,text,tag} */
+function buildIndex(){
+  var J=window.JY||{};
+  Object.keys(J).forEach(function(sub){
+    (J[sub].books||[]).forEach(function(b){
+      (b.units||[]).forEach(function(u){
+        (u[1]||[]).forEach(function(L){
+          var t=String(L[1]||'');
+          var tag='';
+          var m=t.match(/考点[：:]([^。]*)/); if(m) tag+=m[1];
+          var e=t.match(/易错[：:]([^。]*)/); if(e) tag+=' '+e[1];
+          LESSONS.push({sub:sub,book:b.book,grade:b.grade,ch:u[0],title:L[0],text:t,tag:tag||t.slice(0,60)});
+        });
+      });
+    });
+  });
+}
+
+function grams(s,len){
+  var out={},i,c;
+  s=String(s||'').replace(/[\s，。、；“”"'（）()？?！!：:；;]/g,'');
+  for(i=0;i+len<=s.length;i++){c=s.substr(i,len);out[c]=1;}
+  return out;
+}
+function scoreLesson(L,qset,qtext){
+  var sc=0,k;
+  var tg=grams(L.title,2);
+  for(k in tg){ if(qset[k]) sc+=6; }
+  var tp=grams(L.tag,3);
+  for(k in tp){ if(qset[k]) sc+=2; }
+  var tx=grams(L.text,4);
+  for(k in tx){ if(qset[k]) sc+=1; }
+  return sc;
+}
+
+function analyze(){
+  var txt=document.getElementById('txt').value||'';
+  var sub=document.getElementById('subj').value;
+  var gr=document.getElementById('grade').value;
+  if(!txt.trim()){alert('请先上传识别或粘贴题目文本');return;}
+  var qset=grams(txt,2),q3=grams(txt,3);
+  for(var k in q3) qset[k]=1;
+
+  var pool=LESSONS.filter(function(L){
+    if(sub&&L.sub!==sub) return false;
+    if(gr&&L.grade!==gr) return false;
+    return true;
+  });
+  var scored=pool.map(function(L){return {L:L,s:scoreLesson(L,qset,txt)};}).filter(function(x){return x.s>0;});
+  scored.sort(function(a,b){return b.s-a.s;});
+
+  /* 弱项：按学科+章节聚合 */
+  var agg={};
+  scored.slice(0,80).forEach(function(x){
+    var key=x.L.sub+' · '+x.L.book+' · '+x.L.ch;
+    agg[key]=(agg[key]||0)+x.s;
+  });
+  var arr=Object.keys(agg).map(function(k){return {k:k,v:agg[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,8);
+  var max=arr.length?arr[0].v:1;
+  var html='<div class="bars">';
+  if(!arr.length){html+='<p class="tip">没有命中任何知识点。请检查是否选错学科/年级，或文本识别质量太差。</p>';}
+  arr.forEach(function(a,i){
+    html+='<div class="bar"><div class="lb"><span>'+(i+1)+'. '+a.k+'</span><span>'+a.v+' 分</span></div>'+
+      '<div class="tr"><div class="fl" style="width:'+Math.round(a.v/max*100)+'%"></div></div></div>';
+  });
+  html+='</div>';
+  html+='<p class="tip">建议：先按上面排序从前两项开始，在「视频课」页展开对应章节的讲义重读「易错」与「考点」，再做同章练习。</p>';
+  document.getElementById('weak').innerHTML=html;
+  document.getElementById('weakCard').style.display='block';
+
+  /* 逐题解析 */
+  var lines=txt.split(/\n+/).map(function(s){return s.trim();}).filter(function(s){return s.length>6;});
+  var qhtml='',cnt=0;
+  lines.forEach(function(line,idx){
+    if(cnt>=12) return;
+    var set=grams(line,2),s3=grams(line,3); for(var k in s3) set[k]=1;
+    var best=null;
+    pool.forEach(function(L){var s=scoreLesson(L,set,line);if(!best||s>best.s)best={L:L,s:s};});
+    if(!best||best.s<4) return;
+    cnt++;
+    qhtml+='<div class="q"><div class="qn">第 '+(idx+1)+' 行题</div>'+
+      '<div class="qm">'+line.replace(/</g,'&lt;').slice(0,180)+'</div>'+
+      '<div class="match"><span class="badge">'+best.L.sub+'</span><span class="badge">'+best.L.grade+'</span>'+
+      '<span class="badge red">'+best.L.book+' · '+best.L.ch+'</span>对应讲义：'+best.L.title+'</div>'+
+      '<div class="ana"><b>解析：</b>'+best.L.text+'</div></div>';
+  });
+  if(!cnt) qhtml='<p class="tip">未能把单题对到具体讲义，试试每行只写一道题、并把题干关键词（概念名称、公式、人名、结论）写全。</p>';
+  document.getElementById('qs').innerHTML=qhtml;
+  document.getElementById('qCard').style.display='block';
+  document.getElementById('stat').textContent='已索引 '+LESSONS.length+' 节讲义，命中 '+scored.length+' 节';
+  document.getElementById('weakCard').scrollIntoView({behavior:'smooth'});
+}
+
+/* 图片处理 */
+var imgs=[];
+function addFiles(fs){
+  Array.prototype.forEach.call(fs,function(f){
+    var r=new FileReader();
+    r.onload=function(e){imgs.push(e.target.result);render();};
+    r.readAsDataURL(f);
+  });
+}
+function render(){
+  document.getElementById('thumbs').innerHTML=imgs.map(function(s){return '<img src="'+s+'">';}).join('');
+}
+document.getElementById('drop').onclick=function(){document.getElementById('file').click();};
+document.getElementById('file').onchange=function(e){addFiles(e.target.files);};
+['dragover','dragenter'].forEach(function(ev){document.getElementById('drop').addEventListener(ev,function(e){e.preventDefault();});});
+document.getElementById('drop').addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files)addFiles(e.dataTransfer.files);});
+
+document.getElementById('ocr').onclick=function(){
+  if(!imgs.length){alert('请先选择试卷图片');return;}
+  var tip=document.getElementById('ocrTip');
+  tip.textContent='正在加载识别引擎（首次较慢）…';
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  s.onload=function(){
+    tip.textContent='正在识别 '+imgs.length+' 张图片…';
+    (function step(i,acc){
+      if(i>=imgs.length){
+        document.getElementById('txt').value=acc;
+        tip.textContent='识别完成，可在上面文本框里修正后点“开始分析”';
+        return;
+      }
+      Tesseract.recognize(imgs[i],'chi_sim',{logger:function(m){if(m.status==='recognizing text'){tip.textContent='第 '+(i+1)+' 张：'+Math.round(m.progress*100)+'%';}}}).then(function(r){
+        step(i+1,acc+(r.data.text||'')+'\n');
+      }).catch(function(){
+        step(i+1,acc+'\n');
+      });
+    })(0,'');
+  };
+  s.onerror=function(){tip.textContent='识别引擎加载失败（网络受限）。请直接在文本框里手打题目，分析功能照样可用。';};
+  document.head.appendChild(s);
+};
+
+document.getElementById('go').onclick=function(){
+  var b=this;b.disabled=true;b.textContent='分析中…';
+  setTimeout(function(){
+    try{analyze();}catch(e){alert('分析出错：'+e.message);}
+    b.disabled=false;b.textContent='开始分析';
+  },30);
+};
+
+loadSeq(DATA,function(){
+  buildIndex();
+  var subs={},grs={};
+  LESSONS.forEach(function(L){subs[L.sub]=1;grs[L.grade]=1;});
+  var so=document.getElementById('subj'),go=document.getElementById('grade');
+  Object.keys(subs).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;so.appendChild(o);});
+  ['一年级','二年级','三年级','四年级','五年级','六年级','七年级','八年级','九年级','高一','高二','高三'].forEach(function(k){if(grs[k]){var o=document.createElement('option');o.value=k;o.textContent=k;go.appendChild(o);}});
+  document.getElementById('stat').textContent='已索引 '+LESSONS.length+' 节讲义';
+});
+</script>
+</body>
+</html>
