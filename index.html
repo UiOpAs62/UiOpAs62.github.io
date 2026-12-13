@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="format-detection" content="telephone=no"/>
+<meta name="theme-color" content="#14457a"/>
+<title>智学 K12 · 小学-初中-高中（讲义 · 3万题 · 1000套试卷）</title>
+</head><body>
+<header><h1>智学 K12 · 小学 — 初中 — 高中</h1>
+<p>站内讲义 · 3 万道带解析练习 · 1000 套站内试卷</p>
+<div class="stats"><div><b id="nCourse">—</b>站内讲义</div><div><b id="nQ">—</b>题库总量</div><div><b id="nPaper">—</b>试卷套数</div><div><b id="acc">—</b>正确率</div></div></header>
+<main>
+<section id="p-learn">
+<div class="seg" id="stageSeg"><button data-s="primary">小学</button><button data-s="junior">初中</button><button data-s="senior">高中</button></div>
+<div class="grid" id="grid"></div>
+</section>
+<section id="p-course" class="hide">
+<div class="top"><button class="back" id="backCourse">‹ 返回</button><div><h2 id="courseTitle"></h2><span id="courseSub"></span></div></div>
+<div id="courseBody"></div>
+</section>
+<section id="p-quiz" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2 id="quizTitle"></h2></div><div id="quizBody"></div><button class="btn" id="newQuiz">换一批（再 20 题）</button></section>
+<section id="p-paper" class="hide"><h2>站内试卷</h2><div id="paperBody"></div></section>
+<section id="p-paperView" class="hide"><div class="top"><button class="back" id="backPaper">‹ 返回试卷列表</button><h2 id="paperTitle"></h2></div><div id="paperPaper"></div></section>
+<section id="p-wrong" class="hide"><h2>错题本</h2><div id="wrongBody"></div></section>
+</main>
+<nav id="nav"><div data-go="learn" class="on"><i>📚</i>学习</div><div data-go="quiz"><i>✍️</i>练习</div><div data-go="paper"><i>📄</i>试卷</div><div data-go="wrong"><i>📌</i>错题</div></nav>
+<script>
+(function(){
+var SHA='e856b9a47cc24164460442421c549a3fd3e02209';
+var M=/[?&]m=1/.test(location.search);
+var B=(M?'https://jsd.onmicrosoft.cn/gh/UiOpAs62/zhixue-k12@':'https://cdn.jsdelivr.net/gh/UiOpAs62/zhixue-k12@')+SHA+'/';
+var F=['base.js','les.js','les2.js','les3.js','p1.js','j1.js','m1.js','m2.js','m3.js','m4.js','phy.js','chem.js','eng.js','bio.js','chi.js','misc.js','more.js','more2.js','bio5.js','chi5.js','chi6.js','chi7.js','ui1.js','ui2.js'];
+function css(u,t){var l=document.createElement('link');l.rel='stylesheet';l.href=u;if(t)l.onerror=function(){css(t)};document.head.appendChild(l)}
+css(B+'style.css', M?'':'https://jsd.onmicrosoft.cn/gh/UiOpAs62/zhixue-k12@'+SHA+'/style.css');
+function next(i){
+ if(i>=F.length)return;
+ var s=document.createElement('script');
+ s.src=B+F[i];
+ s.onload=function(){next(i+1)};
+ s.onerror=function(){
+  if(!M){location.replace(location.pathname+'?m=1');return}
+  var d=document.createElement('div');d.style.cssText='padding:16px;color:#a8201d;font-size:14px';d.textContent='资源加载失败：'+F[i];document.body.appendChild(d);
+ };
+ document.body.appendChild(s);
+}
+next(0);
+})();
+</script>
+</body></html>
