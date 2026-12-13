@@ -1,19 +1,21 @@
-/* lxvrun.js — 并行加载讲义数据 + 浏览器缓存复用 */
+/* lxvrun.js — 并行加载讲义数据（启用缓存），渲染器带版本号 */
 (function () {
+  var V = '2';
   var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js'];
   var UI = ['lxvid.js','lxjyui.js'];
 
-  function one(f, cb) {
-    if (window.__lxload && window.__lxload[f]) { cb(); return; }
+  function one(f, cb, ver) {
+    var key = f + (ver || '');
+    if (window.__lxload && window.__lxload[key]) { cb(); return; }
     var s = document.createElement('script');
-    s.src = '/' + f;
-    s.onload = s.onerror = function () { window.__lxload = window.__lxload || {}; window.__lxload[f] = 1; cb(); };
+    s.src = '/' + f + (ver ? '?v=' + ver : '');
+    s.onload = s.onerror = function () { window.__lxload = window.__lxload || {}; window.__lxload[key] = 1; cb(); };
     (document.head || document.body).appendChild(s);
   }
-  function many(list, done) {
+  function many(list, done, ver) {
     var n = 0, len = list.length;
     if (!len) { done(); return; }
-    list.forEach(function (f) { one(f, function () { if (++n >= len) done(); }); });
+    list.forEach(function (f) { one(f, function () { if (++n >= len) done(); }, ver); });
   }
   function ready() { return window.JY && Object.keys(window.JY).length > 0; }
   function tip(on) {
@@ -40,7 +42,7 @@
           a.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:98;background:#a8201d;color:#fff;padding:9px 14px;border-radius:22px;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(168,32,29,.35)';
           (document.body || document.documentElement).appendChild(a);
         }
-      });
+      }, V);
     });
   }
 
