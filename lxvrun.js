@@ -1,21 +1,26 @@
-/* lxvrun.js — 并行加载讲义数据（启用缓存），渲染器带版本号 */
+/* lxvrun.js — 并行加载讲义数据，失败自动重试 */
 (function () {
-  var V = '8';
+  var V = '9';
   var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js','jy15.js','jy15fix.js','jy16.js','jy17.js','jy18.js'];
   var UI = ['lxvid.js','lxvfix.js','lxjyui.js'];
 
-  function one(f, cb, ver) {
+  function one(f, cb, ver, tries) {
     var key = f + (ver || '');
     if (window.__lxload && window.__lxload[key]) { cb(); return; }
+    var n = tries || 0;
     var s = document.createElement('script');
-    s.src = '/' + f + (ver ? '?v=' + ver : '');
-    s.onload = s.onerror = function () { window.__lxload = window.__lxload || {}; window.__lxload[key] = 1; cb(); };
+    s.src = '/' + f + (ver ? '?v=' + ver : '') + (n ? '&r=' + n : '');
+    s.onload = function () { (window.__lxload = window.__lxload || {})[key] = 1; cb(); };
+    s.onerror = function () {
+      if (n < 3) { setTimeout(function () { one(f, cb, ver, n + 1); }, 700); }
+      else { (window.__lxload = window.__lxload || {})[key] = 1; cb(); }
+    };
     (document.head || document.body).appendChild(s);
   }
   function many(list, done, ver) {
     var n = 0, len = list.length;
     if (!len) { done(); return; }
-    list.forEach(function (f) { one(f, function () { if (++n >= len) done(); }, ver); });
+    list.forEach(function (f) { one(f, function () { if (++n >= len) done(); }, ver, 0); });
   }
   function ready() { return window.JY && Object.keys(window.JY).length > 0; }
   function tip(on) {
