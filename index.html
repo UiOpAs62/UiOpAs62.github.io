@@ -4,10 +4,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
 <meta name="format-detection" content="telephone=no"/>
 <meta name="theme-color" content="#14457a"/>
-<title>智学 K12 · 小学-初中-高中（讲义 · 3万题 · 1000套试卷）</title>
+<title>智学 K12 · 小学-初中-高中（讲义 · 3万题 · 1000套试卷 · 同步视频课）</title>
+<style>
+#p-video .vhint{background:#fff7e8;border:1px solid #f0d9a8;color:#8a5a00;font-size:13px;line-height:1.6;padding:10px 12px;border-radius:10px;margin:0 0 12px}
+#p-video .seg{display:flex;gap:8px;margin:0 0 10px}
+#p-video .seg button{flex:1;padding:9px;border:1px solid #d6e0ec;background:#fff;border-radius:10px;font-size:14px;color:#14457a}
+#p-video .seg button.on{background:#14457a;color:#fff;border-color:#14457a}
+#vSubj{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#vSubj .vchip{padding:6px 14px;border:1px solid #d6e0ec;background:#fff;border-radius:999px;font-size:13px;color:#14457a}
+#vSubj .vchip.on{background:#a8201d;color:#fff;border-color:#a8201d}
+#p-video .vbook{margin:0 0 18px}
+#p-video .vbook h3{font-size:15px;color:#14457a;margin:0 0 8px;padding-left:9px;border-left:4px solid #a8201d}
+#p-video .vunit{background:#fff;border:1px solid #e6edf5;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+#p-video .vut{font-size:14px;font-weight:600;color:#222;margin:0 0 8px}
+#p-video .vrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #eef2f7;flex-wrap:wrap}
+#p-video .vrow em{font-style:normal;font-size:13px;color:#444;flex:1;min-width:120px}
+#p-video .vrow a{font-size:12px;color:#fff;background:#14457a;padding:4px 10px;border-radius:8px;text-decoration:none}
+#p-video .vrow a:nth-child(3){background:#eef3fa;color:#14457a}
+#p-video .vempty{color:#888;font-size:13px}
+</style>
 </head><body>
 <header><h1>智学 K12 · 小学 — 初中 — 高中</h1>
-<p>站内讲义 · 3 万道带解析练习 · 1000 套站内试卷</p>
+<p>站内讲义 · 3 万道带解析练习 · 1000 套站内试卷 · 教材同步视频课</p>
 <div class="stats"><div><b id="nCourse">—</b>站内讲义</div><div><b id="nQ">—</b>题库总量</div><div><b id="nPaper">—</b>试卷套数</div><div><b id="acc">—</b>正确率</div></div></header>
 <main>
 <section id="p-learn">
@@ -22,8 +40,33 @@
 <section id="p-paper" class="hide"><h2>站内试卷</h2><div id="paperBody"></div></section>
 <section id="p-paperView" class="hide"><div class="top"><button class="back" id="backPaper">‹ 返回试卷列表</button><h2 id="paperTitle"></h2></div><div id="paperPaper"></div></section>
 <section id="p-wrong" class="hide"><h2>错题本</h2><div id="wrongBody"></div></section>
+<section id="p-video" class="hide">
+<div class="vhint">点「▶ 看课」即在新标签打开该课时的名师课堂，其余标签不关、本页仍在本站；看完全部关闭那个新标签，就回到这里。（国家平台打不开时点「B站」）</div>
+<div class="seg" id="vSeg"><button class="on" data-s="primary">小学</button><button data-s="junior">初中</button><button data-s="senior">高中</button></div>
+<div id="vSubj"></div>
+<div id="vBody"></div>
+</section>
 </main>
-<nav id="nav"><div data-go="learn" class="on"><i>📚</i>学习</div><div data-go="quiz"><i>✍️</i>练习</div><div data-go="paper"><i>📄</i>试卷</div><div data-go="wrong"><i>📌</i>错题</div></nav>
+<nav id="nav">
+<div data-go="learn" class="on"><i>📚</i>学习</div>
+<div data-go="video"><i>🎬</i>视频课</div>
+<div data-go="quiz"><i>✍️</i>练习</div>
+<div data-go="paper"><i>📄</i>试卷</div>
+<div data-go="wrong"><i>📌</i>错题</div>
+</nav>
+<script>
+(function(){
+var nav=document.getElementById('nav');
+if(nav)nav.addEventListener('click',function(e){
+ var t=e.target.closest('[data-go="video"]');if(!t)return;
+ e.preventDefault();e.stopPropagation();
+ var tabs=nav.querySelectorAll('div'),i;for(i=0;i<tabs.length;i++)tabs[i].className=tabs[i]===t?'on':'';
+ var secs=document.querySelectorAll('main > section'),j;for(j=0;j<secs.length;j++)secs[j].className=secs[j].id==='p-video'?'':'hide';
+ window.scrollTo(0,0);
+ if(typeof vBuild==='function')vBuild();
+},true);
+})();
+</script>
 <script>
 (function(){
 var SHA='e856b9a47cc24164460442421c549a3fd3e02209';
@@ -33,16 +76,22 @@ var F=['base.js','les.js','les2.js','les3.js','p1.js','j1.js','m1.js','m2.js','m
 function css(u,t){var l=document.createElement('link');l.rel='stylesheet';l.href=u;if(t)l.onerror=function(){css(t)};document.head.appendChild(l)}
 css(B+'style.css', M?'':'https://jsd.onmicrosoft.cn/gh/UiOpAs62/zhixue-k12@'+SHA+'/style.css');
 function next(i){
- if(i>=F.length)return;
- var s=document.createElement('script');
- s.src=B+F[i];
+ if(i>=F.length){loadV();return}
+ var s=document.createElement('script');s.src=B+F[i];
  s.onload=function(){next(i+1)};
- s.onerror=function(){
-  if(!M){location.replace(location.pathname+'?m=1');return}
-  var d=document.createElement('div');d.style.cssText='padding:16px;color:#a8201d;font-size:14px';d.textContent='资源加载失败：'+F[i];document.body.appendChild(d);
- };
+ s.onerror=function(){if(!M){location.replace(location.pathname+'?m=1');return}err(F[i])};
  document.body.appendChild(s);
 }
+function loadV(){
+ var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js'];
+ (function one(k){
+  if(k>=V.length)return;
+  var s=document.createElement('script');s.src=B+V[k];
+  s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
+  document.body.appendChild(s);
+ })(0);
+}
+function err(f){var d=document.createElement('div');d.style.cssText='padding:16px;color:#a8201d;font-size:14px';d.textContent='资源加载失败：'+f;document.body.appendChild(d)}
 next(0);
 })();
 </script>
