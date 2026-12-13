@@ -1,4 +1,4 @@
-/* lxjyui.js — 首页卡片计数与学科详情页改读站内新讲义库（window.JY / LXS / SDM） */
+/* lxjyui.js — 首页卡片计数与学科详情页改读站内新讲义库（window.JY / LXS / SDM），带自愈 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
@@ -46,22 +46,29 @@
     var a = String(v).split('/');
     return (a.length === 2 && a[0] && a[1]) ? BASE + a[0] + '&chapterId=' + a[1] : '';
   }
+  function dedupe(list) {
+    var seen = {}, out = [];
+    list.forEach(function (b) {
+      if (!b) return;
+      var k = (b.book || '') + '|' + (b.grade || '');
+      if (seen[k]) return;
+      seen[k] = 1; out.push(b);
+    });
+    return out;
+  }
 
-  /* —— 站内讲义库存 —— */
   function booksOf(sub) {
     var J = (window.JY || {})[sub];
-    if (J && J.books && J.books.length) return { books: J.books, video: false };
-    if (sub === '数学') {
-      if ((window.S || {}).stage === 'primary' && window.LXS && LXS[sub]) {
-        var out = [];
-        Object.keys(LXS[sub]).forEach(function (bn) {
-          var units = (LXS[sub][bn] || []).map(function (u) {
-            return [u[0], (u[1] || []).map(function (L) { return [L[0], L[1] || ''] }) ];
-          });
-          out.push({ book: bn, grade: bn.slice(0, 3), units: units });
+    if (J && J.books && J.books.length) return { books: dedupe(J.books), video: false };
+    if (sub === '数学' && (window.S || {}).stage === 'primary' && window.LXS && LXS[sub]) {
+      var out = [];
+      Object.keys(LXS[sub]).forEach(function (bn) {
+        var units = (LXS[sub][bn] || []).map(function (u) {
+          return [u[0], (u[1] || []).map(function (L) { return [L[0], L[1] || ''] })];
         });
-        return { books: out, video: true };
-      }
+        out.push({ book: bn, grade: bn.slice(0, 3), units: units });
+      });
+      return { books: out, video: true };
     }
     return { books: [], video: false };
   }
@@ -73,22 +80,17 @@
   function countAll() {
     var J = window.JY || {}, n = 0;
     Object.keys(J).forEach(function (k) { n += countSub(k); });
-    var prim = 0, sen = 0;
-    if (window.LXS && LXS['数学']) Object.keys(LXS['数学']).forEach(function (b) { (LXS['数学'][b] || []).forEach(function (u) { prim += (u[1] || []).length; }); });
-    n += prim;
-    if (window.SDM) Object.keys(SDM).forEach(function (b) { sen += Object.keys(SDM[b]).length; });
-    n += sen;
+    if (window.LXS && LXS['数学']) Object.keys(LXS['数学']).forEach(function (b) { (LXS['数学'][b] || []).forEach(function (u) { n += (u[1] || []).length; }); });
+    if (window.SDM) Object.keys(SDM).forEach(function (b) { n += Object.keys(SDM[b]).length; });
     return n;
   }
 
-  /* —— 渲染 —— */
   function buildHtml(sub) {
     var r = booksOf(sub), books = r.books;
     if (!books.length) return '';
     var total = 0;
     books.forEach(function (b) { b.units.forEach(function (u) { total += u[1].length; }); });
-    var vcount = r.video ? '带「▶」的课时已锁定到唯一指定视频；' : '';
-    var h = '<p class="vhint">共 <b>' + total + '</b> 节 · ' + books.length + ' 册。' + vcount + '点册看单元，点课时展开即读该节讲义全文。</p>';
+    var h = '<p class="vhint">共 <b>' + total + '</b> 节 · ' + books.length + ' 册。点册看单元，点课时展开即读该节讲义全文。</p>';
     GORDER.forEach(function (g) {
       var sel = books.filter(function (b) { return b.grade === g; });
       if (!sel.length) return;
@@ -111,60 +113,49 @@
     return h;
   }
 
-  function wrap() {
-    var origShow = window.showCourse;
-    window.showCourse = function (sub) {
-      var html = '';
-      try { html = buildHtml(sub); } catch (e) { html = ''; }
-      if (!html) { if (origShow) return origShow.call(window, sub); return; }
-      S.sub = sub; if (window.saveS) saveS();
-      var st = S.stage, les = (window.LES && LES[sub]) || [];
-      var n = countSub(sub);
-      var t1 = document.getElementById('courseTitle'), t2 = document.getElementById('courseSub');
-      if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + (window.subName ? subName(sub) : sub);
-      if (t2) t2.textContent = n + ' 节站内讲义（逐步补齐到每节课）· ' + (window.pool ? pool(st, sub).length : 0) + ' 道练习题';
-      var h = '<div class="sec"><div class="st">📖 站内讲义 · 点开学 · 与视频课同源</div>' + html + '</div>';
-      h += '<div class="sec"><div class="st">✍️ 本学科练习（每题带解析）</div>';
-      h += '<div class="row" onclick="startQuiz()"><div><div class="t">开始做题 · 随机 20 题一轮</div><div class="m">选完立即出解析、考点、易错点</div></div><span class="go">开始 ›</span></div>';
-      h += '<div class="row" onclick="startPaper()"><div><div class="t">用本学科题库组一套试卷</div><div class="m">10 题一套，站内作答，交卷出解析</div></div><span class="go">组卷 ›</span></div></div>';
-      var b = document.getElementById('courseBody');
-      if (b) b.innerHTML = h;
-      if (window.go) go('course');
-    };
+  var origShow = window.showCourse || null;
 
-    var origGrid = window.renderGrid;
-    window.renderGrid = function () {
-      if (origGrid) origGrid.call(window);
-      try {
-        [].slice.call(document.querySelectorAll('#grid .card')).forEach(function (el) {
-          var id = el.getAttribute('data-sub');
-          var n = countSub(id);
-          if (n > 0) {
-            var c = el.querySelector('.cnt');
-            if (c) c.textContent = (window.pool ? pool(S.stage, id).length : 0) + ' 题 · ' + n + ' 节讲义';
-          }
-        });
-      } catch (e) {}
-    };
-
-    window.lessonCount = function () { return countAll(); };
+  function myShow(sub) {
+    var html = '';
+    try { html = buildHtml(sub); } catch (e) { html = ''; }
+    if (!html) { if (origShow) return origShow.call(window, sub); return; }
+    S.sub = sub; if (window.saveS) saveS();
+    var st = S.stage, n = countSub(sub);
+    var t1 = document.getElementById('courseTitle'), t2 = document.getElementById('courseSub');
+    if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + (window.subName ? subName(sub) : sub);
+    if (t2) t2.textContent = n + ' 节站内讲义 · ' + (window.pool ? pool(st, sub).length : 0) + ' 道练习题';
+    var h = '<div class="sec"><div class="st">📖 站内讲义 · 点开学 · 与视频课同源</div>' + html + '</div>';
+    h += '<div class="sec"><div class="st">✍️ 本学科练习（每题带解析）</div>';
+    h += '<div class="row" onclick="startQuiz()"><div><div class="t">开始做题 · 随机 20 题一轮</div><div class="m">选完立即出解析、考点、易错点</div></div><span class="go">开始 ›</span></div>';
+    h += '<div class="row" onclick="startPaper()"><div><div class="t">用本学科题库组一套试卷</div><div class="m">10 题一套，站内作答，交卷出解析</div></div><span class="go">组卷 ›</span></div></div>';
+    var b = document.getElementById('courseBody');
+    if (b) b.innerHTML = h;
+    if (window.go) go('course');
   }
 
-  var tries = 0;
-  var t = setInterval(function () {
-    tries++;
-    if (window.showCourse && window.renderGrid && window.S) { wrap(); clearInterval(t); }
-    if (tries > 40) clearInterval(t);
-  }, 200);
+  function patchCards() {
+    var grid = document.getElementById('grid');
+    if (!grid) return;
+    [].slice.call(grid.querySelectorAll('.card')).forEach(function (el) {
+      var id = el.getAttribute('data-sub'), n = countSub(id);
+      if (n <= 0) return;
+      var c = el.querySelector('.cnt');
+      if (!c) return;
+      var q = (window.pool && window.S) ? pool(S.stage, id).length : 0;
+      var txt = q + ' 题 · ' + n + ' 节讲义';
+      if (c.textContent !== txt) c.textContent = txt;
+    });
+    var nc = document.getElementById('nCourse');
+    if (nc) { var all = countAll(); if (nc.textContent !== String(all)) nc.textContent = all; }
+  }
+
+  window.showCourse = myShow;
+  window.lessonCount = function () { return countAll(); };
 
   setInterval(function () {
-    var e = document.getElementById('nCourse');
-    if (e) { var n = countAll(); if (e.textContent !== String(n)) e.textContent = n; }
-    [].slice.call(document.querySelectorAll('#grid .card')).forEach(function (el) {
-      var id = el.getAttribute('data-sub'), n2 = countSub(id);
-      if (n2 > 0) { var c = el.querySelector('.cnt'); if (c && c.textContent.indexOf('节讲义') < 0) c.textContent = (window.pool ? pool(S.stage, id).length : 0) + ' 题 · ' + n2 + ' 节讲义'; }
-    });
-  }, 900);
+    if (window.showCourse !== myShow) window.showCourse = myShow;
+    patchCards();
+  }, 700);
 
-  if (window.showCourse && window.renderGrid && window.S) wrap();
+  patchCards();
 })();
