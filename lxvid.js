@@ -104,6 +104,11 @@
     return true;
   }
 
+  function pickOf() {
+    var p = window.__vPick;
+    if (p && p.sub) return p;
+    return null;
+  }
   function selState() {
     var st = 'primary', sub = '数学';
     var seg = document.querySelector('#vSeg button.on');
@@ -112,6 +117,12 @@
     var sb = document.querySelector('#vSubj .vchip.on') || document.querySelector('#vSubj button.on');
     if (sb) sub = sb.getAttribute('data-vs') || sb.textContent.trim() || sub;
     else if (window.S && S.sub) sub = S.sub;
+    var p = pickOf();
+    if (p) {
+      var chip = document.querySelector('#vSubj [data-vs="' + p.sub + '"]');
+      if (chip) sub = p.sub;
+      else if (sub !== '数学' || p.sub !== '数学') { if (!document.querySelector('#vSubj .vchip.on')) sub = p.sub; }
+    }
     return { st: st, sub: sub };
   }
 
@@ -184,7 +195,11 @@
       b.setAttribute('data-vs', sub);
       b.textContent = sub;
       b.onclick = function () {
-        Array.prototype.forEach.call(wrap.querySelectorAll('.vchip,button'), function (x) { x.classList.remove('on'); });
+        var seg = document.querySelector('#vSeg button.on');
+        var st = seg ? (seg.getAttribute('data-s') || 'senior') : 'senior';
+        window.__vPick = { st: st, sub: sub };
+        if (window.S) { window.S.sub = sub; window.S.stage = st; }
+        Array.prototype.forEach.call(wrap.querySelectorAll('button'), function (x) { x.classList.remove('on'); });
         b.classList.add('on');
         lastKey = '';
         try { vBuild(); } catch (e) {}
@@ -199,6 +214,15 @@
     try { ensureChips(); } catch (e) {}
     var box = document.getElementById('vBody');
     if (!box) return;
+    var p = pickOf();
+    if (p) {
+      var chip = document.querySelector('#vSubj [data-vs="' + p.sub + '"]');
+      if (chip && !chip.classList.contains('on')) {
+        Array.prototype.forEach.call(document.querySelectorAll('#vSubj button'), function (x) { x.classList.remove('on'); });
+        chip.classList.add('on');
+        lastKey = '';
+      }
+    }
     var s = selState();
     var key = s.st + '|' + s.sub + '|' + (window.JY ? Object.keys(window.JY).length : 0);
     var expectJy = jyBooksFor(s.sub, s.st).length > 0;
