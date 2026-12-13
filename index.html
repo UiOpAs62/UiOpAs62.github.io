@@ -6,6 +6,44 @@
 <meta name="theme-color" content="#14457a"/>
 <title>智学 K12 · 小学-初中-高中（讲义 · 3万题 · 1000套试卷 · 同步视频课）</title>
 <style>
+#aHead{position:absolute;right:14px;top:14px;display:flex;gap:8px;align-items:center}
+#aHead button{font-size:12px;padding:5px 12px;border:1px solid #fff;background:transparent;color:#fff;border-radius:999px}
+#aHead .ahi{font-size:12px;color:#ffd;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{position:relative}
+#authBox,#admBody{background:#fff;border:1px solid #e6edf5;border-radius:14px;padding:14px;margin:0 0 14px}
+#authBox label{display:block;font-size:13px;color:#444;margin:0 0 10px}
+#authBox input{width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #d6e0ec;border-radius:9px;font-size:14px}
+.aTabs{display:flex;gap:8px;margin:0 0 12px}
+.aTabs button{flex:1;padding:8px;border:1px solid #d6e0ec;background:#fff;border-radius:9px;font-size:14px;color:#14457a}
+.aTabs button.on{background:#14457a;color:#fff}
+.amsg{font-size:13px;margin:6px 0;min-height:18px}
+.amsg.ok{color:#0a7a3d}.amsg.bad{color:#a8201d}
+.atip{font-size:12px;color:#888;line-height:1.6}
+#admTabs{display:flex;gap:8px;margin:0 0 12px}
+#admTabs button{flex:1;padding:8px;border:1px solid #d6e0ec;background:#fff;border-radius:9px;font-size:13px;color:#14457a}
+#admTabs button.on{background:#a8201d;color:#fff;border-color:#a8201d}
+.atb{width:100%;border-collapse:collapse;font-size:12px}
+.atb th,.atb td{border-bottom:1px solid #eef2f7;padding:7px 4px;text-align:left}
+.atb button{font-size:11px;margin:1px 2px;padding:3px 7px;border:1px solid #d6e0ec;background:#f7fafd;border-radius:7px;color:#14457a}
+.af label{display:block;font-size:13px;color:#444;margin:0 0 10px}
+.af input,.af textarea,.af select{width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid #d6e0ec;border-radius:9px;font-size:13px}
+.arow{display:flex;gap:10px}
+.arow label{flex:1}
+.aitem{border-bottom:1px dashed #eef2f7;padding:8px 0;font-size:13px}
+.aitem b{display:block;color:#222}
+.aitem span{font-size:11px;color:#888}
+.aitem .atext{font-size:12px;color:#555;margin:4px 0}
+.mytitle{font-size:15px;color:#14457a;margin:16px 0 8px;padding-left:9px;border-left:4px solid #a8201d}
+.sub2{font-size:12px;color:#888;margin:0 0 6px}
+.mles{border-bottom:1px dashed #eef2f7;padding:7px 0;font-size:13px}
+.mles b{color:#14457a;cursor:pointer;font-weight:600}
+.mles div{font-size:13px;color:#444;line-height:1.7;margin-top:6px}
+.cq{background:#fff;border:1px solid #e6edf5;border-radius:12px;padding:12px;margin:0 0 12px}
+.cqh{font-size:14px;color:#222;margin:0 0 8px}
+.copt{padding:9px 11px;border:1px solid #e2eaf3;border-radius:9px;margin:0 0 7px;font-size:13px;color:#333;cursor:pointer;background:#fbfcfe}
+.copt.right{background:#e9f8ef;border-color:#8fd3a9}
+.copt.wrong{background:#fdeaea;border-color:#e5a3a3}
+.cexp{font-size:13px;color:#333;background:#f4f8fd;border-radius:9px;padding:9px 11px;line-height:1.7}
 #p-video .vhint{background:#fff7e8;border:1px solid #f0d9a8;color:#8a5a00;font-size:13px;line-height:1.6;padding:10px 12px;border-radius:10px;margin:0 0 12px}
 #p-video .seg{display:flex;gap:8px;margin:0 0 10px}
 #p-video .seg button{flex:1;padding:9px;border:1px solid #d6e0ec;background:#fff;border-radius:10px;font-size:14px;color:#14457a}
@@ -22,17 +60,18 @@
 #p-video .vrow em{font-style:normal;font-size:13px;color:#444;flex:1;min-width:120px}
 #p-video .vrow a{font-size:12px;color:#fff;background:#14457a;padding:4px 10px;border-radius:8px;text-decoration:none}
 #p-video .vempty{color:#888;font-size:13px}
-#p-paper .top,#p-wrong .top,#p-video .top,#p-quiz .top,#p-course .top{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
-#p-paper .top h2,#p-wrong .top h2,#p-video .top h2{font-size:17px;color:#14457a;margin:0}
+#p-paper .top,#p-wrong .top,#p-video .top,#p-quiz .top,#p-course .top,#p-auth .top,#p-admin .top,#p-cq .top{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+#p-paper .top h2,#p-wrong .top h2,#p-video .top h2,#p-auth .top h2,#p-admin .top h2,#p-cq .top h2{font-size:17px;color:#14457a;margin:0}
 </style>
 </head><body>
-<header><h1>智学 K12 · 小学 — 初中 — 高中</h1>
+<header><div id="aHead"></div><h1>智学 K12 · 小学 — 初中 — 高中</h1>
 <p>站内讲义 · 3 万道带解析练习 · 1000 套站内试卷 · 教材同步视频课</p>
 <div class="stats"><div><b id="nCourse">—</b>站内讲义</div><div><b id="nQ">—</b>题库总量</div><div><b id="nPaper">—</b>试卷套数</div><div><b id="acc">—</b>正确率</div></div></header>
 <main>
 <section id="p-learn">
 <div class="seg" id="stageSeg"><button data-s="primary">小学</button><button data-s="junior">初中</button><button data-s="senior">高中</button></div>
 <div class="grid" id="grid"></div>
+<div id="myBox"></div>
 </section>
 <section id="p-course" class="hide">
 <div class="top"><button class="back" id="backCourse">‹ 返回</button><div><h2 id="courseTitle"></h2><span id="courseSub"></span></div></div>
@@ -48,6 +87,19 @@
 <div class="seg" id="vSeg"><button class="on" data-s="primary">小学</button><button data-s="junior">初中</button><button data-s="senior">高中</button></div>
 <div id="vSubj"></div>
 <div id="vBody"></div>
+</section>
+<section id="p-auth" class="hide">
+<div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>登录 / 注册</h2></div>
+<div id="authBox"></div>
+</section>
+<section id="p-admin" class="hide">
+<div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>管理后台</h2></div>
+<div id="admTabs"></div>
+<div id="admBody"></div>
+</section>
+<section id="p-cq" class="hide">
+<div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>自建题练习</h2></div>
+<div id="cqBody"></div>
 </section>
 </main>
 <nav id="nav">
@@ -86,10 +138,10 @@ function next(i){
  document.body.appendChild(s);
 }
 function loadV(){
- var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js'];
+ var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','auth.js','admin.js'];
  (function one(k){
   if(k>=V.length)return;
-  var s=document.createElement('script');s.src=V[k]+'?v=3';
+  var s=document.createElement('script');s.src=V[k]+'?v=4';
   s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
   document.body.appendChild(s);
  })(0);
