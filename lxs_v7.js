@@ -1,7 +1,4 @@
 (function(){
-var q=['lxg2.js?v=1','lxg3.js?v=1'],i=0;
-function next(){ if(i>=q.length){return} var s=document.createElement('script');s.src=q[i++];s.onload=next;s.onerror=next;document.body.appendChild(s); }
-if(document.body)next();
 var GRADE={'必修第一册':'高一','必修第二册':'高一','选择性必修第一册':'高二','选择性必修第二册':'高二','选择性必修第三册':'高三'};
 var CURG='';
 function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -9,11 +6,14 @@ function nameOf(sub){try{return (typeof subName==='function')?subName(sub):sub}c
 function isSenior(){try{return typeof S!=='undefined'&&S.stage==='senior'}catch(e){return false}}
 function books(sub){var L=window.LXH&&window.LXH[nameOf(sub)];if(!L)return null;var ks=Object.keys(L),o=[],i;for(i=0;i<ks.length;i++)o.push([ks[i],L[ks[i]]]);return o}
 function count(sub){if(!isSenior())return 0;var B=books(sub);if(!B)return 0;var n=0,i,j,k;for(i=0;i<B.length;i++)for(j=0;j<B[i][1].length;j++)for(k=0;k<B[i][1][j][1].length;k++)n++;return n}
-window.lxG=function(g){CURG=g||'';try{if(isSenior()&&S.sub==='数学')lxShowH('数学')}catch(e){}};
-window.lxShowH=function(sub){
+function needChain(){
+ var q=['lxg2.js?v=1','lxg3.js?v=1'],i=0;
+ (function nx(){ if(i>=q.length){return} var s=document.createElement('script');s.src=q[i++];s.onload=nx;s.onerror=nx;document.body.appendChild(s); })();
+}
+function showH(sub){
  try{
   if(typeof S==='undefined'||S.stage!=='senior')return false;
-  var B=books(sub);if(!B)return false;
+  var B=books(sub);if(!B){needChain();return false}
   S.sub=sub;if(typeof saveS==='function')saveS();
   var t=document.getElementById('courseTitle'),sc=document.getElementById('courseSub');
   if(t)t.textContent='高中 · '+nameOf(sub);
@@ -42,20 +42,44 @@ window.lxShowH=function(sub){
   if(typeof go==='function')go('course');
   return true;
  }catch(e){return false}
-};
-if(!window.__lxg7){
+}
+function goGrade(g){
+ CURG=g||'';
+ try{ if(typeof S!=='undefined'&&S.stage==='senior'){ showH(S.sub||'数学'); } }catch(e){}
+}
+window.__lxH7=showH;
+window.__lxG7=goGrade;
+window.lxG=goGrade;
+window.lxShowH=showH;
+function installEvt(){
+ if(window.__lxg7)return;
  window.__lxg7=1;
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('.gchip'):null;
-  if(b){e.preventDefault();e.stopPropagation();window.lxG(b.getAttribute('data-g')||'');}
- },true);
- document.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('.gback'):null;
-  if(b){e.preventDefault();e.stopPropagation();try{go('grid')}catch(e2){}window.scrollTo({top:0,behavior:'smooth'})}
+  if(b){e.preventDefault();e.stopPropagation();goGrade(b.getAttribute('data-g')||'');}
  },true);
 }
-var prev=window.showCourse;
-window.showCourse=function(sub){if(window.lxShowH&&window.lxShowH(sub))return;if(prev)prev(sub)};
-var og=window.renderGrid;
-if(og){window.renderGrid=function(){og();if(!isSenior())return;try{var cs=document.querySelectorAll('#grid .card'),i,id,n,c,t;for(i=0;i<cs.length;i++){id=cs[i].getAttribute('data-sub');n=count(id);if(!n)continue;c=cs[i].querySelector('.cnt');if(!c)continue;t=c.textContent.replace(/[0-9]+ 讲$/,'');c.textContent=t+n+' 节课 · 高一→高三'}}catch(e){}}}
+installEvt();
+function wrapCourse(){
+ if(window.__lxC7)return;
+ window.__lxC7=1;
+ var prev=window.showCourse;
+ window.__lxPrevCourse=prev;
+ window.showCourse=function(sub){ if(showH(sub))return; if(prev)prev(sub) };
+ var og=window.renderGrid;
+ if(og){var wg=function(){og();if(!isSenior())return;try{var cs=document.querySelectorAll('#grid .card'),i,id,n,c,t;for(i=0;i<cs.length;i++){id=cs[i].getAttribute('data-sub');n=count(id);if(!n)continue;c=cs[i].querySelector('.cnt');if(!c)continue;t=c.textContent.replace(/[0-9]+ 讲$/,'');c.textContent=t+n+' 节课 · 高一→高三'}}catch(e){}};window.renderGrid=wg;}
+}
+wrapCourse();
+var tick=0,iv=setInterval(function(){
+ tick++;
+ installEvt();
+ if(window.lxShowH!==showH)window.lxShowH=showH;
+ if(window.lxG!==goGrade)window.lxG=goGrade;
+ if(window.showCourse&&window.showCourse!==showH){
+  var sc=window.showCourse;
+  if(!sc.__w7){var w=function(sub){if(showH(sub))return;sc(sub)};w.__w7=1;window.showCourse=w;}
+ }
+ if(tick>120)clearInterval(iv);
+},500);
+needChain();
 })();
