@@ -138,10 +138,10 @@ function next(i){
  document.body.appendChild(s);
 }
 function loadV(){
- var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','lxs1.js','lxs2.js','lxs3.js','lxs_ui.js','auth.js','admin.js'];
+ var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','lxs1.js','lxs2.js','lxs3.js','lxui2.js','auth.js','admin.js'];
  (function one(k){
   if(k>=V.length)return;
-  var s=document.createElement('script');s.src=V[k]+'?v=6';
+  var s=document.createElement('script');s.src=V[k]+'?v=7';
   s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
   document.body.appendChild(s);
  })(0);
