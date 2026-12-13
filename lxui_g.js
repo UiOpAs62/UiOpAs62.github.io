@@ -1,12 +1,13 @@
 (function(){
 var q=['lxg2.js?v=1','lxg3.js?v=1'],i=0;
 function next(){
- if(i>=q.length){try{if(typeof lxShowH==='function'&&typeof S!=='undefined'&&S.stage&&S.stage!=='primary'&&S.sub==='数学')lxShowH('数学')}catch(e){}return}
+ if(i>=q.length){try{if(typeof lxShowH==='function'&&typeof S!=='undefined'&&S.stage==='senior'&&S.sub==='数学')lxShowH('数学')}catch(e){}return}
  var s=document.createElement('script');s.src=q[i++];s.onload=next;s.onerror=next;document.body.appendChild(s);
 }
 if(typeof document!=='undefined'&&document.body)next();
 function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function nameOf(sub){try{return (typeof subName==='function')?subName(sub):sub}catch(e){return sub}}
+function isSenior(){try{return typeof S!=='undefined'&&S.stage==='senior'}catch(e){return false}}
 function books(sub){
  var L=window.LXH&&window.LXH[nameOf(sub)];
  if(!L)return null;
@@ -14,6 +15,7 @@ function books(sub){
  return out;
 }
 function count(sub){
+ if(!isSenior())return 0;
  var B=books(sub);if(!B)return 0;var n=0,i,j,k;
  for(i=0;i<B.length;i++)for(j=0;j<B[i][1].length;j++)for(k=0;k<B[i][1][j][1].length;k++)n++;
  return n;
@@ -21,12 +23,11 @@ function count(sub){
 window.lxShowH=function(sub){
  try{
   if(typeof S==='undefined')return false;
-  if(S.stage==='primary')return false;
+  if(S.stage!=='senior')return false;
   var B=books(sub);if(!B)return false;
   S.sub=sub;if(typeof saveS==='function')saveS();
-  var ch=(S.stage==='senior')?'高中':'初中';
   var t=document.getElementById('courseTitle'),sc=document.getElementById('courseSub');
-  if(t)t.textContent=ch+' · '+nameOf(sub);
+  if(t)t.textContent='高中 · '+nameOf(sub);
   if(sc)sc.textContent='教材同步讲义 · 按册分单元逐课讲 · 共 '+count(sub)+' 节课';
   var h='<div class="gtip">下面按册列出：点册展开，再点单元、点课时看讲解。每节课写了核心概念、方法步骤和易错点，按人教A版教材目录编排；带蓝胶囊的课时可一键打开国家平台该课名师授课视频。</div>';
   var i,j,k;
@@ -57,6 +58,7 @@ window.showCourse=function(sub){
 var og=window.renderGrid;
 if(og){window.renderGrid=function(){
  og();
+ if(!isSenior())return;
  try{
   var cards=document.querySelectorAll('#grid .card'),i,id,n,c,t;
   for(i=0;i<cards.length;i++){
