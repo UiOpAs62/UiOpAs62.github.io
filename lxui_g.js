@@ -1,7 +1,10 @@
 (function(){
-var s=document.createElement('script');s.src='lxg2.js?v=1';
-s.onload=function(){try{if(typeof lxShowH==='function'&&typeof S!=='undefined'&&S.stage&&S.stage!=='primary'&&S.sub==='数学'){var b=document.getElementById('courseBody');if(b&&b.innerHTML.indexOf('必修第二册')<0)lxShowH('数学')}}catch(e){}};
-document.body.appendChild(s);
+var q=['lxg2.js?v=1','lxg3.js?v=1'],i=0;
+function next(){
+ if(i>=q.length){try{if(typeof lxShowH==='function'&&typeof S!=='undefined'&&S.stage&&S.stage!=='primary'&&S.sub==='数学')lxShowH('数学')}catch(e){}return}
+ var s=document.createElement('script');s.src=q[i++];s.onload=next;s.onerror=next;document.body.appendChild(s);
+}
+if(typeof document!=='undefined'&&document.body)next();
 function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function nameOf(sub){try{return (typeof subName==='function')?subName(sub):sub}catch(e){return sub}}
 function books(sub){
