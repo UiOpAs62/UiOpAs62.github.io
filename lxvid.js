@@ -1,4 +1,4 @@
-/* lxvid.js — 课程页：每课一视频 + 同节讲义（与讲义页同源） */
+/* lxvid.js — 视频课页：按页面上选中的学段/学科渲染，每课一视频 + 同节讲义 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var XORDER = ['一年级上册','一年级下册','二年级上册','二年级下册','三年级上册','三年级下册','四年级上册','四年级下册','五年级上册','五年级下册','六年级上册','六年级下册'];
@@ -13,7 +13,7 @@
   function urlOf(v) {
     if (!v) return '';
     if (/^https?:/.test(v)) return v;
-    var a = v.split('/');
+    var a = String(v).split('/');
     if (a.length !== 2 || !a[0] || !a[1]) return '';
     return BASE + a[0] + '&chapterId=' + a[1];
   }
@@ -51,11 +51,8 @@
       h += '<details class="les"><summary>' + esc(L[0]) + '</summary><div class="lbody">';
       if (L[2]) h += '<div class="jytxt">' + L[2] + '</div>';
       if (u) {
-        h += '<p><a class="sdmv" target="_blank" rel="noopener" href="' + u.replace(/&/g, '&amp;') + '">▶ 播放本课指定视频（智慧教育平台 · 本课时）</a></p>';
-        h += '<p class="vhint">链接直达本课时视频页，打开即为该课授课视频。</p>';
-      } else if (L[2]) {
-        h += '<p><span class="vempty">（本课视频源待接入，讲义已上线）</span></p>';
-      } else {
+        h += '<p><a class="sdmv" target="_blank" rel="noopener" href="' + u.replace(/&/g, '&amp;') + '"> 播放本课指定视频（智慧教育平台 · 本课时）</a></p>';
+      } else if (!L[2]) {
         h += '<p><span class="vempty">（本课暂无指定的单一视频）</span></p>';
       }
       h += '</div></details>';
@@ -67,18 +64,24 @@
     var JY = window.JY || {};
     var books = (JY[sub] || {}).books || [];
     if (!books.length) return false;
-    var h = '<p class="vhint">本学科课程与讲义同页展示：每一节可展开看讲义全文，视频一条对应一课时。目前已上线 ' + books.length + ' 册。</p>';
+    var seen = {}, uniq = [];
+    books.forEach(function (b) {
+      var k = (b.book || '') + '|' + (b.grade || '');
+      if (seen[k]) return; seen[k] = 1; uniq.push(b);
+    });
+    books = uniq;
+    var h = '<p class="vhint">' + esc(sub) + '：已上线 ' + books.length + ' 册，展开每一节可同页读讲义；有视频源的课时直接给一个链接。</p>';
     GORDER.forEach(function (g) {
       var sel = books.filter(function (b) { return b.grade === g; });
       if (!sel.length) return;
-      h += '<h3 class="vgrade">' + g + '</h3>';
+      var n = 0;
+      sel.forEach(function (bk) { bk.units.forEach(function (u) { n += u[1].length; }); });
+      h += '<h3 class="vgrade">' + g + ' · 共 ' + n + ' 节</h3>';
       sel.forEach(function (bk) {
         bk.units.forEach(function (u) {
-          var arr = u[1].map(function (L) { return [L[0], '', L[1]]; });
-          h += '<details class="grp" open><summary><span>' + esc(bk.book) + ' · ' + esc(u[0]) + '</span><span class="num">' + arr.length + ' 节</span></summary>';
-          arr.forEach(function (L) {
-            h += '<details class="les"><summary>' + esc(L[0]) + '</summary><div class="lbody"><div class="jytxt">' + L[2] + '</div>';
-            h += '<p><span class="vempty">（本课视频源待接入，讲义已上线）</span></p></div></details>';
+          h += '<details class="grp" open><summary><span>' + esc(bk.book) + ' · ' + esc(u[0]) + '</span><span class="num">' + u[1].length + ' 节</span></summary>';
+          u[1].forEach(function (L) {
+            h += '<details class="les"><summary>' + esc(L[0]) + '</summary><div class="lbody"><div class="jytxt">' + (L[1] || '') + '</div></details>';
           });
           h += '</details>';
         });
@@ -88,11 +91,21 @@
     return true;
   }
 
+  function selState() {
+    var st = 'primary', sub = '数学';
+    var seg = document.querySelector('#vSeg button.on') || document.querySelector('#vSeg button.active');
+    if (seg) st = seg.getAttribute('data-s') || st;
+    else if (window.S && S.stage) st = S.stage;
+    var sb = document.querySelector('#vSubj .vchip.on') || document.querySelector('#vSubj button.on');
+    if (sb) sub = sb.getAttribute('data-vs') || sb.textContent.trim() || sub;
+    else if (window.S && S.sub) sub = S.sub;
+    return { st: st, sub: sub };
+  }
+
   function vBuild() {
     var box = document.getElementById('vBody');
     if (!box) return;
-    var st = (window.S && S.stage) || 'primary';
-    var sub = (window.S && S.sub) || '数学';
+    var s = selState(), st = s.st, sub = s.sub;
 
     if (sub !== '数学' && jyRender(box, sub)) return;
 
@@ -107,8 +120,11 @@
         got += arr.filter(function (x) { return x[1]; }).length;
         books.push({ bn: bn, g: bn.slice(0, 3), arr: arr });
       });
-      if (!books.length) { box.innerHTML = '<p class="vhint">该学科的讲义与视频正在补齐，可先看数学。</p>'; box.setAttribute('data-lx', '1'); return; }
-      var h = '<p class="vhint">共 ' + total + ' 节，其中 ' + got + ' 节已锁定到唯一指定视频；每节展开后可同页阅读讲义。</p>';
+      if (!books.length) {
+        box.innerHTML = '<p class="vhint">小学' + esc(sub) + '的讲义与视频正在编写，目前小学已上线的是数学。可先到「学习」页看高中数学与初中、高中的其他学科。</p>';
+        box.setAttribute('data-lx', '1'); return;
+      }
+      var h = '<p class="vhint">小学' + esc(sub) + '：共 ' + total + ' 节，其中 ' + got + ' 节已锁定到唯一指定视频；每节展开后可同页阅读讲义。</p>';
       ['一年级','二年级','三年级','四年级','五年级','六年级'].forEach(function (g) {
         var sel = books.filter(function (b) { return b.g === g; });
         if (!sel.length) return;
@@ -121,7 +137,10 @@
 
     if (st === 'senior') {
       var SD = window.SDM || {}, names = Object.keys(SD);
-      if (!names.length) { box.innerHTML = '<p class="vhint">视频正在补齐。</p>'; box.setAttribute('data-lx', '1'); return; }
+      if (!names.length) {
+        box.innerHTML = '<p class="vhint">高中数学视频正在补齐。</p>';
+        box.setAttribute('data-lx', '1'); return;
+      }
       names.sort(function (a, b) { return HORDER.indexOf(a) - HORDER.indexOf(b); });
       var h2 = '<p class="vhint">高中数学 5 册，每节课对应一个指定视频页。</p>';
       ['高一','高二','高三'].forEach(function (g) {
@@ -136,7 +155,7 @@
       box.innerHTML = h2; box.setAttribute('data-lx', '1'); return;
     }
 
-    box.innerHTML = '<p class="vhint">初中 ' + esc(sub) + ' 的视频与讲义正在按年级逐册补齐。</p>';
+    box.innerHTML = '<p class="vhint">初中' + esc(sub) + '的讲义与视频正在按年级逐册补齐。</p>';
     box.setAttribute('data-lx', '1');
   }
 
@@ -146,11 +165,11 @@
     if (window.vBuild !== vBuild) window.vBuild = vBuild;
     var box = document.getElementById('vBody');
     if (!box) return;
-    var st = (window.S && S.stage) || 'primary', sub = (window.S && S.sub) || '数学';
-    var key = st + '|' + sub;
+    var s = selState();
+    var key = s.st + '|' + s.sub + '|' + (window.JY ? Object.keys(window.JY).length : 0);
     if (key !== lastKey || box.getAttribute('data-lx') !== '1') {
       lastKey = key;
       try { vBuild(); } catch (e) {}
     }
-  }, 600);
+  }, 500);
 })();
