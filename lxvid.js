@@ -1,4 +1,4 @@
-/* lxvid.js — 视频课页：按页面上选中的学段/学科渲染，学段不匹配时不再串到其他年级 */
+/* lxvid.js — 视频课页：按页面选中学段/学科渲染，并防止被其它脚本清空 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var XORDER = ['一年级上册','一年级下册','二年级上册','二年级下册','三年级上册','三年级下册','四年级上册','四年级下册','五年级上册','五年级下册','六年级上册','六年级下册'];
@@ -78,7 +78,7 @@
       if (seen[k]) return; seen[k] = 1; books.push(b);
     });
     if (!books.length) {
-      box.innerHTML = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '的讲义正在编写中。已上线的是' + esc(sub) + '高中部分，可先切到「高中」查看；本页不会把其他年级的内容混过来。</p>';
+      box.innerHTML = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '的讲义正在编写中。' + esc(sub) + '目前上线的是高中部分，可切到「高中」查看。</p>';
       box.setAttribute('data-lx', '1');
       return true;
     }
@@ -179,7 +179,8 @@
     if (!box) return;
     var s = selState();
     var key = s.st + '|' + s.sub + '|' + (window.JY ? Object.keys(window.JY).length : 0);
-    if (key !== lastKey || box.getAttribute('data-lx') !== '1') {
+    var empty = box.childElementCount === 0;
+    if (key !== lastKey || box.getAttribute('data-lx') !== '1' || empty) {
       lastKey = key;
       try { vBuild(); } catch (e) {}
     }
