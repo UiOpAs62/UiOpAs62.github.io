@@ -1,5 +1,6 @@
 var VIDALL={primary:VIDP,junior:VIDJ,senior:VIDH};
-var VSTG='primary',VSUBJ='语文';
+var VSTG=/senior/.test(location.hash)?'senior':(/junior/.test(location.hash)?'junior':'primary');
+var VSUBJ='语文';
 var SEG='e7bbcefe-0590-11ed-9c79-92fc3b3249d5';
 var VIDTAG={
 '语文':{s:'6a749654-0772-11ed-ac74-092ab92074e6',v:'44bee8bc-54e6-11ed-9c34-850ba61fa9f4',b:{'必修上册':'eae5dc6a-147b-11ed-ab76-54d6327ace99','必修下册':'8ae7e58b74dd6f1a01750b71fb3900a3'}},
@@ -23,6 +24,7 @@ function vRenderSubj(){var d=vSubjList(),h='',i;for(i=0;i<d.length;i++){h+='<but
 function vRenderBody(){
  var books=VIDALL[VSTG][VSUBJ]||[],h='',i,j,k;
  var el=document.getElementById('vBody');
+ if(!el)return;
  if(!books.length){el.innerHTML='<p class="vempty">本学科暂无同步目录</p>';return}
  for(i=0;i<books.length;i++){
   var bk=books[i],units=bk[1],bu=vBookUrl(bk[0]);
@@ -42,6 +44,9 @@ function vRenderBody(){
 }
 function vBuild(){
  var seg=document.getElementById('vSeg');
+ if(seg){
+  var sb0=seg.querySelectorAll('button'),q;for(q=0;q<sb0.length;q++)sb0[q].className=sb0[q].getAttribute('data-s')===VSTG?'on':'';
+ }
  if(seg&&!seg.getAttribute('data-b')){
   seg.setAttribute('data-b','1');
   seg.addEventListener('click',function(e){
@@ -51,8 +56,8 @@ function vBuild(){
    var bs=seg.querySelectorAll('button'),i;for(i=0;i<bs.length;i++)bs[i].className=bs[i]===b?'on':'';
    VSUBJ=vSubjList()[0];vRenderSubj();vRenderBody();
   });
-  var sb=document.getElementById('vSubj');
-  sb.addEventListener('click',function(e){
+  var sbb=document.getElementById('vSubj');
+  sbb.addEventListener('click',function(e){
    var b=e.target.closest('button');if(!b)return;
    VSUBJ=b.getAttribute('data-vs');vRenderSubj();vRenderBody();
   });
