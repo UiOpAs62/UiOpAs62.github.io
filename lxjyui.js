@@ -1,0 +1,170 @@
+/* lxjyui.js — 首页卡片计数与学科详情页改读站内新讲义库（window.JY / LXS / SDM） */
+(function () {
+  var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
+  var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
+
+  if (!document.getElementById('jyuiCSS')) {
+    var st = document.createElement('style'); st.id = 'jyuiCSS';
+    st.textContent = '#courseBody .grp{margin:8px 0;border:1px solid #e6ebf2;border-radius:10px;background:#fff;overflow:hidden}'
+      + '#courseBody .grp>summary{cursor:pointer;padding:11px 14px;font-weight:600;color:#14457a;font-size:14px;display:flex;justify-content:space-between;align-items:center;background:#f7f9fc}'
+      + '#courseBody .grp .num{font-weight:400;color:#8a94a6;font-size:12px}'
+      + '#courseBody .les{border-top:1px solid #eef2f7}'
+      + '#courseBody .les>summary{cursor:pointer;padding:9px 14px 9px 26px;font-size:13.5px;color:#22364f}'
+      + '#courseBody .les>summary:hover{background:#fbfcfe}'
+      + '#courseBody .lbody{padding:4px 16px 12px 26px}'
+      + '#courseBody .jytxt{font-size:13.5px;line-height:1.95;color:#3b4a5e;text-align:justify}'
+      + '#courseBody .vgrade{margin:18px 0 6px;font-size:15px;color:#a8201d;font-weight:700}'
+      + '#courseBody .vhint{font-size:13px;color:#7a8699;margin:8px 0}'
+      + '#courseBody .sdmv{display:inline-block;margin:8px 0 2px;padding:7px 14px;border-radius:18px;background:#14457a;color:#fff;font-size:12.5px;text-decoration:none}'
+      + '#courseBody .vempty{color:#8a94a6;font-size:12.5px}';
+    document.head.appendChild(st);
+  }
+
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  function norm(s) {
+    return String(s || '').replace(/^\s*\d+\s*[.、．]\s*/, '').replace(/[～~]/g, '~')
+      .replace(/[（(]/g, '').replace(/[）)]/g, '').replace(/[\s、，,。／\/·]/g, '').toLowerCase();
+  }
+  function findIdx(idx, name) {
+    var n = norm(name);
+    if (idx[n]) return idx[n];
+    var n2 = n.replace(/的/g, '');
+    if (idx[n2]) return idx[n2];
+    var best = '', bl = 0;
+    Object.keys(idx).forEach(function (k) {
+      if (!k) return;
+      if (k.indexOf(n) >= 0 || n.indexOf(k) >= 0) {
+        var l = Math.min(k.length, n.length);
+        if (l > bl) { bl = l; best = idx[k]; }
+      }
+    });
+    return best;
+  }
+  function urlOf(v) {
+    if (!v) return '';
+    if (/^https?:/.test(v)) return v;
+    var a = String(v).split('/');
+    return (a.length === 2 && a[0] && a[1]) ? BASE + a[0] + '&chapterId=' + a[1] : '';
+  }
+
+  /* —— 站内讲义库存 —— */
+  function booksOf(sub) {
+    var J = (window.JY || {})[sub];
+    if (J && J.books && J.books.length) return { books: J.books, video: false };
+    if (sub === '数学') {
+      if ((window.S || {}).stage === 'primary' && window.LXS && LXS[sub]) {
+        var out = [];
+        Object.keys(LXS[sub]).forEach(function (bn) {
+          var units = (LXS[sub][bn] || []).map(function (u) {
+            return [u[0], (u[1] || []).map(function (L) { return [L[0], L[1] || ''] }) ];
+          });
+          out.push({ book: bn, grade: bn.slice(0, 3), units: units });
+        });
+        return { books: out, video: true };
+      }
+    }
+    return { books: [], video: false };
+  }
+  function countSub(sub) {
+    var r = booksOf(sub), n = 0;
+    r.books.forEach(function (b) { b.units.forEach(function (u) { n += u[1].length; }); });
+    return n;
+  }
+  function countAll() {
+    var J = window.JY || {}, n = 0;
+    Object.keys(J).forEach(function (k) { n += countSub(k); });
+    var prim = 0, sen = 0;
+    if (window.LXS && LXS['数学']) Object.keys(LXS['数学']).forEach(function (b) { (LXS['数学'][b] || []).forEach(function (u) { prim += (u[1] || []).length; }); });
+    n += prim;
+    if (window.SDM) Object.keys(SDM).forEach(function (b) { sen += Object.keys(SDM[b]).length; });
+    n += sen;
+    return n;
+  }
+
+  /* —— 渲染 —— */
+  function buildHtml(sub) {
+    var r = booksOf(sub), books = r.books;
+    if (!books.length) return '';
+    var total = 0;
+    books.forEach(function (b) { b.units.forEach(function (u) { total += u[1].length; }); });
+    var vcount = r.video ? '带「▶」的课时已锁定到唯一指定视频；' : '';
+    var h = '<p class="vhint">共 <b>' + total + '</b> 节 · ' + books.length + ' 册。' + vcount + '点册看单元，点课时展开即读该节讲义全文。</p>';
+    GORDER.forEach(function (g) {
+      var sel = books.filter(function (b) { return b.grade === g; });
+      if (!sel.length) return;
+      h += '<h3 class="vgrade">' + g + ' · ' + sel.length + ' 册</h3>';
+      sel.forEach(function (bk) {
+        var idx = r.video && window.SDMP && SDMP[bk.book] ? (function (m) { var i = {}; Object.keys(m).forEach(function (k) { i[norm(k)] = m[k]; }); return i; })(SDMP[bk.book]) : null;
+        bk.units.forEach(function (u) {
+          h += '<details class="grp"><summary><span>' + esc(bk.book) + ' · ' + esc(u[0]) + '</span><span class="num">' + u[1].length + ' 节</span></summary>';
+          u[1].forEach(function (L) {
+            var v = idx ? urlOf(findIdx(idx, L[0])) : '';
+            h += '<details class="les"><summary>' + esc(L[0]) + '</summary><div class="lbody">';
+            h += '<div class="jytxt">' + L[1] + '</div>';
+            if (v) h += '<p><a class="sdmv" target="_blank" rel="noopener" href="' + v.replace(/&/g, '&amp;') + '">▶ 播放本课指定视频</a></p>';
+            h += '</div></details>';
+          });
+          h += '</details>';
+        });
+      });
+    });
+    return h;
+  }
+
+  function wrap() {
+    var origShow = window.showCourse;
+    window.showCourse = function (sub) {
+      var html = '';
+      try { html = buildHtml(sub); } catch (e) { html = ''; }
+      if (!html) { if (origShow) return origShow.call(window, sub); return; }
+      S.sub = sub; if (window.saveS) saveS();
+      var st = S.stage, les = (window.LES && LES[sub]) || [];
+      var n = countSub(sub);
+      var t1 = document.getElementById('courseTitle'), t2 = document.getElementById('courseSub');
+      if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + (window.subName ? subName(sub) : sub);
+      if (t2) t2.textContent = n + ' 节站内讲义（逐步补齐到每节课）· ' + (window.pool ? pool(st, sub).length : 0) + ' 道练习题';
+      var h = '<div class="sec"><div class="st">📖 站内讲义 · 点开学 · 与视频课同源</div>' + html + '</div>';
+      h += '<div class="sec"><div class="st">✍️ 本学科练习（每题带解析）</div>';
+      h += '<div class="row" onclick="startQuiz()"><div><div class="t">开始做题 · 随机 20 题一轮</div><div class="m">选完立即出解析、考点、易错点</div></div><span class="go">开始 ›</span></div>';
+      h += '<div class="row" onclick="startPaper()"><div><div class="t">用本学科题库组一套试卷</div><div class="m">10 题一套，站内作答，交卷出解析</div></div><span class="go">组卷 ›</span></div></div>';
+      var b = document.getElementById('courseBody');
+      if (b) b.innerHTML = h;
+      if (window.go) go('course');
+    };
+
+    var origGrid = window.renderGrid;
+    window.renderGrid = function () {
+      if (origGrid) origGrid.call(window);
+      try {
+        [].slice.call(document.querySelectorAll('#grid .card')).forEach(function (el) {
+          var id = el.getAttribute('data-sub');
+          var n = countSub(id);
+          if (n > 0) {
+            var c = el.querySelector('.cnt');
+            if (c) c.textContent = (window.pool ? pool(S.stage, id).length : 0) + ' 题 · ' + n + ' 节讲义';
+          }
+        });
+      } catch (e) {}
+    };
+
+    window.lessonCount = function () { return countAll(); };
+  }
+
+  var tries = 0;
+  var t = setInterval(function () {
+    tries++;
+    if (window.showCourse && window.renderGrid && window.S) { wrap(); clearInterval(t); }
+    if (tries > 40) clearInterval(t);
+  }, 200);
+
+  setInterval(function () {
+    var e = document.getElementById('nCourse');
+    if (e) { var n = countAll(); if (e.textContent !== String(n)) e.textContent = n; }
+    [].slice.call(document.querySelectorAll('#grid .card')).forEach(function (el) {
+      var id = el.getAttribute('data-sub'), n2 = countSub(id);
+      if (n2 > 0) { var c = el.querySelector('.cnt'); if (c && c.textContent.indexOf('节讲义') < 0) c.textContent = (window.pool ? pool(S.stage, id).length : 0) + ' 题 · ' + n2 + ' 节讲义'; }
+    });
+  }, 900);
+
+  if (window.showCourse && window.renderGrid && window.S) wrap();
+})();
