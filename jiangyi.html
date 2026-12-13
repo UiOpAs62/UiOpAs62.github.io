@@ -38,12 +38,13 @@ details[open]>summary:before{content:"▾ "}
   <div id="body"></div>
   <p class="note" style="margin-top:14px">说明：按「学科 → 年级 → 册 → 单元/章 → 课」逐节展开，每节含知识梳理、易错点与考点。小学数学已完成人教 2024 审定新教材全 12 册，其余学科逐步补齐。</p>
 </div>
-<script src="/lxvrun.js?v=31"></script>
+<script src="/lxvrun.js?v=32"></script>
 <script>
 (function () {
   var ORDER = ['语文','数学','英语','物理','化学','生物','政治','历史','地理','科学','道法'];
   var GORD = ['一年级','二年级','三年级','四年级','五年级','六年级','七年级','八年级','九年级','高一','高二','高三'];
-  var curSub = '', curG = '', tries = 0;
+  var curSub = '', curG = '', tries = 0, ready = false;
+
   function JY() { return window.JY || {}; }
   function subs() {
     var j = JY(), k = [];
@@ -71,12 +72,6 @@ details[open]>summary:before{content:"▾ "}
     });
     return curG ? out.filter(function (x) { return x.grade === curG; }) : out;
   }
-  function countOf(s) {
-    var n = 0;
-    booksOf.call(null, s);
-    ((JY()[s] || {}).books || []).forEach(function () {});
-    return n;
-  }
   function stat() {
     var ss = subs(), books = 0, les = 0;
     ss.forEach(function (s) {
@@ -95,8 +90,9 @@ details[open]>summary:before{content:"▾ "}
     var ss = subs();
     if (!ss.length) return;
     if (!curSub || ss.indexOf(curSub) < 0) curSub = ss[0];
-    var sb = document.getElementById('subBar');
-    sb.innerHTML = ss.map(function (s) { return '<button class="chip' + (s === curSub ? ' on' : '') + '" data-s="' + s + '">' + s + '</button>'; }).join('');
+    document.getElementById('subBar').innerHTML = ss.map(function (s) {
+      return '<button class="chip' + (s === curSub ? ' on' : '') + '" data-s="' + s + '">' + s + '</button>';
+    }).join('');
     var gs = {};
     ((JY()[curSub] || {}).books || []).forEach(function (b) { if (b && b.grade) gs[b.grade] = 1; });
     var gl = Object.keys(gs).sort(function (a, b) { return GORD.indexOf(a) - GORD.indexOf(b); });
@@ -126,8 +122,13 @@ details[open]>summary:before{content:"▾ "}
     if (t.dataset.s) { curSub = t.dataset.s; curG = ''; render(); }
     else if (t.dataset.g !== undefined) { curG = t.dataset.g; render(); }
   });
+  /* 等待统一加载链全部就绪（lxvrun 加载完会注入悬浮入口），再一次性渲染 */
   function wait() {
-    if (subs().length || tries > 80) { render(); return; }
+    var done = document.getElementById('lxsja') || document.getElementById('lxjya');
+    if (done || tries > 220) {
+      if (!ready) { ready = true; render(); }
+      return;
+    }
     tries++; setTimeout(wait, 250);
   }
   wait();
