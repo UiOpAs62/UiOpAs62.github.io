@@ -14,14 +14,16 @@
 #vSubj .vchip{padding:6px 14px;border:1px solid #d6e0ec;background:#fff;border-radius:999px;font-size:13px;color:#14457a}
 #vSubj .vchip.on{background:#a8201d;color:#fff;border-color:#a8201d}
 #p-video .vbook{margin:0 0 18px}
-#p-video .vbook h3{font-size:15px;color:#14457a;margin:0 0 8px;padding-left:9px;border-left:4px solid #a8201d}
+#p-video .vbook h3{font-size:15px;color:#14457a;margin:0 0 8px;padding-left:9px;border-left:4px solid #a8201d;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#p-video .vbook h3 .vgo{font-size:12px;font-weight:400;color:#fff;background:#a8201d;padding:4px 10px;border-radius:8px;text-decoration:none}
 #p-video .vunit{background:#fff;border:1px solid #e6edf5;border-radius:12px;padding:10px 12px;margin:0 0 10px}
 #p-video .vut{font-size:14px;font-weight:600;color:#222;margin:0 0 8px}
 #p-video .vrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #eef2f7;flex-wrap:wrap}
 #p-video .vrow em{font-style:normal;font-size:13px;color:#444;flex:1;min-width:120px}
 #p-video .vrow a{font-size:12px;color:#fff;background:#14457a;padding:4px 10px;border-radius:8px;text-decoration:none}
-#p-video .vrow a:nth-child(3){background:#eef3fa;color:#14457a}
 #p-video .vempty{color:#888;font-size:13px}
+#p-paper .top,#p-wrong .top,#p-video .top,#p-quiz .top,#p-course .top{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+#p-paper .top h2,#p-wrong .top h2,#p-video .top h2{font-size:17px;color:#14457a;margin:0}
 </style>
 </head><body>
 <header><h1>智学 K12 · 小学 — 初中 — 高中</h1>
@@ -37,11 +39,12 @@
 <div id="courseBody"></div>
 </section>
 <section id="p-quiz" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2 id="quizTitle"></h2></div><div id="quizBody"></div><button class="btn" id="newQuiz">换一批（再 20 题）</button></section>
-<section id="p-paper" class="hide"><h2>站内试卷</h2><div id="paperBody"></div></section>
+<section id="p-paper" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>站内试卷</h2></div><div id="paperBody"></div></section>
 <section id="p-paperView" class="hide"><div class="top"><button class="back" id="backPaper">‹ 返回试卷列表</button><h2 id="paperTitle"></h2></div><div id="paperPaper"></div></section>
-<section id="p-wrong" class="hide"><h2>错题本</h2><div id="wrongBody"></div></section>
+<section id="p-wrong" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>错题本</h2></div><div id="wrongBody"></div></section>
 <section id="p-video" class="hide">
-<div class="vhint">点「▶ 看课」会在新标签打开该课时的名师课堂，本站不关；看完关掉那个新标签，就回到这里。国家平台打不开时点「B站」。</div>
+<div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>教材同步视频课</h2></div>
+<div class="vhint">高中：点课后「▶ 听这一课」可直接听该课时名师课（新标签打开，关掉就回来）；书架头「▶ 平台这本教材的课」进入国家平台该教材册的课程列表。小学、初中暂按课时检索名师课。</div>
 <div class="seg" id="vSeg"><button class="on" data-s="primary">小学</button><button data-s="junior">初中</button><button data-s="senior">高中</button></div>
 <div id="vSubj"></div>
 <div id="vBody"></div>
@@ -86,7 +89,7 @@ function loadV(){
  var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js'];
  (function one(k){
   if(k>=V.length)return;
-  var s=document.createElement('script');s.src=V[k]+'?v=2';
+  var s=document.createElement('script');s.src=V[k]+'?v=3';
   s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
   document.body.appendChild(s);
  })(0);
