@@ -1,4 +1,4 @@
-/* lxjyui.js — 首页卡片计数与学科详情页改读站内新讲义库（window.JY / LXS / SDM），带自愈 */
+/* lxjyui.js — 学科页改读站内新讲义库（JY/LXS/SDM）；卡片计数随网格重绘实时修正 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
@@ -74,7 +74,7 @@
   }
   function countSub(sub) {
     var r = booksOf(sub), n = 0;
-    r.books.forEach(function (b) { b.units.forEach(function (u) { n += u[1].length; }); });
+    try { r.books.forEach(function (b) { b.units.forEach(function (u) { n += u[1].length; }); }); } catch (e) {}
     return n;
   }
   function countAll() {
@@ -155,7 +155,22 @@
   setInterval(function () {
     if (window.showCourse !== myShow) window.showCourse = myShow;
     patchCards();
-  }, 700);
+  }, 350);
+
+  var gridEl = document.getElementById('grid');
+  if (gridEl && window.MutationObserver) {
+    try { new MutationObserver(function () { patchCards(); }).observe(gridEl, { childList: true, subtree: true }); } catch (e) {}
+  } else {
+    var tries = 0, t = setInterval(function () {
+      tries++;
+      var g = document.getElementById('grid');
+      if (g && window.MutationObserver) {
+        try { new MutationObserver(function () { patchCards(); }).observe(g, { childList: true, subtree: true }); } catch (e) {}
+        clearInterval(t);
+      }
+      if (tries > 60) clearInterval(t);
+    }, 500);
+  }
 
   patchCards();
 })();
