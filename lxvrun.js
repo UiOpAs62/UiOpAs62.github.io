@@ -1,12 +1,13 @@
-/* lxvrun.js — 并行加载讲义数据，再串行加载渲染器（提速） */
+/* lxvrun.js — 并行加载讲义数据 + 浏览器缓存复用 */
 (function () {
   var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js'];
   var UI = ['lxvid.js','lxjyui.js'];
 
   function one(f, cb) {
+    if (window.__lxload && window.__lxload[f]) { cb(); return; }
     var s = document.createElement('script');
-    s.src = '/' + f + '?t=' + Date.now();
-    s.onload = s.onerror = cb;
+    s.src = '/' + f;
+    s.onload = s.onerror = function () { window.__lxload = window.__lxload || {}; window.__lxload[f] = 1; cb(); };
     (document.head || document.body).appendChild(s);
   }
   function many(list, done) {
@@ -15,18 +16,28 @@
     list.forEach(function (f) { one(f, function () { if (++n >= len) done(); }); });
   }
   function ready() { return window.JY && Object.keys(window.JY).length > 0; }
+  function tip(on) {
+    var t = document.getElementById('lxtip');
+    if (!on) { if (t) t.style.display = 'none'; return; }
+    if (t) { t.style.display = 'block'; return; }
+    t = document.createElement('div'); t.id = 'lxtip'; t.textContent = '讲义加载中…';
+    t.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99;background:#14457a;color:#fff;padding:8px 14px;border-radius:22px;font-size:13px;box-shadow:0 4px 14px rgba(20,69,122,.35)';
+    (document.body || document.documentElement).appendChild(t);
+  }
 
   function boot() {
     if (window.__lxchain) return;
     window.__lxchain = 1;
+    if (!ready()) tip(true);
     many(DATA, function () {
       many(UI, function () {
+        tip(false);
         try { if (window.vBuild) window.vBuild(); } catch (e) {}
         try { if (window.renderGrid) window.renderGrid(); } catch (e) {}
         if (!document.getElementById('lxjya')) {
           var a = document.createElement('a');
           a.id = 'lxjya'; a.href = './jiangyi.html'; a.textContent = '站内讲义';
-          a.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99;background:#14457a;color:#fff;padding:9px 14px;border-radius:22px;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(20,69,122,.35)';
+          a.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:98;background:#a8201d;color:#fff;padding:9px 14px;border-radius:22px;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(168,32,29,.35)';
           (document.body || document.documentElement).appendChild(a);
         }
       });
