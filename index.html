@@ -153,10 +153,10 @@ function next(i){
  document.body.appendChild(s);
 }
 function loadV(){
- var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','lxs1.js','lxs2.js','lxs3.js','lxui3.js','auth.js','admin.js','lxs_v7.js'];
+ var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','lxs1.js','lxs2.js','lxs3.js','lxui3.js','auth.js','admin.js'];
  (function one(k){
-  if(k>=V.length)return;
-  var s=document.createElement('script');s.src=V[k]+'?v=7';
+  if(k>=V.length){var s2=document.createElement('script');s2.src='lxs_v7.js?v='+Date.now();document.body.appendChild(s2);return;}
+  var s=document.createElement('script');s.src=V[k]+'?v=9';
   s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
   document.body.appendChild(s);
  })(0);
