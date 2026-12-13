@@ -1,7 +1,7 @@
 /* lxvrun.js — 并行加载讲义数据，失败自动重试 */
 (function () {
-  var V = '11';
-  var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js','jy15.js','jy15fix.js','jy16.js','jy17.js','jy18.js','jy19.js','jy20.js','jy21.js'];
+  var V = '12';
+  var DATA = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','jy12.js','jy13.js','jy14.js','jy15.js','jy15fix.js','jy16.js','jy17.js','jy18.js','jy19.js','jy20.js','jy21.js','jy22.js','jy23.js','jy24.js'];
   var UI = ['lxvid2.js','lxvfix.js','lxjyui.js'];
 
   function one(f, cb, ver, tries) {
