@@ -7,6 +7,7 @@
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
   var POOL = { senior: ['高一','高二','高三'], junior: ['七年级','八年级','九年级'], primary: ['一年级','二年级','三年级','四年级','五年级','六年级'] };
   var SNAME = { primary: '小学', junior: '初中', senior: '高中' };
+  var SUBS = ['语文','数学','英语','物理','化学','生物','历史','地理','政治'];
 
   function norm(s) {
     return String(s || '').replace(/^\s*\d+\s*[.、．]\s*/, '').replace(/[～~]/g, '~')
@@ -78,7 +79,7 @@
     if (!all.length) return false;
     var books = jyBooksFor(sub, st);
     if (!books.length) {
-      box.innerHTML = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '的讲义正在编写中。' + esc(sub) + '目前上线的是高中部分，可切到「高中」查看。</p>';
+      box.innerHTML = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '的讲义正在编写中。' + esc(sub) + '目前上线的是其他学段，可切换到对应学段查看。</p>';
       box.setAttribute('data-lx', '1');
       return true;
     }
@@ -171,10 +172,31 @@
     box.setAttribute('data-lx', '1');
   }
 
-  window.vBuild = vBuild;
   var lastKey = '';
+  function ensureChips() {
+    var wrap = document.getElementById('vSubj');
+    if (!wrap) return;
+    SUBS.forEach(function (sub) {
+      if (wrap.querySelector('[data-vs="' + sub + '"]')) return;
+      if (!((window.JY || {})[sub] || {}).books) return;
+      var b = document.createElement('button');
+      b.className = 'vchip';
+      b.setAttribute('data-vs', sub);
+      b.textContent = sub;
+      b.onclick = function () {
+        Array.prototype.forEach.call(wrap.querySelectorAll('.vchip,button'), function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        lastKey = '';
+        try { vBuild(); } catch (e) {}
+      };
+      wrap.appendChild(b);
+    });
+  }
+
+  window.vBuild = vBuild;
   setInterval(function () {
     if (window.vBuild !== vBuild) window.vBuild = vBuild;
+    try { ensureChips(); } catch (e) {}
     var box = document.getElementById('vBody');
     if (!box) return;
     var s = selState();
