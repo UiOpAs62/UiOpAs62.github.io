@@ -1,4 +1,4 @@
-/* lxgrade.js — 按学段给年级按钮（小学一~六 / 初中七~九 / 高中高一~高三），按年级筛题与筛册 */
+/* lxgrade.js — 年级按钮按学段生成（一~六 / 七~九 / 高一~高三），按年级筛题与筛册 */
 (function () {
   var G = {
     primary: ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'],
@@ -166,7 +166,6 @@
     return '';
   }
 
-  /* 按学段/年级隐藏不属于当前的册（讲义页会一次列出全部册） */
   function applyFilter() {
     var stage = st(), sel = cur[key()] || '';
     var allow = G[stage] || G.senior;
@@ -196,8 +195,20 @@
     tip.textContent = '当前只看' + stName + (sel ? ' · ' + sel : '') + '：共 ' + shown + ' 个单元。点上方「选年级」可只看某一个年级。';
   }
 
+  function ensureCourseBar() {
+    var body = document.getElementById('courseBody');
+    var p = document.getElementById('p-course');
+    if (!body || !p || p.className.indexOf('hide') >= 0) return;
+    if (body.querySelector('.gbar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'gbar';
+    body.insertBefore(bar, body.firstChild);
+    build(bar);
+  }
+
   function tick() {
     try { wrapPool(); } catch (e) { }
+    try { ensureCourseBar(); } catch (e) { }
     var bars = document.querySelectorAll('.gbar'), i;
     for (i = 0; i < bars.length; i++) { try { build(bars[i]); } catch (e) { } }
     try { applyFilter(); } catch (e) { }
@@ -213,11 +224,9 @@
       e.stopPropagation();
       cur[key()] = b.getAttribute('data-g') || '';
       var q = document.getElementById('p-quiz');
-      var c = document.getElementById('p-course');
       var p = document.getElementById('p-paper');
       try {
         if (q && q.className.indexOf('hide') < 0 && typeof window.startQuiz === 'function') window.startQuiz();
-        else if (c && c.className.indexOf('hide') < 0 && typeof window.showCourse === 'function') window.showCourse(sj());
         else if (p && p.className.indexOf('hide') < 0 && typeof window.paperList === 'function') window.paperList();
       } catch (err) { }
       setTimeout(tick, 0); setTimeout(tick, 80); setTimeout(tick, 400);
