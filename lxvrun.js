@@ -1,6 +1,6 @@
-/* lxvrun.js — 串行加载站内讲义与课程数据，兼容延迟执行 */
+/* lxvrun.js — 串行加载站内讲义与课程数据 */
 (function () {
-  var FS = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','lxvid.js','lxjyui.js'];
+  var FS = ['lxvstyle.js','sdmp1.js','sdmp2.js','sdmp3.js','sdmp4.js','jy1.js','jy2.js','jy3.js','jy4.js','jy5.js','jy6.js','jy7.js','jy8.js','jy9.js','jy10.js','jy11.js','lxvid.js','lxjyui.js'];
 
   function loadAll(done) {
     var i = 0;
@@ -14,9 +14,7 @@
     })();
   }
 
-  function ready() {
-    return window.JY && Object.keys(window.JY).length > 0;
-  }
+  function ready() { return window.JY && Object.keys(window.JY).length > 0; }
 
   function boot() {
     if (window.__lxchain) return;
