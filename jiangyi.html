@@ -29,13 +29,13 @@ details[open]>summary:before{content:"▾ "}
 <div class="wrap">
 <div class="bar" id="subBar"></div>
 <div class="bar" id="gradeBar"></div>
-<div id="body"></div>
-<p class="note">说明：讲义按「学科 → 年级 → 册 → 单元 → 课」逐节展开，每节含内容梳理、写法与考点。当前上线：高中数学（5 册 73 节）、小学数学（12 册 259 节）、高中语文必修上册（8 单元 30 节）。</p>
+<div id="body"><p class="note">正在加载讲义…</p></div>
+<p class="note">说明：讲义按「学科 → 年级 → 册 → 单元/章 → 课」逐节展开。已上线：高中语文必修上册（8 单元 30 节）、高中生物必修 1（6 章 19 节）。</p>
 </div>
-<script src="./jy1.js?v=1"></script>
+<script src="./jy1.js?v=2"></script>
+<script src="./jy2.js?v=2"></script>
 <script>
 var JY=window.JY||{},SUB=Object.keys(JY),curSub=SUB[0]||'',curG='';
-var GB=['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
 function books(){var b=(JY[curSub]||{}).books||[];return curG?b.filter(function(x){return x.grade===curG}):b}
 function render(){
  var sb=document.getElementById('subBar');sb.innerHTML=SUB.map(function(s){return '<button class="chip'+(s===curSub?' on':'')+'" data-s="'+s+'">'+s+'</button>'}).join('');
@@ -44,16 +44,18 @@ function render(){
  var b=books(),h='',lastG='';
  b.forEach(function(bk){
   if(bk.grade!==lastG){h+='<div class="grade">'+bk.grade+'</div>';lastG=bk.grade}
-  (bk.units||[]).forEach(function(u){
-   h+='<details class="unit"><summary>'+bk.book+' · '+u[0]+'（'+u[1].length+' 节）</summary><div class="les">';
+  h+='<details class="unit" open><summary>'+bk.book+'（'+bk.units.length+' 个单元/章）</summary>';
+  bk.units.forEach(function(u){
+   h+='<details><summary>'+u[0]+'（'+u[1].length+' 节）</summary><div class="les">';
    u[1].forEach(function(L){h+='<details class="les"><summary>'+L[0]+'</summary><div class="txt">'+L[1]+'</div></details>'});
    h+='</div></details>';
   });
+  h+='</details>';
  });
  document.getElementById('body').innerHTML=h||'<p class="note">该部分讲义正在补齐。</p>';
 }
 document.addEventListener('click',function(e){
- var t=e.target;if(!t.classList.contains('chip'))return;
+ var t=e.target;if(!t.classList||!t.classList.contains('chip'))return;
  if(t.dataset.s){curSub=t.dataset.s;curG=''}
  if(t.dataset.g!==undefined){curG=t.dataset.g}
  render();
