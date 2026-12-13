@@ -59,6 +59,7 @@ details.les{padding-left:12px}
 details.les>summary{cursor:pointer;font-size:13px;color:#14457a;padding:6px 0}
 details.les .lx{font-size:13px;color:#333;line-height:1.85;background:#fafcff;border-left:3px solid #14457a;border-radius:0 8px 8px 0;padding:10px 12px;margin:0 0 8px}
 a.sdmv{display:inline-block;margin-top:8px;font-size:12px;color:#fff;background:#14457a;border-radius:8px;padding:5px 11px;text-decoration:none}
+span.vempty{display:inline-block;margin-top:8px;font-size:12px;color:#999}
 #p-video .vhint{background:#fff7e8;border:1px solid #f0d9a8;color:#8a5a00;font-size:13px;line-height:1.6;padding:10px 12px;border-radius:10px;margin:0 0 12px}
 #p-video .seg{display:flex;gap:8px;margin:0 0 10px}
 #p-video .seg button{flex:1;padding:9px;border:1px solid #d6e0ec;background:#fff;border-radius:10px;font-size:14px;color:#14457a}
@@ -98,8 +99,8 @@ a.sdmv{display:inline-block;margin-top:8px;font-size:12px;color:#fff;background:
 <section id="p-wrong" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>错题本</h2></div><div id="wrongBody"></div></section>
 <section id="p-video" class="hide">
 <div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>教材同步视频课</h2></div>
-<div class="vhint">高中：点课后「▶ 听这一课」可直接听该课时名师课（新标签打开，关掉就回来）；书架头「▶ 平台这本教材的课」进入国家平台该教材册的课程列表。小学、初中暂按课时检索名师课。</div>
-<div class="seg" id="vSeg"><button class="on" data-s="primary">小学</button><button data-s="junior">初中</button><button data-s="senior">高中</button></div>
+<div class="vhint">每个课时只给一个指定视频：点了直接进入该课时的名师课堂（国家中小学智慧教育平台），播放器在该页顶部。“暂无指定的单一视频”的课时不给你一堆备选项，等对应上再补。</div>
+<div class="seg" id="vSeg"><button class="on" data-s="primary">小学</button><button class="junior" data-s="junior">初中</button><button data-s="senior">高中</button></div>
 <div id="vSubj"></div>
 <div id="vBody"></div>
 </section>
@@ -155,7 +156,7 @@ function next(i){
 function loadV(){
  var V=['vid_p.js','vid_j.js','vid_s.js','vid_ui.js','lxs1.js','lxs2.js','lxs3.js','lxui3.js','auth.js','admin.js'];
  (function one(k){
-  if(k>=V.length){var s2=document.createElement('script');s2.src='lxs_v7.js?v='+Date.now();document.body.appendChild(s2);return;}
+  if(k>=V.length){var s2=document.createElement('script');s2.src='lxboot.js?v='+Date.now();document.body.appendChild(s2);return;}
   var s=document.createElement('script');s.src=V[k]+'?v=9';
   s.onload=function(){one(k+1)};s.onerror=function(){one(k+1)};
   document.body.appendChild(s);
