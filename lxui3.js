@@ -16,8 +16,11 @@ sty.textContent='.grp{background:#fff;border:1px solid #e6edf5;border-radius:12p
 '.lx{font-size:13.5px;line-height:1.85;color:#333;padding:9px 11px;margin:6px 0 0;background:#fff;border-left:3px solid #a8201d;border-radius:0 8px 8px 0}'+
 '.gtip{font-size:12px;color:#888;margin:0 0 12px;line-height:1.6}';
 document.head.appendChild(sty);
+
 function keyOf(sub){return (typeof subName==='function')?subName(sub):sub}
-function gradesOf(sub){var L=LXS[keyOf(sub)];if(!L)return null;
+function gradesOf(sub){
+ if(typeof S!=='undefined'&&S.stage!=='primary')return null;
+ var L=LXS[keyOf(sub)];if(!L)return null;
  if(Object.prototype.toString.call(L)==='[object Array]')return L;
  var ks=Object.keys(L),out=[],i;for(i=0;i<ks.length;i++)out.push([ks[i],L[ks[i]]]);
  return out}
@@ -26,7 +29,7 @@ window.lxCount=function(sub){
  for(i=0;i<G.length;i++)for(j=0;j<G[i][1].length;j++)n+=G[i][1][j][1].length;
  return n;
 };
-function allCnt(){var t=0,k;for(k in LXS)t+=lxCount(k);return t}
+function allCnt(){var k,t=0;for(k in LXS){if(!LXS[k])continue;var ks=Object.keys(LXS[k]),i,j;for(i=0;i<ks.length;i++)for(j=0;j<LXS[k][ks[i]].length;j++)t+=LXS[k][ks[i]][j][1].length}return t}
 
 window.lxShow=function(sub){
  var G=gradesOf(sub);
@@ -34,7 +37,7 @@ window.lxShow=function(sub){
  S.sub=sub;saveS();
  $('#courseTitle').textContent=CH[S.stage]+' · '+subName(sub);
  $('#courseSub').textContent='教材同步讲义 · 按年级分单元逐课讲 · 共 '+lxCount(sub)+' 节课';
- var h='<div class="gtip">点年级展开，再点单元、点课时看讲解。每节课都写了核心概念、方法步骤和易错点。</div>';
+ var h='<div class="gtip">下面按年级分册列出，点年级展开，再点单元、点课时看讲解。每节课都写了核心概念、方法步骤和易错点。</div>';
  var i,j,k;
  for(i=0;i<G.length;i++){
   var g=G[i][0],us=G[i][1],n=0;
@@ -76,4 +79,5 @@ if(window.lessonCount){
  window.lessonCount=function(){return olc()+allCnt()};
 }
 if(typeof renderStats==='function')renderStats();
+if(typeof renderGrid==='function')try{renderGrid()}catch(e){}
 })();
