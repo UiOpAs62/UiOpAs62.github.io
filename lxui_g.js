@@ -24,7 +24,10 @@ function count(sub){
 }
 window.lxG=function(g){
  CURG=g||'';
- try{if(typeof S!=='undefined'&&S.stage==='senior'&&S.sub==='数学')lxShowH('数学')}catch(e){}
+ try{document.documentElement.setAttribute('data-g',CURG||'all')}catch(e){}
+ var r=false;
+ try{if(typeof S!=='undefined'&&S.stage==='senior'&&S.sub==='数学')r=lxShowH('数学')}catch(e){try{document.documentElement.setAttribute('data-lxerr',String(e&&e.message||e))}catch(e2){}}
+ try{document.documentElement.setAttribute('data-lxr',String(r))}catch(e){}
 };
 window.lxShowH=function(sub){
  try{
@@ -64,11 +67,12 @@ window.lxShowH=function(sub){
   var b=document.getElementById('courseBody');if(b)b.innerHTML=h;
   if(typeof go==='function')go('course');
   return true;
- }catch(e){return false}
+ }catch(e){try{document.documentElement.setAttribute('data-lxerr','R:'+String(e&&e.message||e))}catch(e2){}return false}
 };
 if(!window.__lxgEvt){
  window.__lxgEvt=1;
  document.addEventListener('click',function(e){
+  try{document.documentElement.setAttribute('data-clk',String(e.target&&e.target.className||''))}catch(e2){}
   var b=e.target&&e.target.closest?e.target.closest('.gchip'):null;
   if(b){e.preventDefault();window.lxG(b.getAttribute('data-g')||'');}
  },true);
