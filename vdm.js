@@ -37,7 +37,9 @@ add('lxg.js?v=2',function(){add('lxui_g.js?v=2')});})();
  function urlOf(grp,les){
   var sd=window.SDM||{},b=sd[grp]||sd[nm(grp)];if(!b)return '';
   var v=b[les]||b[nm(les)];if(!v){for(var k in b){if(nm(k)===nm(les)){v=b[k];break}}}
-  return v?PRE+v:'';
+  if(!v)return '';
+  var p=String(v).split('/');
+  return PRE+p[0]+(p[1]?'&chapterId='+p[1]:'');
  }
  function scan(){
   var grps=document.querySelectorAll('details.grp'),i,j;
