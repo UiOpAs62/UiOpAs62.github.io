@@ -1,7 +1,18 @@
-/* lxjyui.js — 学科页与卡片改读站内新讲义库（JY）；同步替换旧 LES 镜像，防止其它脚本重绘后回退 */
+/* lxjyui.js — 学科页与卡片改读站内新讲义库（JY）；学科 id 为中英混杂，统一做名称互转 */
 (function () {
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
+  var MAP = {'chinese':'语文','math':'数学','english':'英语','physics':'物理','chemistry':'化学','biology':'生物','history':'历史','geography':'地理','politics':'政治','morality':'道法','science':'科学','it':'信息'};
+
+  function cnName(id) {
+    if (window.subName) { var n = subName(id); if (n && n !== id) return n; }
+    return MAP[id] || id;
+  }
+  function idOf(name) {
+    if (window.SUB) for (var i = 0; i < SUB.length; i++) if (SUB[i][1] === name) return SUB[i][0];
+    for (var k in MAP) if (MAP[k] === name) return k;
+    return name;
+  }
 
   if (!document.getElementById('jyuiCSS')) {
     var st = document.createElement('style'); st.id = 'jyuiCSS';
@@ -57,13 +68,13 @@
     return out;
   }
 
-  function booksOf(sub) {
-    var J = (window.JY || {})[sub];
+  function booksOf(name) {
+    var J = (window.JY || {})[name];
     if (J && J.books && J.books.length) return { books: dedupe(J.books), video: false };
-    if (sub === '数学' && (window.S || {}).stage === 'primary' && window.LXS && LXS[sub]) {
+    if (name === '数学' && (window.S || {}).stage === 'primary' && window.LXS && LXS['数学']) {
       var out = [];
-      Object.keys(LXS[sub]).forEach(function (bn) {
-        var units = (LXS[sub][bn] || []).map(function (u) {
+      Object.keys(LXS['数学']).forEach(function (bn) {
+        var units = (LXS['数学'][bn] || []).map(function (u) {
           return [u[0], (u[1] || []).map(function (L) { return [L[0], L[1] || ''] })];
         });
         out.push({ book: bn, grade: bn.slice(0, 3), units: units });
@@ -72,8 +83,8 @@
     }
     return { books: [], video: false };
   }
-  function countSub(sub) {
-    var r = booksOf(sub), n = 0;
+  function countSub(name) {
+    var r = booksOf(name), n = 0;
     try { r.books.forEach(function (b) { b.units.forEach(function (u) { n += u[1].length; }); }); } catch (e) {}
     return n;
   }
@@ -85,24 +96,26 @@
     return n;
   }
 
-  /* 把新讲义写成旧 LES 镜像：其它脚本重绘网格/列表时也不会回退到旧的 5 讲 */
   function syncLES() {
     var J = window.JY || {};
     if (!Object.keys(J).length) return;
     window.LES = window.LES || {};
-    Object.keys(J).forEach(function (sub) {
-      var books = booksOf(sub).books, arr = [];
+    Object.keys(J).forEach(function (name) {
+      var books = booksOf(name).books, arr = [];
       books.forEach(function (b) {
         b.units.forEach(function (u) {
           u[1].forEach(function (L) { arr.push([L[0], L[1] || '']); });
         });
       });
-      if (arr.length) window.LES[sub] = arr;
+      if (arr.length) {
+        window.LES[idOf(name)] = arr;
+        window.LES[name] = arr;
+      }
     });
   }
 
-  function buildHtml(sub) {
-    var r = booksOf(sub), books = r.books;
+  function buildHtml(name) {
+    var r = booksOf(name), books = r.books;
     if (!books.length) return '';
     var total = 0;
     books.forEach(function (b) { b.units.forEach(function (u) { total += u[1].length; }); });
@@ -131,15 +144,15 @@
 
   var origShow = window.showCourse || null;
 
-  function myShow(sub) {
-    var html = '';
-    try { html = buildHtml(sub); } catch (e) { html = ''; }
-    if (!html) { if (origShow) return origShow.call(window, sub); return; }
-    S.sub = sub; if (window.saveS) saveS();
-    var st = S.stage, n = countSub(sub);
+  function myShow(id) {
+    var name = cnName(id), html = '';
+    try { html = buildHtml(name); } catch (e) { html = ''; }
+    if (!html) { if (origShow) return origShow.call(window, id); return; }
+    S.sub = id; if (window.saveS) saveS();
+    var st = S.stage, n = countSub(name);
     var t1 = document.getElementById('courseTitle'), t2 = document.getElementById('courseSub');
-    if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + (window.subName ? subName(sub) : sub);
-    if (t2) t2.textContent = n + ' 节站内讲义 · ' + (window.pool ? pool(st, sub).length : 0) + ' 道练习题';
+    if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + name;
+    if (t2) t2.textContent = n + ' 节站内讲义 · ' + (window.pool ? pool(st, id).length : 0) + ' 道练习题';
     var h = '<div class="sec"><div class="st">📖 站内讲义 · 点开学 · 与视频课同源</div>' + html + '</div>';
     h += '<div class="sec"><div class="st">✍️ 本学科练习（每题带解析）</div>';
     h += '<div class="row" onclick="startQuiz()"><div><div class="t">开始做题 · 随机 20 题一轮</div><div class="m">选完立即出解析、考点、易错点</div></div><span class="go">开始 ›</span></div>';
@@ -154,7 +167,7 @@
     var grid = document.getElementById('grid');
     if (grid) {
       [].slice.call(grid.querySelectorAll('.card')).forEach(function (el) {
-        var id = el.getAttribute('data-sub'), n = countSub(id);
+        var id = el.getAttribute('data-sub'), name = cnName(id), n = countSub(name);
         if (n <= 0) return;
         var c = el.querySelector('.cnt');
         if (!c) return;
@@ -181,7 +194,7 @@
     var g = document.getElementById('grid');
     if (!g) return;
     try {
-      new MutationObserver(function () { syncLES(); }).observe(g, { childList: true, subtree: true });
+      new MutationObserver(function () { patchCards(); }).observe(g, { childList: true, subtree: true });
       attached = true;
     } catch (e) {}
   }
