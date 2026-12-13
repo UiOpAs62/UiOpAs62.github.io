@@ -12,7 +12,7 @@ var M={
  '地理':['2010-2022_Geography_MCQs.json','2010-2022_Geography_Open-ended_Questions.json'],
  '政治':['2010-2022_Political_Science_MCQs.json','2010-2022_Political_Science_Open-ended_Questions.json']
 };
-var C={},P=[],CUR=null,AN={};
+var C={},P=[],CUR=null,AN={},SUB='数学',PAGE=1,PER=20;
 function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function $(i){return document.getElementById(i)}
 function get(u){return fetch(u,{cache:'force-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(JSON.parse)}
@@ -26,7 +26,7 @@ function cat(c){
  if(/乙/.test(s))return '全国乙卷';
  if(/ⅲ|iii/.test(s))return '全国III卷';
  if(/ⅱ|ii/.test(s))return '全国II卷';
- if(/ⅰ|ⅰ|i/.test(s))return '全国I卷';
+ if(/ⅰ|i/.test(s))return '全国I卷';
  if(/新课标/.test(s))return '全国I卷';
  return '';
 }
@@ -65,19 +65,42 @@ function build(items){
  return arr;
 }
 function math(n){if(window.renderMathInElement)try{renderMathInElement(n,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}
+function pager(total){
+ var tp=Math.max(1,Math.ceil(total/PER));if(tp<=1)return '';
+ var h='<div class="ztpg">';
+ h+='<button class="ztpbtn" data-p="'+(PAGE-1)+'"'+(PAGE<=1?' disabled':'')+'>‹ 上一页</button>';
+ var s=Math.max(1,PAGE-2),e2=Math.min(tp,s+4);s=Math.max(1,e2-4);
+ if(s>1)h+='<button class="ztpbtn" data-p="1">1</button>'+(s>2?'<span class="ztpdot">…</span>':'');
+ for(var i=s;i<=e2;i++)h+='<button class="ztpbtn'+(i===PAGE?' on':'')+'" data-p="'+i+'">'+i+'</button>';
+ if(e2<tp)h+=(e2<tp-1?'<span class="ztpdot">…</span>':'')+'<button class="ztpbtn" data-p="'+tp+'">'+tp+'</button>';
+ h+='<button class="ztpbtn" data-p="'+(PAGE+1)+'"'+(PAGE>=tp?' disabled':'')+'>下一页 ›</button>';
+ h+='</div><div class="ztpinfo">共 '+total+' 套 · 第 '+PAGE+'/'+tp+' 页 · 每页 '+PER+' 套</div>';
+ return h;
+}
+function renderList(){
+ $('ztBody').style.display='none';$('ztList').style.display='block';
+ var ys={},k;for(k=0;k<P.length;k++)ys[P[k].y]=1;
+ var yl=Object.keys(ys).map(Number).sort(function(a,b){return a-b});
+ var tp=Math.max(1,Math.ceil(P.length/PER));if(PAGE>tp)PAGE=tp;if(PAGE<1)PAGE=1;
+ var st=(PAGE-1)*PER,en=Math.min(P.length,st+PER);
+ var h='<div class="zti">'+SUB+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（2010–2022），按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
+ h+='<div class="ztlistwrap">';
+ for(var i=st;i<en;i++){var p=P[i];
+  h+='<div class="ztrow" data-i="'+i+'"><div><div class="t">'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+'</div><div class="m">收录 '+p.n+' 题 · 满分 '+p.sc+' 分 · 选择题 '+p.mc+' 道自动判分</div></div><span class="go">开考 ›</span></div>';
+ }
+ h+='</div>'+pager(P.length);
+ $('ztList').innerHTML=h;
+}
 window.ztLoad=function(sub){
+ SUB=sub;PAGE=1;
  $('ztBody').style.display='none';$('ztList').style.display='block';
  $('ztList').innerHTML='<div class="zti">正在加载「'+sub+'」真题（首次约需几秒）…</div>';
  return Promise.all(M[sub].map(ld)).then(function(rs){
   var all=[],i;for(i=0;i<rs.length;i++)all=all.concat(rs[i]);
-  P=build(all);
-  var ys={},k;for(k=0;k<P.length;k++)ys[P[k].y]=1;
-  var yl=Object.keys(ys).map(Number).sort(function(a,b){return a-b});
-  var h='<div class="zti">'+sub+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（2010–2022），按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
-  h+=P.map(function(p,i){return '<div class="ztrow" data-i="'+i+'"><div><div class="t">'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+'</div><div class="m">收录 '+p.n+' 题 · 满分 '+p.sc+' 分 · 选择题 '+p.mc+' 道自动判分</div></div><span class="go">开考 ›</span></div>'}).join('');
-  $('ztList').innerHTML=h;
+  P=build(all);renderList();
  });
 };
+window.ztPage=function(p){PAGE=+p||1;renderList();window.scrollTo(0,0)};
 window.ztOpen=function(i){
  CUR=P[i];AN={};window.scrollTo(0,0);
  var h='<div class="zthd"><button class="ztback">‹ 返回列表</button><div class="ztttl">'+CUR.y+' 年 · '+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+CUR.n+' 题 · '+CUR.sc+' 分</div></div>';
@@ -93,7 +116,7 @@ window.ztOpen=function(i){
  $('ztBody').innerHTML=h;$('ztBody').style.display='block';$('ztList').style.display='none';
  math($('ztBody'));
 };
-window.ztBack=function(){$('ztBody').style.display='none';$('ztBody').innerHTML='';$('ztList').style.display='block'};
+window.ztBack=function(){renderList();$('ztBody').innerHTML='';window.scrollTo(0,0)};
 window.ztSubmit=function(){
  var right=0,got=0,tot=0,un=0,i;
  for(i=0;i<CUR.qs.length;i++){
@@ -113,17 +136,19 @@ window.ztSubmit=function(){
 };
 document.addEventListener('click',function(e){
  var t=e.target;if(!t.closest)return;
+ var pg=t.closest('.ztpbtn');
+ if(pg){if(pg.hasAttribute('disabled'))return;var v=+pg.getAttribute('data-p');if(v>=1)window.ztPage(v);return}
  var row=t.closest('.ztrow');if(row){window.ztOpen(+row.getAttribute('data-i'));return}
  if(t.closest('.ztback')){window.ztBack();return}
  if(t.closest('.zsubmit')){window.ztSubmit();return}
  var op=t.closest('.zop');
- if(op){var k=op.getAttribute('data-k');AN[k]=op.getAttribute('data-o');var s=op.parentNode.querySelectorAll('.zop');for(var j=0;j<s.length;j++)s[j].className='zop';op.className='zop on';return}
+ if(op){var k=op.getAttribute('data-k');AN[k]=op.getAttribute('data-o');var sib=op.parentNode.querySelectorAll('.zop');for(var j=0;j<sib.length;j++)sib[j].className='zop';op.className='zop on';return}
  var ch=t.closest('.ztchip');
  if(ch){var cs=document.querySelectorAll('.ztchip');for(var m=0;m<cs.length;m++)cs[m].className='ztchip';ch.className='ztchip on';window.ztLoad(ch.getAttribute('data-s'));}
 },true);
 window.zk=function(){
  var s=['语文','数学','英语','物理','化学','生物','历史','地理','政治'];
- $('ztChips').innerHTML=s.map(function(x,i){return '<button class="ztchip'+(i===0?' on':'')+'" data-s="'+x+'">'+x+'</button>'}).join('');
- window.ztLoad('数学').catch(function(err){$('ztList').innerHTML='<div class="zti">数据加载失败：'+E(err&&err.message||err)+'（检查网络后刷新）</div>'});
+ $('ztChips').innerHTML=s.map(function(x,i){return '<button class="ztchip'+(x===SUB?' on':'')+'" data-s="'+x+'">'+x+'</button>'}).join('');
+ window.ztLoad(SUB).catch(function(err){$('ztList').innerHTML='<div class="zti">数据加载失败：'+E(err&&err.message||err)+'（检查网络后刷新）</div>'});
 };
 })();
