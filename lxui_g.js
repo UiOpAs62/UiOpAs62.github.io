@@ -22,7 +22,10 @@ function count(sub){
  for(i=0;i<B.length;i++)for(j=0;j<B[i][1].length;j++)for(k=0;k<B[i][1][j][1].length;k++)n++;
  return n;
 }
-window.lxG=function(g){CURG=g||'';try{if(typeof S!=='undefined'&&S.stage==='senior'&&S.sub==='数学')lxShowH('数学')}catch(e){}};
+window.lxG=function(g){
+ CURG=g||'';
+ try{if(typeof S!=='undefined'&&S.stage==='senior'&&S.sub==='数学')lxShowH('数学')}catch(e){}
+};
 window.lxShowH=function(sub){
  try{
   if(typeof S==='undefined')return false;
@@ -33,10 +36,10 @@ window.lxShowH=function(sub){
   if(t)t.textContent='高中 · '+nameOf(sub);
   var total=count(sub);
   if(sc)sc.textContent='教材同步讲义 · 按年级、按册、按单元逐课讲 · 共 '+total+' 节课';
+  var gs=['','高一','高二','高三'],gl=['全部','高一','高二','高三'],gi;
   var h='<div class="gbar"><span class="glb">选年级：</span>';
-  var gs=['','高一','高二','高三'],gl=['全部','高一','高二','高三'],gi,jj;
   for(gi=0;gi<gs.length;gi++){
-   h+='<button class="gchip'+(CURG===gs[gi]?' on':'')+'" onclick="lxG(\''+gs[gi]+'\')">'+gl[gi]+'</button>';
+   h+='<button type="button" class="gchip'+(CURG===gs[gi]?' on':'')+'" data-g="'+gs[gi]+'">'+gl[gi]+'</button>';
   }
   h+='</div>';
   h+='<div class="gtip">先选年级，再点册展开、点单元、点课时看讲解。每节写了核心概念、方法步骤和易错点，按人教A版教材目录编排；蓝色胶囊可一键打开国家平台该课名师授课视频。</div>';
@@ -46,7 +49,7 @@ window.lxShowH=function(sub){
    if(CURG&&gr!==CURG)continue;
    shown++;
    for(j=0;j<us.length;j++)n+=us[j][1].length;
-   h+='<details class="grp"'+(shown===1?' open':'')+'><summary><span>'+(gr?'['+gr+'] ':'')+E(bk)+'</span><span class="num">'+n+' 节课</span></summary>';
+   h+='<details class="grp"'+(shown===1?' open':'')+'><summary><span>'+E(bk)+'</span><span class="num">'+(gr?gr+' · ':'')+n+' 节课</span></summary>';
    for(j=0;j<us.length;j++){
     h+='<details class="unit"><summary><span class="u">'+E(us[j][0])+'</span>（'+us[j][1].length+' 节）</summary>';
     for(k=0;k<us[j][1].length;k++){
@@ -63,6 +66,13 @@ window.lxShowH=function(sub){
   return true;
  }catch(e){return false}
 };
+if(!window.__lxgEvt){
+ window.__lxgEvt=1;
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.gchip'):null;
+  if(b){e.preventDefault();window.lxG(b.getAttribute('data-g')||'');}
+ },true);
+}
 var prev=window.showCourse;
 window.showCourse=function(sub){
  if(window.lxShowH&&window.lxShowH(sub))return;
