@@ -81,3 +81,4 @@ if(window.lessonCount){
 if(typeof renderStats==='function')renderStats();
 if(typeof renderGrid==='function')try{renderGrid()}catch(e){}
 })();
+(function(){if(window.__sBoot)return;window.__sBoot=1;function add(src,next){var s=document.createElement('script');s.src=src;s.onload=next||function(){};s.onerror=next||function(){};document.body.appendChild(s)}add('stat.js',function(){add('statui.js')})})();
