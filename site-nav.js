@@ -1,7 +1,7 @@
 /* 智学 K12 · 全站统一导航（每页引入一次）
    用法：<script src="site-nav.js?v=1" data-page="gaokao" data-crumb="高考真题|./gaokao.html,原卷作答"></script>
    站点结构（唯一口径）：
-     首页 index.html —— 学习讲义 / 视频课 / 练习 / 错题本 / 站内试卷
+     首页 index.html —— 学习讲义 / 视频课 / 练习 / 错题本 / 站内试卷（#jiangyi 直达教材讲义；jiangyi.html 已并入首页，仅保留跳转）
      高考真题 gaokao.html —— 分省分地区选卷（新疆 · 塔城地区）
         └ 真题原卷作答 zhenti.html —— 整卷作答 / 解析 / 判分 / 考点分析
         └ 拍照批改 shijuan.html —— 手里纸质卷识别批改 */
@@ -32,7 +32,7 @@ var bc='';
 if(crumb){bc='<div class="scrumb"><a href="./index.html">首页</a>'+crumb.split(',').map(function(s){var a=s.split('|');return ' › <a href="'+a[1]+'">'+a[0]+'</a>'}).join('')+'</div>'}
 document.body.insertAdjacentHTML('afterbegin',bar+bc);
 var foot='<footer class="sfoot"><div class="sfw">'
- +'<div class="sfc"><b class="t">学（日常同步）</b><a href="./index.html"'+(pg==='home'?' class="cur"':'')+'>学习讲义（小学—初中—高中）</a><a href="./index.html#video">教材同步视频课</a><a href="./index.html#quiz">练习（20 题一组）</a><a href="./index.html#wrong">错题本</a><a href="./index.html#paper"'+(pg==='paper'?' class="cur"':'')+'>站内试卷（按学科）</a><a href="./jiangyi.html">讲义</a></div>'
+ +'<div class="sfc"><b class="t">学（日常同步）</b><a href="./index.html"'+(pg==='home'?' class="cur"':'')+'>学习讲义（小学—初中—高中）</a><a href="./index.html#video">教材同步视频课</a><a href="./index.html#quiz">练习（20 题一组）</a><a href="./index.html#wrong">错题本</a><a href="./index.html#paper"'+(pg==='paper'?' class="cur"':'')+'>站内试卷（按学科）</a><a href="./index.html#jiangyi">教材讲义（全部学科 · 含方法专题）</a></div>'
  +'<div class="sfc"><b class="t">考（高考真题）</b><a href="./gaokao.html"'+(pg==='gaokao'?' class="cur"':'')+'>① 分省分地区选卷（新疆 · 塔城地区）</a><a class="ind" href="./zhenti.html"'+(pg==='zhenti'?' class="cur"':'')+'>② 原卷作答 · 解析 · 判分 · 考点分析</a><a class="ind" href="./shijuan.html"'+(pg==='shijuan'?' class="cur"':'')+'>③ 拍照批改手里的纸质卷</a></div>'
  +'<div class="sfc"><b class="t">使用顺序</b>先按省份、地区、年份确定用哪套卷 → 打开原卷在卷面上作答 → 交卷看判分与考点分析 → 薄弱考点回站内同科套卷补练；2023 年及以后的原卷站内暂未收录，用拍照批改。</div>'
  +'</div><div class="src">真题原卷 2013–2022 年来自公开开源高考真题集（SmartGaokaoPastPapers），全部站内作答，不跳转外站；考点为自动归类，仅供定位薄弱环节。</div></footer>';

@@ -96,23 +96,8 @@
     return n;
   }
 
-  function syncLES() {
-    var J = window.JY || {};
-    if (!Object.keys(J).length) return;
-    window.LES = window.LES || {};
-    Object.keys(J).forEach(function (name) {
-      var books = booksOf(name).books, arr = [];
-      books.forEach(function (b) {
-        b.units.forEach(function (u) {
-          u[1].forEach(function (L) { arr.push([L[0], L[1] || '']); });
-        });
-      });
-      if (arr.length) {
-        window.LES[idOf(name)] = arr;
-        window.LES[name] = arr;
-      }
-    });
-  }
+  /* 教材讲义（JY）与「解题方法专题」（LES）是两套内容，分开存放、分开展示，不再互相覆盖 */
+  function syncLES() { return; }
 
   function buildHtml(name) {
     var r = booksOf(name), books = r.books;
@@ -149,11 +134,18 @@
     try { html = buildHtml(name); } catch (e) { html = ''; }
     if (!html) { if (origShow) return origShow.call(window, id); return; }
     S.sub = id; if (window.saveS) saveS();
-    var st = S.stage, n = countSub(name);
+    var st = S.stage, n = countSub(name), ml = (window.LES || {})[id] || [];
     var t1 = document.getElementById('courseTitle'), t2 = document.getElementById('courseSub');
     if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + name;
-    if (t2) t2.textContent = n + ' 节站内讲义 · ' + (window.pool ? pool(st, id).length : 0) + ' 道练习题';
-    var h = '<div class="sec"><div class="st">📖 站内讲义 · 点开学 · 与视频课同源</div>' + html + '</div>';
+    if (t2) t2.textContent = n + ' 节教材讲义' + (ml.length ? ' · ' + ml.length + ' 讲方法专题' : '') + ' · ' + (window.pool ? pool(st, id).length : 0) + ' 道练习题';
+    var h = '<div class="sec"><div class="st">📖 教材同步讲义 · 按册 · 单元 · 课（点开即读全文）</div>' + html + '</div>';
+    if (ml.length) {
+      h += '<div class="sec"><div class="st">🎯 解题方法专题 · ' + ml.length + ' 讲（跨单元的应试方法总结，与教材讲义互补）</div>';
+      ml.forEach(function (l) {
+        h += '<details class="grp"><summary><span>' + esc(l[0]) + '</span><span class="num">方法课</span></summary><div class="lbody"><div class="jytxt">' + esc(l[1]) + '</div></div></details>';
+      });
+      h += '</div>';
+    }
     h += '<div class="sec"><div class="st">✍️ 本学科练习（每题带解析）</div>';
     h += '<div class="row" onclick="startQuiz()"><div><div class="t">开始做题 · 随机 20 题一轮</div><div class="m">选完立即出解析、考点、易错点</div></div><span class="go">开始 ›</span></div>';
     h += '<div class="row" onclick="startPaper()"><div><div class="t">用本学科题库组一套试卷</div><div class="m">10 题一套，站内作答，交卷出解析</div></div><span class="go">组卷 ›</span></div></div>';
