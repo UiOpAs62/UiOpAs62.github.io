@@ -1,5 +1,5 @@
 (function(){
-// 题库：公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可，2010–2022）；2023–2026 年数学新课标Ⅰ/Ⅱ卷由 ztx.js 从开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0）载入并并入。多镜像依次尝试 + 浏览器缓存，解决国内访问慢/失败
+// 题库：公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可，2010–2022）；2023–2026 年数学新课标Ⅰ/Ⅱ卷由 ztx.js 从开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0）载入并并入；2023–2026 年语文/英语新课标Ⅰ/Ⅱ卷由 zty.js 从开源项目 henan-gaokao-database（MIT 许可）载入并并入，英语逐题解析取自 ZhangYixuan-in-BUPT/gaokao-english-exam-database。多镜像依次尝试 + 浏览器缓存，解决国内访问慢/失败
 var DIR='data/gaokao_bench/';
 var MIRRORS=[
  'https://jsd.onmicrosoft.cn/gh/guorentao/SmartGaokaoPastPapers@HEAD/'+DIR,
@@ -53,7 +53,7 @@ function vr(f){if(/Math_I_/.test(f))return '理科数学';if(/Math_II_/.test(f))
 function parseQ(q){
  var L=String(q||'').split('\n'),stem=[],opts=[],cur=null;
  for(var i=0;i<L.length;i++){
-  var m=L[i].match(/^\s*([A-D])[.、．)]\s*(.*)$/);
+  var m=L[i].match(/^\s*([A-G])[.、．)]\s*(.*)$/);
   if(m){cur={k:m[1],t:m[2]};opts.push(cur)}
   else if(cur)cur.t+=' '+L[i];
   else stem.push(L[i]);
@@ -76,6 +76,7 @@ var KP_RULES={
 '语文':[['文言文阅读',/文言文|加点|翻译|断句|节选自/],['古代诗歌鉴赏',/诗|词|鉴赏|颔联|颈联|尾联|抒发/],['写作',/作文|写作|不少于\s*800|不得少于/],['语言文字运用',/成语|病句|补写|衔接|得体|词语|标点/],['论述类/实用类文本',/论述类|论证|作者观点|下列说法|材料一|访谈|图表/],['文学类文本',/小说|散文|赏析|人物形象|下列对文本/]]
 };
 function kp(q){
+ if(q.kp)return q.kp;
  var f=String(q._f||''),t=String(q.question||'').slice(0,600);
  if(SUB==='英语'){if(/Reading_Comp/.test(f))return '阅读理解';if(/Fill_in_Blanks/.test(f))return '七选五';if(/Cloze_Test/.test(f))return '完形填空';if(/Language_Cloze/.test(f))return '语法填空';if(/Error_Correction/.test(f))return '短文改错';if(/Language_and_Writing/.test(f))return '书面表达';return '单项选择'}
  var R=KP_RULES[SUB];if(!R)return '综合';
@@ -127,7 +128,7 @@ function renderList(){
  var yl=Object.keys(ys).map(Number).sort(function(a,b){return a-b});
  var tp=Math.max(1,Math.ceil(P.length/PER));if(PAGE>tp)PAGE=tp;if(PAGE<1)PAGE=1;
  var st=(PAGE-1)*PER,en=Math.min(P.length,st+PER);
- var h=myMastery()+'<div class="zti">'+SUB+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（MIT 许可，2010–2022 年部分卷别）；'+(SUB==='数学'?'2023–2026 年新课标Ⅰ/Ⅱ卷（含完整解析）整理自开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0，题目上游 deekur/gaokaomath，CC BY 4.0）；':'')+'按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
+ var h=myMastery()+'<div class="zti">'+SUB+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（MIT 许可，2010–2022 年部分卷别）；'+(SUB==='数学'?'2023–2026 年新课标Ⅰ/Ⅱ卷（含完整解析）整理自开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0，题目上游 deekur/gaokaomath，CC BY 4.0）；':(SUB==='语文'||SUB==='英语')?'2023–2026 年新课标Ⅰ/Ⅱ卷（整卷、含参考答案'+(SUB==='英语'?'，2023–2025 年含逐题解析':'')+'）整理自开源项目 henan-gaokao-database（MIT 许可，试题版权归命题方）'+(SUB==='英语'?'，英语逐题解析取自开源项目 gaokao-english-exam-database；':'')+'':'')+'按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
  h+='<div class="ztlistwrap">';
  for(var i=st;i<en;i++){var p=P[i];
   h+='<div class="ztrow" data-i="'+i+'"><div><div class="t">'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+'</div><div class="m">收录 '+p.n+' 题 · 满分 '+p.sc+' 分 · 选择题 '+p.mc+' 道自动判分</div></div><span class="go">开考 ›</span></div>';
@@ -142,8 +143,9 @@ window.ztLoad=function(sub){
  var base=Promise.all(M[sub].map(ld)).then(function(rs){
   var all=[],i;for(i=0;i<rs.length;i++)all=all.concat(rs[i]);
   P=build(all);
-  if(sub!=='数学'||!window.ZTX)return P;
-  return ZTX.load().catch(function(){return []}).then(function(xp){
+  var ext=(sub==='数学'&&window.ZTX)?ZTX.load():((sub==='语文'||sub==='英语')&&window.ZTY)?ZTY.load(sub):null;
+  if(!ext)return P;
+  return ext.catch(function(){return []}).then(function(xp){
    if(xp&&xp.length){P=P.concat(xp);P.sort(function(a,b){return b.y-a.y||(a.v||'').localeCompare(b.v||'')})}
    return P;
   });
@@ -159,7 +161,7 @@ function ansBlock(q){var a=String(ANS(q).join('；')).trim();return '<div class=
 function qHtml(k){
  var q=CUR.qs[k],p=parseQ(q.question),t=qType(q,p),n=qno(q.question);
  var cols=p.opts.length&&p.opts.every(function(o){return o.t.length<=16})?'cols4':(p.opts.length&&p.opts.every(function(o){return o.t.length<=40})?'cols2':'');
- var h='<div class="zpq" data-k="'+k+'"><div class="zpn">'+(n<999?n:(k+1))+'</div><div class="zpc"><div class="zqs">'+E(p.stem)+'</div>';
+ var h='<div class="zpq" data-k="'+k+'"><div class="zpn">'+(n<999?n:(k+1))+'</div><div class="zpc">'+(q.mat?'<div class="zmatw">'+q.mat+'</div>':'')+'<div class="zqs">'+E(p.stem)+'</div>';
  if(t==='mc'||t==='mcm'){h+='<div class="zops '+cols+(t==='mcm'?' multi':'')+'">'+p.opts.map(function(o){return '<button class="zop" data-k="'+k+'" data-o="'+o.k+'"><b>'+o.k+'.</b> '+E(o.t)+'</button>'}).join('')+'</div>'+(t==='mcm'?'<div class="zmhint">多项选择：可点选多个选项，再点一次取消；全部选对得满分，部分选对得部分分，有选错不得分。</div>':'')}
  else if(t==='fill'){var na=Math.max(1,ANS(q).length);h+='<div class="zfill">';for(var j=0;j<na;j++)h+='<span class="zfbox">'+(na>1?'第 '+(j+1)+' 空：':'答：')+'<input class="zin2" data-k="'+k+'" data-j="'+j+'" autocomplete="off"></span>';h+='</div>'}
  else{h+='<textarea class="zin" data-k="'+k+'" rows="4" placeholder="在此作答（写出关键步骤即可，交卷后对照解析自评）"></textarea>'}
@@ -169,13 +171,13 @@ function qHtml(k){
 function zsel(){var h='<select id="zSel">';for(var i=0;i<P.length;i++){var p=P[i];h+='<option value="'+i+'"'+(p===CUR?' selected':'')+'>'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+' · '+p.n+' 题</option>'}return h+'</select>'}
 window.ztOpen=function(i){
  CUR=P[i];AN={};SG={};GR={};window.scrollTo(0,0);
- var byKp=(SUB==='英语'||SUB==='语文'),secs=[],map={},k;
- for(k=0;k<CUR.qs.length;k++){var q=CUR.qs[k],t=byKp?kp(q):qType(q,parseQ(q.question));if(!map[t]){map[t]=[];secs.push(t)}map[t].push(k)}
+ var byKp=(SUB==='英语'||SUB==='语文')&&!CUR.ordered,secs=[],map={},k;
+ for(k=0;k<CUR.qs.length;k++){var q=CUR.qs[k],t=CUR.ordered?q.sec:(byKp?kp(q):qType(q,parseQ(q.question)));if(!map[t]){map[t]=[];secs.push(t)}map[t].push(k)}
  var h='<div class="zwrap"><div class="zmain"><div class="zptool"><button class="ztback">‹ 全部卷子</button>'+zsel()+'<button class="zall">显示全部解析</button><button class="zgo">交卷判分</button></div>';
- h+='<div class="zpaper"><div class="zph"><div class="zpht">'+CUR.y+' 年普通高等学校招生全国统一考试</div><div class="zphs">'+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+SUB+'</div><div class="zmeta"><span>年份 '+CUR.y+'</span>'+(CUR.c?'<span>卷别 '+CUR.c+'</span>':'')+(CUR.v?'<span>'+CUR.v+'</span>':'')+'<span>科目 '+SUB+'</span><span>收录 '+CUR.n+' 题</span><span>合计 '+CUR.sc+' 分</span></div><div class="zphi">选择题点选项自动判分；填空题填答案自动比对；解答题在卷面上直接写，交卷后对照解析自评。题目按原卷题号排列，原卷未收录的题不在本页。</div></div>';
+ h+='<div class="zpaper"><div class="zph"><div class="zpht">'+CUR.y+' 年普通高等学校招生全国统一考试</div><div class="zphs">'+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+SUB+'</div><div class="zmeta"><span>年份 '+CUR.y+'</span>'+(CUR.c?'<span>卷别 '+CUR.c+'</span>':'')+(CUR.v?'<span>'+CUR.v+'</span>':'')+'<span>科目 '+SUB+'</span><span>收录 '+CUR.n+' 题</span><span>合计 '+CUR.sc+' 分</span>'+(CUR.regions&&CUR.regions.length?'<span>适用 '+CUR.regions.length+' 个省区市</span>':'')+'</div>'+(CUR.title?'<div class="zptt">原卷标题：'+E(CUR.title)+'</div>':'')+(CUR.note?'<div class="zpnote">'+E(CUR.note)+'</div>':'')+'<div class="zphi">选择题点选项自动判分；填空题填答案自动比对；解答题在卷面上直接写，交卷后对照解析自评。题目按原卷题号排列，原卷未收录的题不在本页。</div></div>';
  var sn=['一','二','三','四','五','六','七','八'];
  for(var s=0;s<secs.length;s++){
-  h+='<div class="zsec">'+(byKp?secs[s]:(sn[s]+'、'+(SEC[secs[s]]||secs[s])))+'</div>';
+  h+='<div class="zsec">'+(byKp?secs[s]:(sn[s]+'、'+(CUR.ordered?secs[s]:(SEC[secs[s]]||secs[s]))))+'</div>';
   for(var z=0;z<map[secs[s]].length;z++)h+=qHtml(map[secs[s]][z]);
  }
  h+='<div class="zfoot"><button class="zgo2">交卷判分 · 看考点分析</button></div></div></div>';
@@ -224,14 +226,14 @@ window.ztSubmit=function(){
   if(!K[kn])K[kn]=[0,0,0,0];
   var sc=+q.score||0,st=3,a=String(ANS(q).join('；')).trim(),head='',an=q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'';
   if(t==='mc'||t==='mcm'){
-   tot+=sc;var pk=AN[i],key=String(ANS(q)[0]||'').replace(/[^A-D]/g,''),all=key.split('');
+   tot+=sc;var pk=AN[i],key=String(ANS(q)[0]||'').replace(/[^A-G]/g,''),all=key.split('');
    if(!pk){st=3;head='<div class="zans">未作答 · 正确答案 <b>'+E(a)+'</b></div>'}
    else if(pk===key){st=0;got+=sc;head='<div class="zans ok">✓ 答对 · 答案 <b>'+E(a)+'</b> · 得 '+sc+' 分</div>'}
    else if(t==='mcm'&&pk.split('').every(function(c){return all.indexOf(c)>=0})){var ps=(CUR.y<=2023?2:Math.round(sc/2));st=1;got+=ps;head='<div class="zans ok">◐ 部分选对 · 你选 '+pk+'，完整答案 '+E(a)+' · 按卷面规则得 '+ps+' 分</div>'}
    else{st=2;head='<div class="zans no">✗ 答错 · 你选 '+pk+'，正确 '+E(a)+'</div>'}
   }else if(t==='fill'){
    tot+=sc;var ins=box?box.querySelectorAll('.zin2'):[],allOk=ins.length>0,any=false;
-   for(var j=0;j<ins.length;j++){var v=ins[j].value;var ref=String(ANS(q)[ins[j].getAttribute('data-j')]||'');if(v.trim())any=true;if(nrm(v)!==nrm(ref))allOk=false}
+   for(var j=0;j<ins.length;j++){var v=ins[j].value,ref=String(ANS(q)[ins[j].getAttribute('data-j')]||''),alts=q.alt&&q.alt.length?q.alt:ref.split(/\s+\/\s+/);if(v.trim())any=true;if(!alts.some(function(a){return nrm(v)===nrm(a)}))allOk=false}
    if(!any){st=3;head='<div class="zans">未作答 · 参考答案 <b>'+E(a)+'</b></div>'}
    else if(allOk){st=0;got+=sc;head='<div class="zans ok">✓ 正确 · 得 '+sc+' 分</div>'}
    else{st=2;head='<div class="zans no">✗ 与参考答案不一致（参考 <b>'+E(a)+'</b>）；若是写法不同，可按下面自评</div><span class="zsg"><button class="zsb" data-k="'+i+'" data-g="1">✓ 实际对了</button></span>'}
@@ -313,7 +315,7 @@ window.zk=function(){
   var y=+Y[1],c=CM?decodeURIComponent(CM[1]):'',v=V?decodeURIComponent(V[1]):'',idx=-1;
   for(var i=0;i<P.length;i++){if(P[i].y!==y)continue;if(c&&P[i].c&&P[i].c.indexOf(c)<0)continue;if(v&&P[i].v!==v)continue;idx=i;break}
   if(idx>=0)window.ztOpen(idx);
-  else $('ztList').insertAdjacentHTML('afterbegin','<div class="zti" style="border-left:4px solid #a8201d">公开开源真题集里没有收录 '+y+' 年'+(c?'「'+c+'」':'')+(v?'·'+v:'')+' · '+SUB+' 的成套题目（站内已收录 2010–2022 年九科部分卷别'+(SUB==='数学'?'及 2023–2026 年数学新课标Ⅰ/Ⅱ卷':'')+'）。下面是已收录的卷子。</div>');
+  else $('ztList').insertAdjacentHTML('afterbegin','<div class="zti" style="border-left:4px solid #a8201d">公开开源真题集里没有收录 '+y+' 年'+(c?'「'+c+'」':'')+(v?'·'+v:'')+' · '+SUB+' 的成套题目（站内已收录 2010–2022 年九科部分卷别'+(SUB==='数学'?'及 2023–2026 年数学新课标Ⅰ/Ⅱ卷':(SUB==='语文'||SUB==='英语')?'及 2023–2026 年'+SUB+'新课标Ⅰ/Ⅱ卷（2023 年仅Ⅰ卷）':'')+'）。下面是已收录的卷子。</div>');
  }).catch(function(err){$('ztList').innerHTML='<div class="zti">数据加载失败：'+E(err&&err.message||err)+'（检查网络后刷新）</div>'});
 };
 })();
