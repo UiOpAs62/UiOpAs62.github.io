@@ -1,6 +1,13 @@
 (function(){
-var B='https://cdn.jsdelivr.net/gh/guorentao/SmartGaokaoPastPapers@HEAD/data/gaokao_bench/';
-var R='https://raw.githubusercontent.com/guorentao/SmartGaokaoPastPapers/HEAD/data/gaokao_bench/';
+// 题库：公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可，2010–2022）。多镜像依次尝试 + 浏览器缓存，解决国内访问慢/失败
+var DIR='data/gaokao_bench/';
+var MIRRORS=[
+ 'https://jsd.onmicrosoft.cn/gh/guorentao/SmartGaokaoPastPapers@HEAD/'+DIR,
+ 'https://fastly.jsdelivr.net/gh/guorentao/SmartGaokaoPastPapers@HEAD/'+DIR,
+ 'https://cdn.jsdelivr.net/gh/guorentao/SmartGaokaoPastPapers@HEAD/'+DIR,
+ 'https://gcore.jsdelivr.net/gh/guorentao/SmartGaokaoPastPapers@HEAD/'+DIR,
+ 'https://raw.githubusercontent.com/guorentao/SmartGaokaoPastPapers/HEAD/'+DIR
+];
 var M={
  '语文':['2010-2022_Chinese_Modern_Lit.json','2010-2022_Chinese_Language_Classical_Chinese_Reading.json','2010-2022_Chinese_Language_Ancient_Poetry_Reading.json','2010-2022_Chinese_Language_Literary_Text_Reading.json','2010-2022_Chinese_Language_Practical_Text_Reading.json','2010-2022_Chinese_Lang_and_Usage_MCQs.json','2010-2022_Chinese_Language_Famous_Passages_and_Sentences_Dictation.json','2010-2022_Chinese_Language_Language_and_Writing_Skills_Open-ended_Questions.json'],
  '数学':['2010-2022_Math_I_MCQs.json','2010-2022_Math_I_Fill-in-the-Blank.json','2010-2022_Math_I_Open-ended_Questions.json','2010-2022_Math_II_MCQs.json','2010-2022_Math_II_Open-ended_Questions.json'],
@@ -15,10 +22,22 @@ var M={
 var C={},P=[],CUR=null,AN={},SUB='数学',PAGE=1,PER=20;
 function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function $(i){return document.getElementById(i)}
-function get(u){return fetch(u,{cache:'force-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(JSON.parse)}
+var CNAME='gk-zt-v1';
+function fetchT(u,ms){return new Promise(function(res,rej){var c=new AbortController(),t=setTimeout(function(){c.abort();rej(new Error('timeout'))},ms||9000);fetch(u,{signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(x){res(x)},function(e){clearTimeout(t);rej(e)})})}
+function cacheGet(key){if(!('caches' in window))return Promise.resolve(null);return caches.open(CNAME).then(function(c){return c.match(key)}).then(function(r){return r?r.text():null}).catch(function(){return null})}
+function cachePut(key,txt){if(!('caches' in window))return;try{caches.open(CNAME).then(function(c){c.put(key,new Response(txt,{headers:{'Content-Type':'application/json'}}))}).catch(function(){})}catch(e){}}
+function get(f){
+ var key='gk/'+f;
+ return cacheGet(key).then(function(txt){
+  var chain=txt?Promise.resolve(txt):Promise.reject(new Error('no cache'));
+  return chain.catch(function(){
+   return MIRRORS.reduce(function(p,m){return p.catch(function(){return fetchT(m+f).then(function(x){cachePut(key,x);return x})})},Promise.reject(new Error('所有镜像均无法访问')));
+  });
+ }).then(JSON.parse);
+}
 function ld(f){
  if(C[f])return Promise.resolve(C[f]);
- return get(B+f).catch(function(){return get(R+f)}).then(function(j){var a=(j.example||[]),i;for(i=0;i<a.length;i++)a[i]._f=f;C[f]=a;return a});
+ return get(f).then(function(j){var a=(j.example||[]),i;for(i=0;i<a.length;i++)a[i]._f=f;C[f]=a;return a});
 }
 function cat(c){
  var s=String(c||'').toLowerCase().replace(/\s/g,'');
@@ -71,7 +90,7 @@ function build(items){
  var g={},i;
  for(i=0;i<items.length;i++){
   var it=items[i];if(!it||!it.question)continue;
-  var y=+it.year;if(!(y>=2013))continue;
+  var y=+it.year;if(!(y>=2010))continue;
   var k=y+'|'+cat(it.category)+'|'+vr(it._f||'');
   if(!g[k])g[k]={y:y,c:cat(it.category),v:vr(it._f||''),qs:[],s:{}};
   var nk=nz(it.question);if(g[k].s[nk])continue;g[k].s[nk]=1;
@@ -106,7 +125,7 @@ function renderList(){
  var yl=Object.keys(ys).map(Number).sort(function(a,b){return a-b});
  var tp=Math.max(1,Math.ceil(P.length/PER));if(PAGE>tp)PAGE=tp;if(PAGE<1)PAGE=1;
  var st=(PAGE-1)*PER,en=Math.min(P.length,st+PER);
- var h=myMastery()+'<div class="zti">'+SUB+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（2013–2022 年部分卷别），按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
+ var h=myMastery()+'<div class="zti">'+SUB+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（MIT 许可，2010–2022 年部分卷别），按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
  h+='<div class="ztlistwrap">';
  for(var i=st;i<en;i++){var p=P[i];
   h+='<div class="ztrow" data-i="'+i+'"><div><div class="t">'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+'</div><div class="m">收录 '+p.n+' 题 · 满分 '+p.sc+' 分 · 选择题 '+p.mc+' 道自动判分</div></div><span class="go">开考 ›</span></div>';
@@ -281,7 +300,7 @@ window.zk=function(){
   var y=+Y[1],c=CM?decodeURIComponent(CM[1]):'',v=V?decodeURIComponent(V[1]):'',idx=-1;
   for(var i=0;i<P.length;i++){if(P[i].y!==y)continue;if(c&&P[i].c&&P[i].c.indexOf(c)<0)continue;if(v&&P[i].v!==v)continue;idx=i;break}
   if(idx>=0)window.ztOpen(idx);
-  else $('ztList').insertAdjacentHTML('afterbegin','<div class="zti" style="border-left:4px solid #a8201d">公开开源真题集里没有收录 '+y+' 年'+(c?'「'+c+'」':'')+(v?'·'+v:'')+' · '+SUB+' 的成套题目（该集覆盖 2013–2022 年部分卷别）。下面是已收录的卷子。</div>');
+  else $('ztList').insertAdjacentHTML('afterbegin','<div class="zti" style="border-left:4px solid #a8201d">公开开源真题集里没有收录 '+y+' 年'+(c?'「'+c+'」':'')+(v?'·'+v:'')+' · '+SUB+' 的成套题目（该集覆盖 2010–2022 年部分卷别）。下面是已收录的卷子。</div>');
  }).catch(function(err){$('ztList').innerHTML='<div class="zti">数据加载失败：'+E(err&&err.message||err)+'（检查网络后刷新）</div>'});
 };
 })();
