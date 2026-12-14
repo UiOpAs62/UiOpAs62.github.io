@@ -62,7 +62,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
   <div class="thumbs" id="thumbs"></div>
   <div class="row">
     <button class="blue" id="ocr">识别图片文字</button>
-    <span class="hint" id="ocrTip">点这里会自动装识别组件（多镜像自动选可用的）；识别不准可直接在下面框里改。</span>
+    <span class="hint" id="ocrTip">需要联网下载识别组件；识别不准可直接在下面框里改。</span>
   </div>
   <textarea id="paper" placeholder="把试卷内容粘在这里，格式随意"></textarea>
   <div class="row">
@@ -150,7 +150,7 @@ var KNOW = [
       if (i >= list.length) { done(); return; }
       var s = document.createElement('script');
       var f = list[i++];
-      s.src = './' + f + '?t=' + (window.__sjT || (window.__sjT = Date.now()));
+      s.src = './' + f + '?d=' + (window.__sjD || (window.__sjD = (function () { var d = new Date(); return '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate(); })()));
       s.onload = nx; s.onerror = nx;
       document.head.appendChild(s);
     })();
