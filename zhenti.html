@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高考真题 · 原卷作答 · 自动判分 · 考点分析</title>
+<title>高考真题 · 近十年成套真卷 · 站内直接做</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 60px}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
 .ztop{background:linear-gradient(135deg,#14457a,#1d5c9c);color:#fff;padding:16px 18px 18px}
 .ztop .back{color:#dfeaf8;text-decoration:none;font-size:13px}
 .ztop h1{margin:8px 0 6px;font-size:20px;letter-spacing:.3px}
@@ -30,7 +30,15 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .ztpbtn[disabled]{opacity:.45;cursor:default}
 .ztpdot{color:#8b97a6;font-size:13px;padding:0 2px}
 .ztpinfo{font-size:12.5px;color:#6c7787;margin:0 0 10px}
+.zthd{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.ztback{background:#fff;border:1px solid #dbe6f2;color:#14457a;border-radius:10px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer}
+.ztttl{font-size:15px;font-weight:700;color:#14457a}
+.ztip{background:#f2f7fd;border-left:4px solid #14457a;border-radius:10px;padding:10px 13px;font-size:13px;color:#3b4657;line-height:1.8;margin:0 0 14px}
+.zq{background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:14px 15px;margin:0 0 12px;animation:fi .26s ease}
+.zqh{font-size:12.5px;color:#6c7787;margin:0 0 8px;font-weight:600}
+.zqh b{color:#a8201d}
 .zqs{font-size:14.5px;line-height:1.9;color:#1f2733;white-space:pre-wrap;word-break:break-word}
+.zops{display:flex;flex-direction:column;gap:7px;margin:11px 0 0}
 .zop{text-align:left;background:#f7fafd;border:1px solid #e2eaf4;border-radius:9px;padding:9px 12px;font:14px/1.7 inherit;color:#26303d;cursor:pointer;word-break:break-word;transition:all .26s}
 .zop.on{background:#fdeeee;border-color:#a8201d;color:#a8201d;font-weight:600}
 .zin{width:100%;border:1px solid #d6e2f0;border-radius:9px;padding:10px 12px;font:14px/1.7 inherit;color:#1f2733;margin:10px 0 0;resize:vertical}
@@ -39,6 +47,8 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zans.ok{background:#eaf7ee;color:#1d7a3a}
 .zans.no{background:#fdeeee;color:#a8201d}
 .zana{font-size:13.5px;color:#3b4657;background:#fbfcfe;border:1px dashed #e2eaf4;border-radius:8px;padding:10px 12px;margin:8px 0 0;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.zfoot{margin:16px 0 0}
+.zsubmit{width:100%;background:#a8201d;color:#fff;border:0;border-radius:12px;padding:14px;font:600 15px/1 inherit;cursor:pointer;box-shadow:0 8px 18px rgba(168,32,29,.22)}
 .zscore{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #a8201d;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.8;animation:fi .26s ease}
 .zscore b{color:#a8201d;font-size:17px}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -92,10 +102,10 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zpq.un{border-left-color:#cfdbe8}
 .zpn{flex:0 0 26px;font-weight:700;color:#14457a;font-size:14.5px;padding-top:1px}
 .zpc{flex:1;min-width:0}
-.zops{display:flex;flex-direction:column;gap:7px;margin:11px 0 0}
 .zops.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .zops.cols2{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 @media(max-width:640px){.zops.cols4{grid-template-columns:repeat(2,1fr)}.zpaper{padding:14px 12px 8px}}
+.zop{text-align:left}
 .zfill{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:14px;color:#333}
 .zfbox{display:inline-flex;align-items:center;gap:6px}
 .zin2{width:150px;border:0;border-bottom:1.5px solid #14457a;background:#fbfcfe;border-radius:4px 4px 0 0;padding:6px 8px;font:14px/1.4 inherit;color:#1f2733;outline:none}
@@ -110,7 +120,7 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zmeta span{font-size:11.5px;color:#55606e;background:#f2f7fd;border-radius:6px;padding:3px 9px}
 .zwrap{display:flex;gap:14px;align-items:flex-start}
 .zmain{flex:1;min-width:0}
-.zside{flex:0 0 252px;position:sticky;top:62px}
+.zside{flex:0 0 252px;position:sticky;top:12px}
 .zcard{background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:12px;margin:0 0 10px;animation:fi .26s ease}
 .zct{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
 .zsclose{display:none;border:0;background:none;font-size:20px;line-height:1;color:#6c7787;cursor:pointer;padding:0 2px}
@@ -143,9 +153,10 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 </head>
 <body>
 <div class="ztop">
+  <a class="back" href="./index.html">‹ 返回智学 K12 首页</a>
   <h1>高考真题 · 原卷站内做 · 自动判分 · 考点分析</h1>
-  <p>九科 2013–2022 年高考真题，<b>打开即显示整张原卷</b>（卷头、大题分区、按原卷题号排列），像看纸质卷一样逐题作答：选择题点选项、填空题填空、解答题直接写；右侧答题卡实时显示已答/未答，交卷自动判分并出考点分析。顶部下拉框切换其他年份/卷别；要看某省某地区用哪套卷，请走「高考真题 · 分省」。</p>
-  <a class="prov" href="./gaokao.html">🎓 先按省份 / 地区选卷（新疆 · 塔城地区）›</a>
+  <p>九科 2010–2022 年高考真题，<b>打开即显示整张原卷</b>（卷头、大题分区、按原卷题号排列），像看纸质卷一样逐题作答：选择题点选项、填空题填空、解答题直接写；每题可单独「看解析」，也可交卷自动判分并出考点分析。顶部下拉框切换其他年份/卷别。本页不分省份；某省某地区用哪套卷请点下面按钮。</p>
+  <a class="prov" href="./gaokao.html">🎓 按省份 / 地区选真题卷（新疆 · 塔城地区）›</a>
 </div>
 <div class="wrap">
   <div id="ztChips"></div>
@@ -154,8 +165,7 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-<script src="zt.js?v=8"></script>
-<script src="site-nav.js?v=1" data-page="zhenti" data-crumb="高考真题|./gaokao.html,真题原卷作答"></script>
+<script src="zt.js?v=9"></script>
+<script src="site-nav.js?v=2" data-page="zhenti" data-crumb="高考真题|./gaokao.html,真题原卷作答"></script>
 <script>window.addEventListener('load',function(){try{window.zk()}catch(e){document.getElementById('ztList').innerHTML='<div class="zti">加载失败：'+(e&&e.message||e)+'</div>'}})</script>
-</body>
-</html>
+</body></html>
