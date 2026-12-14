@@ -75,7 +75,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
 </div>
 
 <div class="card">
-<h2>④ 这一年怎么做</h2>
+<h2>④ 真题试卷清单（按年份 · 按科目）</h2>
 <div id="actBox"></div>
 </div>
 
@@ -219,21 +219,42 @@ function P2024(p){
   if(A.indexOf(p)>=0)return '全国甲卷（全科）'; return '自主命题';
 }
 
+function paperName(p,y,subj){
+  var isZ = /综合/.test(subj);
+  if(p==='新疆'||p==='西藏'){
+    if(y>=2025) return isZ?'全国卷（文理综合）':'全国二卷';
+    if(y===2024) return isZ?'新课标卷（文理综合）':'新课标Ⅱ卷';
+    if(y>=2021) return '全国乙卷';
+    return '全国Ⅱ卷';
+  }
+  if(y===2026) return groupOf(p).replace(/ ·.*/,'');
+  if(y===2024) return P2024(p).replace(/（.*$/,'');
+  if(y===2020) return P2020(p).replace(/（.*$/,'');
+  return /北京|天津|上海/.test(p)?'自主命题':'见真题库标注';
+}
 function renderAct(){
   var y=st.year, old = (st.prov==='新疆'||st.prov==='西藏');
-  var subjects = old ? ['语文','数学','英语','文综','理综'] : (NEW[st.prov]&&NEW[st.prov]<=y ? ['语文','数学','英语','物理','历史','化学','生物','地理','政治'] : ['语文','数学','英语','文综','理综']);
-  var h='<div class="hint">'+st.prov+(st.region?' · '+st.region:'')+' · <b>'+y+'</b> 年高考 · 可做科目：</div><div class="subs">'+subjects.map(function(s){return '<span>'+s+'</span>';}).join('')+'</div>';
-  h+='<h3>方式一：手里有真题，拍照或粘贴后智能批改</h3><div class="hint">把该年该科真题（照片或文字）交给“试卷扫描”，自动拆题、判分、对到人教版/新课标讲义的课时，并出弱项分析。</div>'
-    +'<a class="btn pri" href="./shijuan.html">📷 去拍照 / 粘贴真题批改</a>';
-  h+='<h3>方式二：做本科目的站内套卷（高中 · 每套 10 题 · 带解析）</h3>';
+  var isNew = NEW[st.prov] && NEW[st.prov]<=y;
+  var subjects = old||!isNew ? (y<=2023?['语文','数学（文）','数学（理）','英语','文科综合','理科综合']:['语文','数学','英语','文科综合','理科综合']) : ['语文','数学','英语','物理','历史','化学','生物学','思想政治','地理'];
+  var where = st.prov+(st.region?' · '+st.region:'');
+  var h='<div class="hint" style="margin-bottom:6px">'+where+' · <b>'+y+'</b> 年高考真题试卷（共 '+subjects.length+' 科）。点“原文与答案”看公开真题库；手里有卷子就点“拍照批改”。</div>';
+  h+='<div class="chips" style="margin-bottom:10px">'+[2026,2025,2024,2023,2022,2021,2020].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'">'+yy+'年</div>';}).join('')+'</div>';
   subjects.forEach(function(s){
-    var k=SUB[s]; var keys=Array.isArray(k)?k:[k];
-    keys.forEach(function(kk){ h+='<a class="btn blue" href="./index.html#paper='+kk+'">✍️ '+s+'（'+SUBCN[kk]+'套卷）</a>'; });
+    var key = SUB[s]||(/数学/.test(s)?'math':(/生物/.test(s)?'biology':(/政治/.test(s)?'politics':'chinese')));
+    var keys = Array.isArray(key)?key:[key];
+    h+='<div class="q" style="border:1px solid #e6edf5;border-radius:12px;padding:12px;margin:0 0 10px;background:#fff">'
+      +'<div style="font-size:14px;color:#222;font-weight:600">'+y+' 年 · '+paperName(st.prov,y,s)+' · '+s+'</div>'
+      +'<div class="hint">适用：'+where+'　｜　站内对应：'+keys.map(function(k){return SUBCN[k];}).join('、')+' · 人教版/统编教材 · 高中按新课标</div>'
+      +'<div style="margin-top:8px"><a class="btn" href="'+(SRC[y]||'https://gaokao.eol.cn/e_html/gk/gkst/2025st.shtml')+'" target="_blank" rel="noopener">📄 原文与答案</a>'
+      +'<a class="btn pri" href="./shijuan.html">📷 拍照批改</a>'
+      +keys.map(function(k){return '<a class="btn blue" href="./index.html#paper='+k+'">✍️ '+SUBCN[k]+'套卷</a>';}).join('')
+      +'</div></div>';
   });
-  h+='<h3>方式三：看该年真题原文与答案（外部真题库，新窗口）</h3>';
-  h+='<a class="btn" href="'+(SRC[y]||'https://gaokao.eol.cn/e_html/gk/gkst/2025st.shtml')+'" target="_blank" rel="noopener">📄 '+y+' 年各省真题与答案（中国教育在线'+(y===2026?' / 学科网':'')+'）</a>';
-  h+='<div class="note" style="margin-top:10px"><b>说明：</b>本站不复制真题原文（版权与版本核对原因），原文与答案跳转到公开真题库；本站负责的是“你手里的真题怎么批、错在哪、补哪一课”。</div>';
+  h+='<div class="note"><b>说明：</b>本站不复制真题原文（版权与版本核对原因），原文与答案跳转到公开真题库（中国教育在线 / 学科网）；本站负责“你手里的真题怎么批、错在哪、补哪一课”。</div>';
   $('actBox').innerHTML=h;
+  Array.prototype.forEach.call($('actBox').querySelectorAll('.chip[data-y]'),function(d){
+    d.onclick=function(){ st.year=parseInt(d.getAttribute('data-y'),10); save(); renderTable(); renderAct(); };
+  });
 }
 function save(){ localStorage.setItem('gk_prov',st.prov); localStorage.setItem('gk_region',st.region||''); localStorage.setItem('gk_year',String(st.year)); }
 function render(){ renderProv(); renderRegion(); renderTable(); renderAct(); }
