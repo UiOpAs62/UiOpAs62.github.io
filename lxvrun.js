@@ -84,7 +84,7 @@
         try { if (window.vBuild) window.vBuild(); } catch (e) {}
         try { if (window.renderGrid) window.renderGrid(); } catch (e) {}
         link('lxsja', './shijuan.html', '试卷分析', 14, '#a8201d');
-        link('lxjya', './jiangyi.html', '站内讲义', 58, '#14457a');
+        link('lxjya', './index.html#jiangyi', '教材讲义', 58, '#14457a');
         fixCount(); setInterval(fixCount, 1200);
         setInterval(function () {
           var t = document.getElementById('lxtip');
