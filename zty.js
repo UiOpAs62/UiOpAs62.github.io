@@ -1,6 +1,6 @@
 /* zty.js — 2023–2026 年语文 / 英语新课标全国卷（站内整卷作答）
    来源：开源项目 mattochxueii/henan-gaokao-database（MIT 许可），题目、分值、参考答案与解析均取自该项目 data/papers 下的 JSON，未作改动；
-   2023–2025 年英语卷的逐题解析（阅读、七选五、完形、语法填空、写作）取自开源项目 ZhangYixuan-in-BUPT/gaokao-english-exam-database 的「解析卷」文本，按原卷题号对应，内容未改动；2026 年英语卷及部分语文卷上游仅有参考答案、无逐题解析。
+   2023–2025 年英语卷的逐题解析（阅读、七选五、完形、语法填空、写作）取自开源项目 ZhangYixuan-in-BUPT/gaokao-english-exam-database 的「解析卷」文本，按原卷题号对应，内容未改动；2026 年英语卷及部分语文卷上游仅有参考答案、无逐题解析——这部分题目的解析由 AI 模型补写（见 ztya.js），页面上标注“〔AI 解析〕”。
    zt.js 在 window.ZTY 存在时自动把卷子并入「语文」「英语」列表；本文件只做格式转换。 */
 (function(root){
 var REPO='mattochxueii/henan-gaokao-database';
@@ -27,6 +27,7 @@ var LIST=[
  {s:'英语',y:2026,v:'Ⅰ卷',f:'english/2026-cn-english-national-1.json'},
  {s:'英语',y:2026,v:'Ⅱ卷',f:'english/2026-cn-english-national-2.json'}
 ];
+var XBASE='https://jsd.onmicrosoft.cn/gh/ZhangYixuan-in-BUPT/gaokao-english-exam-database@HEAD/extracted-text/';
 var XREPO='ZhangYixuan-in-BUPT/gaokao-english-exam-database';
 var XB=[
  'https://jsd.onmicrosoft.cn/gh/'+XREPO+'@HEAD/extracted-text/',
@@ -59,7 +60,7 @@ function fetchX(p){return XB.reduce(function(pr,b){return pr.catch(function(){re
 // 把一份 JSON 卷转成站内卷子结构：{y,c,v,qs,n,sc,mc,ordered}
 function conv(d,sub,y,v){
  if(!d||!d.questions||!d.questions.length)return null;
- var qs=[],seenP={},seenL={},i,secCnt={};
+ var qs=[],seenP={},seenL={},i,secCnt={},secIdx={};
  for(i=0;i<d.questions.length;i++){
   var q=d.questions[i],sec=q.topic||'其他',k=q.kind,t,stem='',opts=[];
   var key=sec;secCnt[key]=(secCnt[key]||0)+1;
@@ -112,12 +113,19 @@ function load(sub){
      var m=parseExpl(txt),k=0;for(var i=0;i<p.qs.length;i++){var q=p.qs[i];if(!q.analysis&&q.sec!=='听力'&&m[q.sn]){q.analysis=m[q.sn];k++}}
      return p;
     }).catch(function(){return p});
-   });
+   })
+   .then(function(p){ return applyAI(p,x); });
  }))
   .then(function(a){return a.filter(function(p){return p&&p.n>=5})});
+}
+// 上游只有参考答案的题：补上 AI 解析（ztya.js），并标记 q.ai
+function applyAI(p,x){
+ var a=(root&&root.ZTYA?root.ZTYA:(typeof globalThis!=='undefined'?globalThis.ZTYA:null))||{};a=a[x.f];if(!p||!a)return p;
+ for(var i=0;i<p.qs.length;i++){var q=p.qs[i];if(!q.analysis&&q.sec!=='听力'&&a[q.sn]){q.analysis='〔AI 解析〕'+a[q.sn];q.ai=1}}
+ return p;
 }
 function nextImg(img){var i=(+img.getAttribute('data-i')||0)+1;if(i<BASE.length){img.setAttribute('data-i',i);img.src=BASE[i]+img.getAttribute('data-f')}else{var t=document.createElement('span');t.className='zfigmiss';t.textContent='（题图暂缺）';img.parentNode&&img.parentNode.replaceChild(t,img)}}
 if(root.document&&root.document.addEventListener&&!root.__ztyErr){root.__ztyErr=1;root.document.addEventListener('error',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('zyfig')){e.preventDefault();nextImg(t)}},true)}
 root.ZTY={LIST:LIST,conv:conv,load:load,parseExpl:parseExpl};
-if(typeof module!=='undefined'&&module.exports)module.exports={conv:conv,marksOf:marksOf,parseExpl:parseExpl,LIST:LIST};
+if(typeof module!=='undefined'&&module.exports)module.exports={conv:conv,marksOf:marksOf,parseExpl:parseExpl,LIST:LIST,applyAI:applyAI};
 })(typeof window!=='undefined'?window:this);
