@@ -246,7 +246,7 @@ function renderAct(){
   var h='<div class="hint" style="margin-bottom:6px">'+where+' · <b>'+y+'</b> 年高考真题试卷（共 '+subjects.length+' 科）。点「做原卷」在本站直接作答并出考点分析；手里有纸质卷就点「拍照批改」。</div>';
   h+='<div class="chips" style="margin-bottom:6px">'+[2026,2025,2024,2023,2022,2021,2020].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'">'+yy+'年</div>';}).join('')+'</div>';
   h+='<div class="chips" style="margin-bottom:10px">'+[2019,2018,2017,2016,2015,2014,2013,2012,2011,2010].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'" style="font-size:12px;padding:5px 10px">'+yy+'</div>';}).join('')+'</div>';
-  h+='<div class="note" style="margin:0 0 12px"><b>怎么用：</b>2010–2022 年的卷子点「做原卷」直接在本站作答——选择题自动判分，解答题对照解析自评，交卷后出<b>考点分析</b>（哪类题错、掌握度多少、补哪一课）。2023–2026 年<b>数学、语文、英语新课标Ⅰ/Ⅱ卷</b>也已收录（整卷、含参考答案与解析、原卷短文与题图；英语听力站内无音频，提供听力原文）；物理、化学、生物、政治、历史、地理 2023 年起站内暂无全文，先用「拍照批改」把手里的卷子识别进来批改。各科实际可做的年份见下方 ⑤ 覆盖表。</div>';
+  h+='<div class="note" style="margin:0 0 12px"><b>怎么用：</b>2010–2022 年的卷子点「做原卷」直接在本站作答——选择题自动判分，解答题对照解析自评，交卷后出<b>考点分析</b>（哪类题错、掌握度多少、补哪一课）。2023–2026 年<b>数学、语文、英语新课标Ⅰ/Ⅱ卷</b>也已收录（整卷、含参考答案与逐题解析、原卷短文与题图；英语听力站内无音频，提供听力原文）；物理、化学、生物、政治、历史、地理 2023 年起站内暂无全文，先用「拍照批改」把手里的卷子识别进来批改。各科实际可做的年份见下方 ⑤ 覆盖表。</div>';
   var zk=y>=2021?'乙':'II';
   function ztLink(s,v){return '<a class="btn pri" href="./zhenti.html?s='+encodeURIComponent(s)+'&y='+y+(zk?'&c='+zk:'')+(v?'&v='+encodeURIComponent(v):'')+'">📝 做原卷 '+(v||s)+'</a>'}
   function ztBlock(s){
@@ -285,7 +285,7 @@ function renderAct(){
       +keys.map(function(k){return '<a class="btn blue" href="./index.html#paper='+k+'">✍️ '+SUBCN[k]+'套卷</a>';}).join('')
       +'</div></div>';
   });
-  h+='<div class="note"><b>说明：</b>2010–2022 年原卷来自公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可），按原卷题号排列、含参考答案与解析，全部在站内作答，不跳转外站；部分年份/科目公开数据不全，套内会标明实际题量与满分。2023–2026 年数学新课标Ⅰ/Ⅱ卷整理自开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0，题目上游 deekur/gaokaomath，CC BY 4.0）；2023–2026 年语文、英语新课标Ⅰ/Ⅱ卷整理自开源项目 henan-gaokao-database（MIT 许可；参考答案来自公开配套答案，非官方评分标准），英语逐题解析取自开源项目 gaokao-english-exam-database；题目与解析均未改动，试题版权归命题方。其他科目 2023 年起暂无可靠开源全文，站内不放来源不明的卷子。</div>';
+  h+='<div class="note"><b>说明：</b>2010–2022 年原卷来自公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可），按原卷题号排列、含参考答案与解析，全部在站内作答，不跳转外站；部分年份/科目公开数据不全，套内会标明实际题量与满分。2023–2026 年数学新课标Ⅰ/Ⅱ卷整理自开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0，题目上游 deekur/gaokaomath，CC BY 4.0）；2023–2026 年语文、英语新课标Ⅰ/Ⅱ卷整理自开源项目 henan-gaokao-database（MIT 许可；参考答案来自公开配套答案，非官方评分标准），英语逐题解析取自开源项目 gaokao-english-exam-database；上游只有参考答案的题目（语文 2024/2026 Ⅱ卷、2025 Ⅱ卷部分题，英语 2026 卷）由 AI 模型补写解析并在页面上标注〔AI 解析〕，仅供参考，不作为评分依据；题目与参考答案均未改动，试题版权归命题方。其他科目 2023 年起暂无可靠开源全文，站内不放来源不明的卷子。</div>';
   $('actBox').innerHTML=h;
   Array.prototype.forEach.call($('actBox').querySelectorAll('.chip[data-y]'),function(d){
     d.onclick=function(){ st.year=parseInt(d.getAttribute('data-y'),10); save(); renderTable(); renderAct(); };
