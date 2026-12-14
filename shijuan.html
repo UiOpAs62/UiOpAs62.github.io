@@ -136,24 +136,25 @@ var KNOW = [
 ];
 
 (function () {
-  var DATA = [];
+  var DATA = ['jyfix.js'];
   for (var i = 1; i <= 49; i++) DATA.push('jy' + i + '.js');
   DATA.push('jy15fix.js');
   ['jy_s1.js','jy_s2.js','jy_s3.js','jy_s4.js','jy_g1.js','jy_g2.js','jy_g3.js','jy_g4.js','jy_g5.js','jy_g6.js','jy_s5.js','jy_s6.js','jy_s7.js','jy_s8.js','jy_s9.js','jy_s10.js','jy_c1.js','jy_c2.js','jy_c2m.js','jy_c3.js','jy_c4.js','jy_c5.js','jy_c6.js','jy_c7.js','jy_c8.js','jy_c9.js','jy_g7.js','jy_g8.js','jy_g9.js'].forEach(function (f) { DATA.push(f); });
   DATA.push('jy_g10.js');
-  DATA.push('jyfix.js');
+  DATA.push('jyfix.js');   // 读图修正再加载一次：先让识别按钮立刻可用，最后再对全部讲义做修正
   var LESSONS = [], READY = false, lxTotal = 0;
 
+  // 并行下载、按顺序执行（async=false 保证执行顺序与 list 一致），不再一个接一个等
   function seq(list, done) {
-    var i = 0;
-    (function nx() {
-      if (i >= list.length) { done(); return; }
+    var key = window.__sjD || (window.__sjD = (function () { var d = new Date(); return '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate(); })()));
+    var left = list.length;
+    list.forEach(function (f) {
       var s = document.createElement('script');
-      var f = list[i++];
-      s.src = './' + f + '?d=' + (window.__sjD || (window.__sjD = (function () { var d = new Date(); return '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate(); })()));
-      s.onload = nx; s.onerror = nx;
+      s.src = './' + f + '?d=' + key;
+      s.async = false;
+      s.onload = s.onerror = function () { if (--left <= 0) done(); };
       document.head.appendChild(s);
-    })();
+    });
   }
 
   function addLes(sub, grade, book, unit, title, text) {

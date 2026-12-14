@@ -178,7 +178,8 @@
 
   function hook() {
     var btn = document.getElementById('ocr');
-    if (!btn) return;
+    if (!btn || window.__ocrHooked) return;
+    window.__ocrHooked = true;
     tip('点了就识别：填了第 4 步的大模型就直接读图；没填则用离线识别（首次下载约 6MB，之后本机缓存）。');
     document.addEventListener('click', function (e) {
       var t = e.target;
