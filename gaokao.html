@@ -44,8 +44,6 @@ tr.on td{background:#fff6f5}
 .btn.blue{background:#14457a;color:#fff}
 .note{background:#f4f8fd;border:1px solid #e0ebf7;border-radius:10px;padding:9px 12px;font-size:12px;color:#557;line-height:1.8}
 .note b{color:#14457a}
-.subs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
-.subs span{font-size:12px;border:1px solid #dbe6f1;border-radius:7px;padding:4px 9px;color:#14457a;background:#fbfcfe}
 a.back{position:fixed;right:14px;bottom:58px;background:#14457a;color:#fff;text-decoration:none;font-size:13px;padding:9px 14px;border-radius:22px;box-shadow:0 4px 14px rgba(20,69,122,.3);z-index:9}
 a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-decoration:none;font-size:13px;padding:9px 14px;border-radius:22px;box-shadow:0 4px 14px rgba(168,32,29,.3);z-index:9}
 </style>
@@ -53,7 +51,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
 <body>
 <header>
 <h1>高考真题 · 分省分地区</h1>
-<p>先选省份，再看地区（新疆按地州，塔城地区单列），然后按年份看卷别，最后进真题：拍照批改、做同科套卷、看原文答案。</p>
+<p>先选省份，再看地区（新疆按地州，塔城地区单列），然后按年份看卷别，最后在本站直接做原卷：自动判分、解析、考点掌握分析。</p>
 </header>
 <main>
 
@@ -84,14 +82,12 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
 <a class="top" href="#top">↑ 顶部</a>
 
 <script>
-// 2026 年用卷分组（语/数/外）
 var GROUPS = [
   {t:'自主命题（全部科目）', list:['北京','天津','上海']},
   {t:'全国一卷', list:['浙江','山东','江苏','河北','福建','湖北','湖南','广东','江西','安徽','河南']},
   {t:'全国二卷 · 新高考省份', list:['海南','重庆','辽宁','吉林','黑龙江','山西','内蒙古','陕西','宁夏','青海','甘肃','四川','云南','贵州','广西']},
   {t:'全国卷 · 仍然文理分科（文综/理综）', list:['新疆','西藏']}
 ];
-// 各省新高考首考年份（不含京津沪：北京/天津/山东/海南 2020 起为新高考，上海、浙江 2017 起）
 var NEW = {'浙江':2017,'上海':2017,'北京':2020,'天津':2020,'山东':2020,'海南':2020,
   '河北':2021,'辽宁':2021,'江苏':2021,'福建':2021,'湖北':2021,'湖南':2021,'广东':2021,'重庆':2021,
   '吉林':2024,'黑龙江':2024,'安徽':2024,'江西':2024,'贵州':2024,'广西':2024,'甘肃':2024,
@@ -99,7 +95,6 @@ var NEW = {'浙江':2017,'上海':2017,'北京':2020,'天津':2020,'山东':2020
   '新疆':2027,'西藏':2027};
 var MODE = function(p){ return NEW[p] ? (NEW[p]<=2020 && /北京|天津|山东|海南|上海|浙江/.test(p) ? '“3+3”模式' : '“3+1+2”模式') : '文理分科（文综/理综）'; };
 
-// 新疆各地州市（自治区内同一套试卷）
 var XJ = [
   {n:'塔城地区', d:'塔城市 · 乌苏市 · 沙湾市 · 额敏县 · 裕民县 · 托里县 · 和布克赛尔蒙古自治县', star:1},
   {n:'乌鲁木齐市', d:'天山区 · 沙依巴克区 · 新市区 · 水磨沟区 · 头屯河区 · 达坂城区 · 米东区 · 乌鲁木齐县'},
@@ -117,7 +112,6 @@ var XJ = [
   {n:'阿勒泰地区', d:'阿勒泰市 · 布尔津县 · 富蕴县 · 福海县 · 哈巴河县 · 青河县 · 吉木乃县'}
 ];
 
-// 新疆各年份用卷（官方与公开资料核对）
 var XJ_YEARS = [
   {y:2026, paper:'语文、数学、外语：全国二卷；文综/理综：全国卷（文理综合）', note:'仍为文理分科。文理综合卷仅新疆、西藏使用。'},
   {y:2025, paper:'语文、数学、外语：全国二卷；文综/理综：全国卷（文理综合）', note:'自治区招生规定：文化课考试科目为语文、数学、文科综合/理科综合、外语。'},
@@ -128,13 +122,6 @@ var XJ_YEARS = [
   {y:2020, paper:'全国Ⅱ卷（全科）', note:'与甘肃、青海、内蒙古、黑龙江、吉林、辽宁、宁夏、陕西、重庆同卷。'}
 ];
 
-var SRC = {
-  2020:'https://gaokao.eol.cn/e_html/gk/gkst/2020st.shtml', 2021:'https://gaokao.eol.cn/e_html/gk/gkst/2021st.shtml',
-  2022:'https://gaokao.eol.cn/e_html/gk/gkst/2022st.shtml', 2023:'https://gaokao.eol.cn/e_html/gk/gkst/2023st.shtml',
-  2024:'https://gaokao.eol.cn/e_html/gk/gkst/2024st.shtml', 2025:'https://gaokao.eol.cn/e_html/gk/gkst/2025st.shtml',
-  2026:'https://m.zxxk.com/docpack/3684548.html'
-};
-// 站内学科键（对应首页题库）
 var SUB = {
   '语文':'chinese','数学':'math','英语':'english',
   '文综':['history','geography','politics'],'理综':['physics','chemistry','biology'],
@@ -199,7 +186,7 @@ function renderTable(){
      +'<tr><td>其他科目</td><td>'+(/自主命题/.test(g)?'全部科目自主命题':(/文理分科/.test(g)?'文综/理综使用全国卷':'物理、历史、化学、生物、思想政治、地理为各省自主命题'))+'</td></tr>'
      +'<tr><td>2020 年用卷</td><td>'+P2020(st.prov)+'</td></tr>'
      +'<tr><td>2024 年用卷</td><td>'+P2024(st.prov)+'</td></tr>'
-     +'</table><div class="hint" style="margin-top:8px">年份切换（用于下面的“原文与答案”链接）：</div><div class="chips" id="ych">';
+     +'</table><div class="hint" style="margin-top:8px">年份切换（用于下面的试卷清单）：</div><div class="chips" id="ych">';
     [2026,2025,2024,2023,2022,2021,2020].forEach(function(y){ h+='<div class="chip'+(y===st.year?' on':'')+'" data-y="'+y+'">'+y+'</div>'; });
     h+='</div>';
   }
@@ -237,21 +224,30 @@ function renderAct(){
   var isNew = NEW[st.prov] && NEW[st.prov]<=y;
   var subjects = old||!isNew ? (y<=2023?['语文','数学（文）','数学（理）','英语','文科综合','理科综合']:['语文','数学','英语','文科综合','理科综合']) : ['语文','数学','英语','物理','历史','化学','生物学','思想政治','地理'];
   var where = st.prov+(st.region?' · '+st.region:'');
-  var h='<div class="hint" style="margin-bottom:6px">'+where+' · <b>'+y+'</b> 年高考真题试卷（共 '+subjects.length+' 科）。点“原文与答案”看公开真题库；手里有卷子就点“拍照批改”。</div>';
+  var h='<div class="hint" style="margin-bottom:6px">'+where+' · <b>'+y+'</b> 年高考真题试卷（共 '+subjects.length+' 科）。点「做原卷」在本站直接作答并出考点分析；手里有纸质卷就点「拍照批改」。</div>';
   h+='<div class="chips" style="margin-bottom:10px">'+[2026,2025,2024,2023,2022,2021,2020].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'">'+yy+'年</div>';}).join('')+'</div>';
-  h+='<div style="margin:0 0 12px"><a class="btn" href="./zhenti.html">📝 站内直接做真题（2010–2022 按卷别成套）</a><span class="hint">另一入口 zhenti.html 是按「年份 + 卷别」直接作答的题库，不分省份；分省分地区请用本页。</span></div>';
+  h+='<div class="note" style="margin:0 0 12px"><b>怎么用：</b>2013–2022 年的卷子点「做原卷」直接在本站作答——选择题自动判分，解答题对照解析自评，交卷后出<b>考点分析</b>（哪类题错、掌握度多少、补哪一课）。2023 年起的原卷，公开开源题集尚未收录，站内暂无全文；先用「拍照批改」把手里的卷子识别进来批改。</div>';
+  var zk=y>=2021?'乙':(y===2020?'II':'');
+  function ztLink(s,v){return '<a class="btn pri" href="./zhenti.html?s='+encodeURIComponent(s)+'&y='+y+(zk?'&c='+zk:'')+(v?'&v='+encodeURIComponent(v):'')+'">📝 做原卷 '+(v||s)+'</a>'}
+  function ztBlock(s){
+    if(y>2022||y<2013)return '<span class="hint" style="display:inline-block;margin:4px 6px 4px 0">该年原卷站内暂未收录（题集覆盖 2013–2022）</span>';
+    if(s==='文科综合'||s==='理科综合'){var a=s==='文科综合'?['历史','地理','政治']:['物理','化学','生物'];return a.map(function(x){return ztLink(x)}).join('')}
+    if(/数学（文）/.test(s))return ztLink('数学','文科数学');
+    if(/数学（理）/.test(s))return ztLink('数学','理科数学');
+    return ztLink(s);
+  }
   subjects.forEach(function(s){
     var key = SUB[s]||(/数学/.test(s)?'math':(/生物/.test(s)?'biology':(/政治/.test(s)?'politics':'chinese')));
     var keys = Array.isArray(key)?key:[key];
     h+='<div class="q" style="border:1px solid #e6edf5;border-radius:12px;padding:12px;margin:0 0 10px;background:#fff">'
       +'<div style="font-size:14px;color:#222;font-weight:600">'+y+' 年 · '+paperName(st.prov,y,s)+' · '+s+'</div>'
       +'<div class="hint">适用：'+where+'　｜　站内对应：'+keys.map(function(k){return SUBCN[k];}).join('、')+' · 人教版/统编教材 · 高中按新课标</div>'
-      +'<div style="margin-top:8px"><a class="btn" href="'+(SRC[y]||'https://gaokao.eol.cn/e_html/gk/gkst/2025st.shtml')+'" target="_blank" rel="noopener">📄 原文与答案</a>'
-      +'<a class="btn pri" href="./shijuan.html">📷 拍照批改</a>'
+      +'<div style="margin-top:8px">'+ztBlock(s)
+      +'<a class="btn" href="./shijuan.html">📷 拍照批改手里的卷子</a>'
       +keys.map(function(k){return '<a class="btn blue" href="./index.html#paper='+k+'">✍️ '+SUBCN[k]+'套卷</a>';}).join('')
       +'</div></div>';
   });
-  h+='<div class="note"><b>说明：</b>本站不复制真题原文（版权与版本核对原因），原文与答案跳转到公开真题库（中国教育在线 / 学科网）；本站负责“你手里的真题怎么批、错在哪、补哪一课”。</div>';
+  h+='<div class="note"><b>说明：</b>2013–2022 年原卷来自公开开源高考真题集（SmartGaokaoPastPapers），按原卷题号排列、含参考答案与解析，全部在站内作答，不跳转外站；部分年份/科目公开数据不全，套内会标明实际题量与满分。2023–2026 年原卷暂无可靠开源全文，站内不放来源不明的卷子。</div>';
   $('actBox').innerHTML=h;
   Array.prototype.forEach.call($('actBox').querySelectorAll('.chip[data-y]'),function(d){
     d.onclick=function(){ st.year=parseInt(d.getAttribute('data-y'),10); save(); renderTable(); renderAct(); };

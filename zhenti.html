@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高考真题 · 近十年成套真卷 · 站内直接做</title>
+<title>高考真题 · 原卷站内做 · 自动判分 · 考点分析</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
 *{box-sizing:border-box}
@@ -37,6 +37,7 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zq{background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:14px 15px;margin:0 0 12px;animation:fi .26s ease}
 .zqh{font-size:12.5px;color:#6c7787;margin:0 0 8px;font-weight:600}
 .zqh b{color:#a8201d}
+.zkp{font-weight:400;color:#a8201d;background:#fff3f2;border-radius:5px;padding:1px 6px;margin-left:6px}
 .zqs{font-size:14.5px;line-height:1.9;color:#1f2733;white-space:pre-wrap;word-break:break-word}
 .zops{display:flex;flex-direction:column;gap:7px;margin:11px 0 0}
 .zop{text-align:left;background:#f7fafd;border:1px solid #e2eaf4;border-radius:9px;padding:9px 12px;font:14px/1.7 inherit;color:#26303d;cursor:pointer;word-break:break-word;transition:all .26s}
@@ -47,10 +48,40 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zans.ok{background:#eaf7ee;color:#1d7a3a}
 .zans.no{background:#fdeeee;color:#a8201d}
 .zana{font-size:13.5px;color:#3b4657;background:#fbfcfe;border:1px dashed #e2eaf4;border-radius:8px;padding:10px 12px;margin:8px 0 0;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.zsg{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
+.zsb{font:600 12px/1 inherit;padding:5px 10px;border-radius:7px;border:1px solid #cfdbe8;background:#fff;color:#14457a;cursor:pointer}
+.zsb:hover{border-color:#a8201d;color:#a8201d}
 .zfoot{margin:16px 0 0}
 .zsubmit{width:100%;background:#a8201d;color:#fff;border:0;border-radius:12px;padding:14px;font:600 15px/1 inherit;cursor:pointer;box-shadow:0 8px 18px rgba(168,32,29,.22)}
 .zscore{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #a8201d;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.8;animation:fi .26s ease}
 .zscore b{color:#a8201d;font-size:17px}
+.zan{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #14457a;border-radius:12px;padding:12px 14px;margin:0 0 12px;animation:fi .26s ease}
+.zttl{font-size:15px;font-weight:700;color:#14457a;margin:0 0 8px}
+.zsum{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#55606e;margin:0 0 10px}
+.zsum b{color:#a8201d;font-size:15px}
+.ztb{width:100%;border-collapse:collapse;font-size:12.5px;margin:0 0 8px}
+.ztb th,.ztb td{border-bottom:1px solid #eef2f7;padding:7px 6px;text-align:left;white-space:nowrap}
+.ztb th{background:#f4f8fd;color:#14457a;font-weight:600}
+.ztb td:nth-child(7){min-width:130px}
+.zc-ok{color:#1d7a3a}.zc-pt{color:#8a5a00}.zc-bd{color:#a8201d}.zc-un{color:#8b97a6}
+.zbar{display:inline-block;width:90px;height:8px;background:#eef2f7;border-radius:5px;overflow:hidden;vertical-align:middle;margin-right:6px}
+.zbar i{display:block;height:100%;border-radius:5px;transition:width .26s}
+.zpv{font-size:12px;color:#55606e}
+.zfix{font-size:12px;color:#fff;background:#a8201d;border-radius:6px;padding:3px 8px;text-decoration:none;white-space:nowrap}
+.zok{font-size:12px;color:#1d7a3a}
+.zweak{font-size:12.5px;line-height:1.9;color:#8a5a00;background:#fff7e8;border:1px solid #f0d9a8;border-radius:9px;padding:8px 11px;margin:0 0 8px}
+.zweak a{color:#a8201d;font-weight:600;text-decoration:none;border-bottom:1px dashed #a8201d}
+.zhint{font-size:12px;color:#8b97a6;line-height:1.7}
+.zrad{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.zrad canvas{max-width:100%;height:auto;flex:0 0 auto}
+.zradl{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;color:#55606e;flex:1;min-width:200px}
+.zradl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.ztwo{display:flex;gap:16px;flex-wrap:wrap}
+.ztwo>div{flex:1;min-width:240px}
+.zsub{font-size:13px;font-weight:600;color:#14457a;margin:0 0 6px}
+.zmb{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dashed #eef2f7}
+.zmn{width:110px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zrec{display:flex;justify-content:space-between;font-size:12.5px;color:#55606e;padding:4px 0;border-bottom:1px dashed #eef2f7}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:420px){.zqs{font-size:14px}.wrap{padding:10px}.ztpg{gap:6px}.ztpbtn{padding:7px 10px;font-size:12.5px}}
 </style>
@@ -58,8 +89,8 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 <body>
 <div class="ztop">
   <a class="back" href="./index.html">‹ 返回智学 K12 首页</a>
-  <h1>高考真题 · 成套真卷 · 站内直接做</h1>
-  <p>九科 2010–2022 年高考真题（含答案与解析），按「年份 + 卷别（全国Ⅰ/Ⅱ/Ⅲ卷、甲卷、乙卷等）」成套、按原卷题号排列，选中一套就在本页作答，交卷立刻看分和解析。本页<b>不分省份</b>；要看某省、某地区（如新疆 · 塔城地区）用哪套卷，请点下面按钮。</p>
+  <h1>高考真题 · 原卷站内做 · 自动判分 · 考点分析</h1>
+  <p>九科 2013–2022 年高考真题（含答案与解析），按「年份 + 卷别」成套、按原卷题号排列，<b>全部在本站作答，不跳转外站</b>：选择题点选自动判分，解答题写思路后对照解析自评；交卷后出每道题的考点、本卷考点掌握度表、雷达图和历次成绩，薄弱考点直达站内同科套卷。本页按卷别组织、不分省份；某省某地区用哪套卷请点下面按钮。</p>
   <a class="prov" href="./gaokao.html">🎓 按省份 / 地区选真题卷（新疆 · 塔城地区）›</a>
 </div>
 <div class="wrap">
@@ -69,7 +100,7 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-<script src="zt.js?v=4"></script>
+<script src="zt.js?v=5"></script>
 <script>window.addEventListener('load',function(){try{window.zk()}catch(e){document.getElementById('ztList').innerHTML='<div class="zti">加载失败：'+(e&&e.message||e)+'</div>'}})</script>
 </body>
 </html>
