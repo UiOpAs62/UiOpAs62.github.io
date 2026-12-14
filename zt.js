@@ -141,21 +141,36 @@ function qHtml(k){
 }
 function zsel(){var h='<select id="zSel">';for(var i=0;i<P.length;i++){var p=P[i];h+='<option value="'+i+'"'+(p===CUR?' selected':'')+'>'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+' · '+p.n+' 题</option>'}return h+'</select>'}
 window.ztOpen=function(i){
- CUR=P[i];AN={};SG={};window.scrollTo(0,0);
+ CUR=P[i];AN={};SG={};GR={};window.scrollTo(0,0);
  var byKp=(SUB==='英语'||SUB==='语文'),secs=[],map={},k;
  for(k=0;k<CUR.qs.length;k++){var q=CUR.qs[k],t=byKp?kp(q):qType(q,parseQ(q.question));if(!map[t]){map[t]=[];secs.push(t)}map[t].push(k)}
- var h='<div class="zptool"><button class="ztback">‹ 全部卷子</button>'+zsel()+'<button class="zall">显示全部解析</button><button class="zgo">交卷判分</button></div>';
- h+='<div class="zpaper"><div class="zph"><div class="zpht">'+CUR.y+' 年普通高等学校招生全国统一考试</div><div class="zphs">'+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+SUB+'</div><div class="zphi">本页收录 '+CUR.n+' 题 · 合计 '+CUR.sc+' 分。选择题点选项自动判分；填空题填答案自动比对；解答题在此作答，交卷后对照解析自评。题目按原卷题号排列，原卷未收录的题不在本页。</div></div>';
+ var h='<div class="zwrap"><div class="zmain"><div class="zptool"><button class="ztback">‹ 全部卷子</button>'+zsel()+'<button class="zall">显示全部解析</button><button class="zgo">交卷判分</button></div>';
+ h+='<div class="zpaper"><div class="zph"><div class="zpht">'+CUR.y+' 年普通高等学校招生全国统一考试</div><div class="zphs">'+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+SUB+'</div><div class="zmeta"><span>年份 '+CUR.y+'</span>'+(CUR.c?'<span>卷别 '+CUR.c+'</span>':'')+(CUR.v?'<span>'+CUR.v+'</span>':'')+'<span>科目 '+SUB+'</span><span>收录 '+CUR.n+' 题</span><span>合计 '+CUR.sc+' 分</span></div><div class="zphi">选择题点选项自动判分；填空题填答案自动比对；解答题在卷面上直接写，交卷后对照解析自评。题目按原卷题号排列，原卷未收录的题不在本页。</div></div>';
  var sn=['一','二','三','四','五','六','七','八'];
  for(var s=0;s<secs.length;s++){
   h+='<div class="zsec">'+(byKp?secs[s]:(sn[s]+'、'+(SEC[secs[s]]||secs[s])))+'</div>';
   for(var z=0;z<map[secs[s]].length;z++)h+=qHtml(map[secs[s]][z]);
  }
- h+='<div class="zfoot"><button class="zgo2">交卷判分 · 看考点分析</button></div></div>';
+ h+='<div class="zfoot"><button class="zgo2">交卷判分 · 看考点分析</button></div></div></div>';
+ h+='<aside class="zside" id="zSide"><div class="zcard"><div class="zct"><span style="font-weight:700;color:#14457a;font-size:13.5px">答题卡 <span id="zProg" style="font-weight:400;font-size:12px;color:#6c7787"></span></span><button class="zsclose" id="zClose">×</button></div><div class="zgrid" id="zGrid"></div><div class="zleg"><span><i></i>未答</span><span><i class="lo"></i>已答</span><span><i class="lg"></i>对</span><span><i class="ly"></i>部分</span><span><i class="lr"></i>错</span></div></div>'
+  +'<div class="zcard"><div class="ztimer" id="zTimer">00:00</div><div class="zhint" style="text-align:center;margin:2px 0 6px">本卷用时</div><button class="zgo3">交卷判分 · 看考点分析</button></div>'
+  +'<div class="zcard zlinks"><div class="zct"><span style="font-weight:700;color:#14457a;font-size:13.5px">相关入口</span></div><a href="./gaokao.html">🎓 按省份 / 地区选真题卷</a><a href="./shijuan.html">📷 拍照批改手里的卷子</a><a href="'+kpLink()+'">✍️ 站内 '+SUB+' 同步套卷</a><a href="./index.html">📚 返回首页</a></div></aside></div>';
+ h+='<div class="zmob" id="zMob"><span id="zMobP">答题卡</span><button class="zgo3">交卷判分</button></div>';
  $('ztBody').innerHTML=h;$('ztBody').style.display='block';$('ztList').style.display='none';
- math($('ztBody'));
+ zcard();ztimer();math($('ztBody'));
 };
-window.ztBack=function(){renderList();$('ztBody').innerHTML='';window.scrollTo(0,0)};
+var GR={},T0=0,TI=null;
+function ztimer(){T0=Date.now();if(TI)clearInterval(TI);TI=setInterval(function(){var el=$('zTimer');if(!el){clearInterval(TI);TI=null;return}var s=Math.floor((Date.now()-T0)/1000);el.textContent=(s<600?'0':'')+Math.floor(s/60)+':'+('0'+s%60).slice(-2)},1000)}
+function answered(k){var q=CUR.qs[k],t=qType(q,parseQ(q.question));if(t==='mc')return !!AN[k];var box=document.querySelector('.zpq[data-k="'+k+'"]');if(!box)return false;var ins=box.querySelectorAll('.zin2,.zin'),i;for(i=0;i<ins.length;i++)if(ins[i].value.trim())return true;return false}
+function zcard(){
+ var g=$('zGrid');if(!g||!CUR)return;var h='',n=0;
+ for(var i=0;i<CUR.qs.length;i++){var nn=qno(CUR.qs[i].question),c='';
+  if(GR[i]!==undefined){c=GR[i]===0?'g':GR[i]===1?'y':GR[i]===2?'r':'';if(GR[i]!==3)n++}
+  else if(answered(i)){c='o';n++}
+  h+='<button class="znum '+c+'" data-k="'+i+'">'+(nn<999?nn:i+1)+'</button>'}
+ g.innerHTML=h;var p=$('zProg');if(p)p.textContent=n+' / '+CUR.n+' 已答';var mp=$('zMobP');if(mp)mp.textContent='答题卡 '+n+' / '+CUR.n;
+}
+window.ztBack=function(){if(TI){clearInterval(TI);TI=null}renderList();$('ztBody').innerHTML='';window.scrollTo(0,0)};
 function radar(names,vals){
  var n=names.length;if(!n)return '';
  var h='<div class="zrad"><canvas id="ztRadar" width="640" height="420"></canvas><div class="zradl">'+names.map(function(a,i){return '<span><i style="background:'+(vals[i]>=80?'#1d7a3a':vals[i]>=60?'#14457a':'#a8201d')+'"></i>'+a+' '+Math.round(vals[i])+'%</span>'}).join('')+'</div></div>';
@@ -172,6 +187,9 @@ function radar(names,vals){
  return h;
 }
 window.ztSubmit=function(){
+ var un0=0,i0;for(i0=0;i0<CUR.qs.length;i0++){if(GR[i0]===undefined&&!answered(i0))un0++}
+ if(un0&&typeof confirm==='function'){if(!confirm('还有 '+un0+' 题未作答，确定交卷判分吗？'))return}
+ if(TI){clearInterval(TI);TI=null}
  var got=0,tot=0,ok=0,part=0,bad=0,un=0,K={},i;
  for(i=0;i<CUR.qs.length;i++){
   var q=CUR.qs[i],p=parseQ(q.question),t=qType(q,p),r=document.querySelector('.zr[data-r="'+i+'"]'),kn=kp(q),box=document.querySelector('.zpq[data-k="'+i+'"]');
@@ -196,7 +214,7 @@ window.ztSubmit=function(){
    else if(g===0.5){st=1;got+=sc*0.5;head='<div class="zans ok">◐ 自评：部分对 · 得 '+(sc*0.5)+' 分</div>'}
    else{st=2;head='<div class="zans no">✗ 自评：错了 · 不得分</div>'}
   }
-  K[kn][st]++;if(st===0)ok++;else if(st===1)part++;else if(st===2)bad++;else un++;
+  K[kn][st]++;GR[i]=st;if(st===0)ok++;else if(st===1)part++;else if(st===2)bad++;else un++;
   if(box)box.className='zpq '+(st===0?'ok':st===2?'bad':st===1?'pt':'un');
   if(r)r.innerHTML='<div class="zans">参考答案：<b>'+E(a||'见解析')+'</b></div>'+head+an;
  }
@@ -213,11 +231,11 @@ window.ztSubmit=function(){
   +(weak.length?'<div class="zweak">⚠ 薄弱考点：'+weak.map(function(k){return '<a href="'+kpLink()+'">'+k+'</a>'}).join('、')+' —— 点名称进站内同科套卷，按考点专项练。</div>':'<div class="zweak" style="border-color:#1d7a3a;background:#eef9f2">✓ 本卷考点全部达到 60% 以上掌握度。</div>')
   +'<div class="zhint">考点由题干关键词与题型自动归类，仅供定位薄弱环节；如归类不准以老师讲解为准。</div>'
   +radar(names,vals)+'</div>';
- histAdd({t:Date.now(),s:SUB,y:CUR.y,c:CUR.c||'',v:CUR.v||'',got:Math.round(got*10)/10,tot:Math.round(tot*10)/10,rate:rate,kp:K});
+ histAdd({t:Date.now(),s:SUB,y:CUR.y,c:CUR.c||'',v:CUR.v||'',got:Math.round(got*10)/10,tot:Math.round(tot*10)/10,rate:rate,sec:Math.floor((Date.now()-T0)/1000),kp:K});
  var s='<div class="zscore">本卷得分 <b>'+Math.round(got*10)/10+'</b> / '+Math.round(tot*10)/10+' 分 · 得分率 <b>'+rate+'%</b><br><span style="font-weight:400;font-size:13px;color:#6c7787">选择题、填空题自动判分；解答题按你的自评判分。结果已记入「我的掌握情况」。</span></div>';
  var olds=$('ztBody').querySelectorAll('.zscore,.zan');for(var o=0;o<olds.length;o++)olds[o].parentNode.removeChild(olds[o]);
  var ph=document.querySelector('.zph');if(ph)ph.insertAdjacentHTML('afterend',s+an);
- math($('ztBody'));window.scrollTo(0,0);
+ math($('ztBody'));zcard();window.scrollTo(0,0);
 };
 
 function myMastery(){
@@ -234,19 +252,24 @@ document.addEventListener('click',function(e){
  if(pg){if(pg.hasAttribute('disabled'))return;var v=+pg.getAttribute('data-p');if(v>=1)window.ztPage(v);return}
  var row=t.closest('.ztrow');if(row){window.ztOpen(+row.getAttribute('data-i'));return}
  if(t.closest('.ztback')){window.ztBack();return}
- if(t.closest('.zsubmit')||t.closest('.zgo')||t.closest('.zgo2')){window.ztSubmit();return}
+ var zn=t.closest('.znum');
+ if(zn){var kz=zn.getAttribute('data-k'),el=document.querySelector('.zpq[data-k="'+kz+'"]');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},900)}var sd=$('zSide');if(sd)sd.classList.remove('open');return}
+ var mp=t.closest('#zMobP');if(mp){var sd2=$('zSide');if(sd2)sd2.classList.toggle('open');return}
+ if(t.closest('#zClose')){var sd3=$('zSide');if(sd3)sd3.classList.remove('open');return}
+ if(t.closest('.zsubmit')||t.closest('.zgo')||t.closest('.zgo2')||t.closest('.zgo3')){var sd4=$('zSide');if(sd4)sd4.classList.remove('open');window.ztSubmit();return}
+ var op=t.closest('.zop');
+ if(op){var k=op.getAttribute('data-k');AN[k]=op.getAttribute('data-o');var sib=op.parentNode.querySelectorAll('.zop');for(var j=0;j<sib.length;j++)sib[j].className='zop';op.className='zop on';zcard();return}
  var al=t.closest('.zall');
  if(al){var rs=document.querySelectorAll('.zr[data-r]');for(var i=0;i<rs.length;i++){if(!rs[i].innerHTML)rs[i].innerHTML=ansBlock(CUR.qs[+rs[i].getAttribute('data-r')])}math($('ztBody'));return}
  var ex=t.closest('.zexp');
  if(ex){var kx=ex.getAttribute('data-k'),rx=document.querySelector('.zr[data-r="'+kx+'"]');if(rx){if(rx.innerHTML){rx.innerHTML='';ex.textContent='看解析'}else{rx.innerHTML=ansBlock(CUR.qs[+kx]);ex.textContent='收起解析';math(rx)}}return}
  var sb=t.closest('.zsb');
  if(sb){var kk=sb.getAttribute('data-k');SG[kk]=+sb.getAttribute('data-g');var wrap=sb.parentNode;wrap.innerHTML='<span class="zans '+(SG[kk]===0?'no':'ok')+'">已记录自评 · 再点「交卷判分」更新分数</span>';return}
- var op=t.closest('.zop');
- if(op){var k=op.getAttribute('data-k');AN[k]=op.getAttribute('data-o');var sib=op.parentNode.querySelectorAll('.zop');for(var j=0;j<sib.length;j++)sib[j].className='zop';op.className='zop on';return}
  var ch=t.closest('.ztchip');
  if(ch){var cs=document.querySelectorAll('.ztchip');for(var m=0;m<cs.length;m++)cs[m].className='ztchip';ch.className='ztchip on';window.ztLoad(ch.getAttribute('data-s')).then(function(){window.ztOpen(0)});return}
 },true);
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='zSel')window.ztOpen(+e.target.value)});
+document.addEventListener('input',function(e){var el=e.target;if(el&&el.classList&&(el.classList.contains('zin2')||el.classList.contains('zin')))zcard()});
 window.zk=function(){
  var s=['语文','数学','英语','物理','化学','生物','历史','地理','政治'];
  var Q=/[?&]s=([^&]+)/.exec(location.href),qs=Q?decodeURIComponent(Q[1]):'';
