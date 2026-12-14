@@ -123,18 +123,34 @@ window.ztLoad=function(sub){
  });
 };
 window.ztPage=function(p){PAGE=+p||1;renderList();window.scrollTo(0,0)};
+// ===== 原卷视图（像看纸质卷一样整卷呈现，逐题作答、逐题看解析） =====
+function qType(q,p){ if(isMC(q,p))return 'mc'; var f=String(q._f||''); if(/Fill-in-the-Blank|Fill_in_Blanks|Dictation/.test(f))return 'fill'; var a=String((q.answer||[]).join('')).replace(/\s+/g,''); if(a.length<=12&&(+q.score||0)<=5)return 'fill'; return 'sol' }
+var SEC={'mc':'单项选择题','fill':'填空题','sol':'解答题'};
+function nrm(s){return String(s==null?'':s).toLowerCase().replace(/[\s，,。．.；;：:]/g,'').replace(/[（）()]/g,'').replace(/＋/g,'+').replace(/−/g,'-')}
+function ansBlock(q){var a=String((q.answer||[]).join('；')).trim();return '<div class="zans">参考答案：<b>'+E(a||'见解析')+'</b></div>'+(q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'')}
+function qHtml(k){
+ var q=CUR.qs[k],p=parseQ(q.question),t=qType(q,p),n=qno(q.question);
+ var cols=p.opts.length&&p.opts.every(function(o){return o.t.length<=16})?'cols4':(p.opts.length&&p.opts.every(function(o){return o.t.length<=40})?'cols2':'');
+ var h='<div class="zpq" data-k="'+k+'"><div class="zpn">'+(n<999?n:(k+1))+'</div><div class="zpc"><div class="zqs">'+E(p.stem)+'</div>';
+ if(t==='mc'){h+='<div class="zops '+cols+'">'+p.opts.map(function(o){return '<button class="zop" data-k="'+k+'" data-o="'+o.k+'"><b>'+o.k+'.</b> '+E(o.t)+'</button>'}).join('')+'</div>'}
+ else if(t==='fill'){var na=Math.max(1,(q.answer||[]).length);h+='<div class="zfill">';for(var j=0;j<na;j++)h+='<span class="zfbox">'+(na>1?'第 '+(j+1)+' 空：':'答：')+'<input class="zin2" data-k="'+k+'" data-j="'+j+'" autocomplete="off"></span>';h+='</div>'}
+ else{h+='<textarea class="zin" data-k="'+k+'" rows="4" placeholder="在此作答（写出关键步骤即可，交卷后对照解析自评）"></textarea>'}
+ h+='<div class="zpqf"><span class="zkp">考点：'+kp(q)+'</span><span class="zsc">'+(q.score||0)+' 分</span><button class="zexp" data-k="'+k+'">看解析</button></div><div class="zr" data-r="'+k+'"></div></div></div>';
+ return h;
+}
+function zsel(){var h='<select id="zSel">';for(var i=0;i<P.length;i++){var p=P[i];h+='<option value="'+i+'"'+(p===CUR?' selected':'')+'>'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+' · '+p.n+' 题</option>'}return h+'</select>'}
 window.ztOpen=function(i){
  CUR=P[i];AN={};SG={};window.scrollTo(0,0);
- var h='<div class="zthd"><button class="ztback">‹ 返回列表</button><div class="ztttl">'+CUR.y+' 年 · '+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+CUR.n+' 题 · '+CUR.sc+' 分</div></div>';
- h+='<div class="ztip">直接在下面作答：选择题点选项；解答题先在框里写思路，交卷后对照解析给自己判「对了 / 部分 / 错了」。交卷后自动出<b>考点分析</b>：哪类题失分、掌握度多少、该补哪一课。</div>';
- for(var k=0;k<CUR.qs.length;k++){
-  var q=CUR.qs[k],p=parseQ(q.question),mc=isMC(q,p),kn=kp(q);
-  h+='<div class="zq" data-k="'+k+'"><div class="zqh">第 '+(k+1)+' 题'+(qno(q.question)<999?'（原卷 '+qno(q.question)+' 题）':'')+' <b>'+(q.score||0)+' 分</b>'+(mc?' · 单选':' · 解答')+' · <span class="zkp">考点：'+kn+'</span></div><div class="zqs">'+E(p.stem)+'</div>';
-  if(mc){h+='<div class="zops">'+p.opts.map(function(o){return '<button class="zop" data-k="'+k+'" data-o="'+o.k+'"><b>'+o.k+'.</b> '+E(o.t)+'</button>'}).join('')+'</div>'}
-  else{h+='<textarea class="zin" data-k="'+k+'" rows="3" placeholder="在这里写你的答案或思路（对照解析自查）"></textarea>'}
-  h+='<div class="zr" data-r="'+k+'"></div></div>';
+ var byKp=(SUB==='英语'||SUB==='语文'),secs=[],map={},k;
+ for(k=0;k<CUR.qs.length;k++){var q=CUR.qs[k],t=byKp?kp(q):qType(q,parseQ(q.question));if(!map[t]){map[t]=[];secs.push(t)}map[t].push(k)}
+ var h='<div class="zptool"><button class="ztback">‹ 全部卷子</button>'+zsel()+'<button class="zall">显示全部解析</button><button class="zgo">交卷判分</button></div>';
+ h+='<div class="zpaper"><div class="zph"><div class="zpht">'+CUR.y+' 年普通高等学校招生全国统一考试</div><div class="zphs">'+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+SUB+'</div><div class="zphi">本页收录 '+CUR.n+' 题 · 合计 '+CUR.sc+' 分。选择题点选项自动判分；填空题填答案自动比对；解答题在此作答，交卷后对照解析自评。题目按原卷题号排列，原卷未收录的题不在本页。</div></div>';
+ var sn=['一','二','三','四','五','六','七','八'];
+ for(var s=0;s<secs.length;s++){
+  h+='<div class="zsec">'+(byKp?secs[s]:(sn[s]+'、'+(SEC[secs[s]]||secs[s])))+'</div>';
+  for(var z=0;z<map[secs[s]].length;z++)h+=qHtml(map[secs[s]][z]);
  }
- h+='<div class="zfoot"><button class="zsubmit">交卷 · 看答案解析与考点分析</button></div>';
+ h+='<div class="zfoot"><button class="zgo2">交卷判分 · 看考点分析</button></div></div>';
  $('ztBody').innerHTML=h;$('ztBody').style.display='block';$('ztList').style.display='none';
  math($('ztBody'));
 };
@@ -157,14 +173,20 @@ function radar(names,vals){
 window.ztSubmit=function(){
  var got=0,tot=0,ok=0,part=0,bad=0,un=0,K={},i;
  for(i=0;i<CUR.qs.length;i++){
-  var q=CUR.qs[i],p=parseQ(q.question),mc=isMC(q,p),r=document.querySelector('.zr[data-r="'+i+'"]'),kn=kp(q);
+  var q=CUR.qs[i],p=parseQ(q.question),t=qType(q,p),r=document.querySelector('.zr[data-r="'+i+'"]'),kn=kp(q),box=document.querySelector('.zpq[data-k="'+i+'"]');
   if(!K[kn])K[kn]=[0,0,0,0];
-  var sc=+q.score||0,st=3,a=String((q.answer||[]).join(' / ')).trim(),head='';
-  if(mc){
+  var sc=+q.score||0,st=3,a=String((q.answer||[]).join('；')).trim(),head='',an=q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'';
+  if(t==='mc'){
    tot+=sc;var pk=AN[i];
    if(!pk){st=3;head='<div class="zans">未作答 · 正确答案 <b>'+E(a)+'</b></div>'}
    else if(pk===q.answer[0]){st=0;got+=sc;head='<div class="zans ok">✓ 答对 · 答案 <b>'+E(a)+'</b> · 得 '+sc+' 分</div>'}
    else{st=2;head='<div class="zans no">✗ 答错 · 你选 '+pk+'，正确 '+E(a)+'</div>'}
+  }else if(t==='fill'){
+   tot+=sc;var ins=box?box.querySelectorAll('.zin2'):[],allOk=ins.length>0,any=false;
+   for(var j=0;j<ins.length;j++){var v=ins[j].value;var ref=String((q.answer||[])[ins[j].getAttribute('data-j')]||'');if(v.trim())any=true;if(nrm(v)!==nrm(ref))allOk=false}
+   if(!any){st=3;head='<div class="zans">未作答 · 参考答案 <b>'+E(a)+'</b></div>'}
+   else if(allOk){st=0;got+=sc;head='<div class="zans ok">✓ 正确 · 得 '+sc+' 分</div>'}
+   else{st=2;head='<div class="zans no">✗ 与参考答案不一致（参考 <b>'+E(a)+'</b>）；若是写法不同，可按下面自评</div><span class="zsg"><button class="zsb" data-k="'+i+'" data-g="1">✓ 实际对了</button></span>'}
   }else{
    tot+=sc;var g=SG[i];
    if(g===undefined){st=3;head='<div class="zans">对照下面解析给自己判：'
@@ -174,7 +196,8 @@ window.ztSubmit=function(){
    else{st=2;head='<div class="zans no">✗ 自评：错了 · 不得分</div>'}
   }
   K[kn][st]++;if(st===0)ok++;else if(st===1)part++;else if(st===2)bad++;else un++;
-  if(r)r.innerHTML=head+(q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'');
+  if(box)box.className='zpq '+(st===0?'ok':st===2?'bad':st===1?'pt':'un');
+  if(r)r.innerHTML='<div class="zans">参考答案：<b>'+E(a||'见解析')+'</b></div>'+head+an;
  }
  var rate=tot?Math.round(got/tot*100):0;
  var names=Object.keys(K),rows='',vals=[];
@@ -187,12 +210,12 @@ window.ztSubmit=function(){
   +'<div class="zsum"><span>得分 <b>'+Math.round(got*10)/10+'</b> / '+Math.round(tot*10)/10+'</span><span>得分率 <b>'+rate+'%</b></span><span>答对 '+ok+'</span><span>部分对 '+part+'</span><span>答错 '+bad+'</span><span>未答/未判 '+un+'</span></div>'
   +'<table class="ztb"><tr><th>考点</th><th>题数</th><th>对</th><th>部分</th><th>错</th><th>未答</th><th>掌握度</th><th>建议</th></tr>'+rows+'</table>'
   +(weak.length?'<div class="zweak">⚠ 薄弱考点：'+weak.map(function(k){return '<a href="'+kpLink()+'">'+k+'</a>'}).join('、')+' —— 点名称进站内同科套卷，按考点专项练。</div>':'<div class="zweak" style="border-color:#1d7a3a;background:#eef9f2">✓ 本卷考点全部达到 60% 以上掌握度。</div>')
-  +'<div class="zhint">考点由题干关键词与题型自动归类，仅供定位薄弱环节；如归类不准以老师讲解为准。每道题右上角也标了考点，可对照原卷核对。</div>'
+  +'<div class="zhint">考点由题干关键词与题型自动归类，仅供定位薄弱环节；如归类不准以老师讲解为准。</div>'
   +radar(names,vals)+'</div>';
  histAdd({t:Date.now(),s:SUB,y:CUR.y,c:CUR.c||'',v:CUR.v||'',got:Math.round(got*10)/10,tot:Math.round(tot*10)/10,rate:rate,kp:K});
- var s='<div class="zscore">本卷得分 <b>'+Math.round(got*10)/10+'</b> / '+Math.round(tot*10)/10+' 分 · 得分率 <b>'+rate+'%</b><br><span style="font-weight:400;font-size:13px;color:#6c7787">选择题自动判分；解答题按你的自评判分。结果已记入「我的掌握情况」。</span></div>';
- $('ztBody').insertAdjacentHTML('afterbegin',an);
- $('ztBody').insertAdjacentHTML('afterbegin',s);
+ var s='<div class="zscore">本卷得分 <b>'+Math.round(got*10)/10+'</b> / '+Math.round(tot*10)/10+' 分 · 得分率 <b>'+rate+'%</b><br><span style="font-weight:400;font-size:13px;color:#6c7787">选择题、填空题自动判分；解答题按你的自评判分。结果已记入「我的掌握情况」。</span></div>';
+ var olds=$('ztBody').querySelectorAll('.zscore,.zan');for(var o=0;o<olds.length;o++)olds[o].parentNode.removeChild(olds[o]);
+ var ph=document.querySelector('.zph');if(ph)ph.insertAdjacentHTML('afterend',s+an);
  math($('ztBody'));window.scrollTo(0,0);
 };
 function myMastery(){
@@ -209,14 +232,19 @@ document.addEventListener('click',function(e){
  if(pg){if(pg.hasAttribute('disabled'))return;var v=+pg.getAttribute('data-p');if(v>=1)window.ztPage(v);return}
  var row=t.closest('.ztrow');if(row){window.ztOpen(+row.getAttribute('data-i'));return}
  if(t.closest('.ztback')){window.ztBack();return}
- if(t.closest('.zsubmit')){window.ztSubmit();return}
+ if(t.closest('.zsubmit')||t.closest('.zgo')||t.closest('.zgo2')){window.ztSubmit();return}
+ var al=t.closest('.zall');
+ if(al){var rs=document.querySelectorAll('.zr[data-r]');for(var i=0;i<rs.length;i++){if(!rs[i].innerHTML)rs[i].innerHTML=ansBlock(CUR.qs[+rs[i].getAttribute('data-r')])}math($('ztBody'));return}
+ var ex=t.closest('.zexp');
+ if(ex){var kx=ex.getAttribute('data-k'),rx=document.querySelector('.zr[data-r="'+kx+'"]');if(rx){if(rx.innerHTML){rx.innerHTML='';ex.textContent='看解析'}else{rx.innerHTML=ansBlock(CUR.qs[+kx]);ex.textContent='收起解析';math(rx)}}return}
  var sb=t.closest('.zsb');
- if(sb){var kk=sb.getAttribute('data-k');SG[kk]=+sb.getAttribute('data-g');var wrap=sb.parentNode;wrap.innerHTML='<span class="zans '+(SG[kk]===0?'no':'ok')+'">已记录自评</span>';return}
+ if(sb){var kk=sb.getAttribute('data-k');SG[kk]=+sb.getAttribute('data-g');var wrap=sb.parentNode;wrap.innerHTML='<span class="zans '+(SG[kk]===0?'no':'ok')+'">已记录自评 · 再点「交卷判分」更新分数</span>';return}
  var op=t.closest('.zop');
  if(op){var k=op.getAttribute('data-k');AN[k]=op.getAttribute('data-o');var sib=op.parentNode.querySelectorAll('.zop');for(var j=0;j<sib.length;j++)sib[j].className='zop';op.className='zop on';return}
  var ch=t.closest('.ztchip');
- if(ch){var cs=document.querySelectorAll('.ztchip');for(var m=0;m<cs.length;m++)cs[m].className='ztchip';ch.className='ztchip on';window.ztLoad(ch.getAttribute('data-s'));return}
+ if(ch){var cs=document.querySelectorAll('.ztchip');for(var m=0;m<cs.length;m++)cs[m].className='ztchip';ch.className='ztchip on';window.ztLoad(ch.getAttribute('data-s')).then(function(){window.ztOpen(0)});return}
 },true);
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='zSel')window.ztOpen(+e.target.value)});
 window.zk=function(){
  var s=['语文','数学','英语','物理','化学','生物','历史','地理','政治'];
  var Q=/[?&]s=([^&]+)/.exec(location.href),qs=Q?decodeURIComponent(Q[1]):'';
@@ -224,7 +252,7 @@ window.zk=function(){
  $('ztChips').innerHTML=s.map(function(x,i){return '<button class="ztchip'+(x===SUB?' on':'')+'" data-s="'+x+'">'+x+'</button>'}).join('');
  window.ztLoad(SUB).then(function(){
   var Y=/[?&]y=(\d{4})/.exec(location.href),CM=/[?&]c=([^&]+)/.exec(location.href),V=/[?&]v=([^&]+)/.exec(location.href);
-  if(!Y)return;
+  if(!Y){window.ztOpen(0);return}
   var y=+Y[1],c=CM?decodeURIComponent(CM[1]):'',v=V?decodeURIComponent(V[1]):'',idx=-1;
   for(var i=0;i<P.length;i++){if(P[i].y!==y)continue;if(c&&P[i].c&&P[i].c.indexOf(c)<0)continue;if(v&&P[i].v!==v)continue;idx=i;break}
   if(idx>=0)window.ztOpen(idx);
