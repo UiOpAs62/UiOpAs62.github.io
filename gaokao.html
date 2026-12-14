@@ -80,7 +80,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
 </div>
 
 <div class="card">
-<h2>⑤ 站内真题库覆盖情况（公开开源题集 · 2010–2022 年九科 + 数学 2023–2026 新课标卷 · 可直接在卷面作答）</h2>
+<h2>⑤ 站内真题库覆盖情况（公开开源题集 · 2010–2022 年九科 + 数学/语文/英语 2023–2026 新课标卷 · 可直接在卷面作答）</h2>
 <div class="hint">下表是本站当前真正能「打开就做原卷」的范围，按新疆历年用卷口径统计（2010–2020 年全国Ⅱ卷、2021–2022 年全国乙卷）。完整度说明：<b>完整</b>=每年一套基本齐全；<b>节选</b>=只有该卷的部分题目（多为选择题）。</div>
 <div id="coverBox"></div>
 </div>
@@ -246,7 +246,7 @@ function renderAct(){
   var h='<div class="hint" style="margin-bottom:6px">'+where+' · <b>'+y+'</b> 年高考真题试卷（共 '+subjects.length+' 科）。点「做原卷」在本站直接作答并出考点分析；手里有纸质卷就点「拍照批改」。</div>';
   h+='<div class="chips" style="margin-bottom:6px">'+[2026,2025,2024,2023,2022,2021,2020].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'">'+yy+'年</div>';}).join('')+'</div>';
   h+='<div class="chips" style="margin-bottom:10px">'+[2019,2018,2017,2016,2015,2014,2013,2012,2011,2010].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'" style="font-size:12px;padding:5px 10px">'+yy+'</div>';}).join('')+'</div>';
-  h+='<div class="note" style="margin:0 0 12px"><b>怎么用：</b>2010–2022 年的卷子点「做原卷」直接在本站作答——选择题自动判分，解答题对照解析自评，交卷后出<b>考点分析</b>（哪类题错、掌握度多少、补哪一课）。2023–2026 年<b>数学新课标Ⅰ/Ⅱ卷</b>也已收录（含原卷题图、完整解析）；其他科目 2023 年起站内暂无全文，先用「拍照批改」把手里的卷子识别进来批改。各科实际可做的年份见下方 ⑤ 覆盖表。</div>';
+  h+='<div class="note" style="margin:0 0 12px"><b>怎么用：</b>2010–2022 年的卷子点「做原卷」直接在本站作答——选择题自动判分，解答题对照解析自评，交卷后出<b>考点分析</b>（哪类题错、掌握度多少、补哪一课）。2023–2026 年<b>数学、语文、英语新课标Ⅰ/Ⅱ卷</b>也已收录（整卷、含参考答案与解析、原卷短文与题图；英语听力站内无音频，提供听力原文）；物理、化学、生物、政治、历史、地理 2023 年起站内暂无全文，先用「拍照批改」把手里的卷子识别进来批改。各科实际可做的年份见下方 ⑤ 覆盖表。</div>';
   var zk=y>=2021?'乙':'II';
   function ztLink(s,v){return '<a class="btn pri" href="./zhenti.html?s='+encodeURIComponent(s)+'&y='+y+(zk?'&c='+zk:'')+(v?'&v='+encodeURIComponent(v):'')+'">📝 做原卷 '+(v||s)+'</a>'}
   function ztBlock(s){
@@ -260,7 +260,15 @@ function renderAct(){
       if(v)return '<a class="btn pri" href="./zhenti.html?s=数学&y='+y+'&c=新课标&v='+v+'">📝 做原卷 数学 · 新课标'+v+'（含解析）</a>';
       return tip('该省该年数学为自主命题，站内暂未收录');
     }
-    if(y>2022)return tip('该年其他科目原卷站内暂未收录（数学新课标卷已可做）');
+    if(y>2022&&(s==='语文'||s==='英语')){
+      if(/北京|天津|上海/.test(st.prov))return tip('该省'+s+'为自主命题，站内暂未收录');
+      var v2='';
+      if(y===2023){if(old)return tip('2023 年新疆/西藏用全国乙卷，该卷'+s+'站内暂未收录');v2='Ⅰ卷'}
+      else{var pn2=paperName(st.prov,y,s);if(/二|Ⅱ/.test(pn2))v2='Ⅱ卷';else if(/一|Ⅰ/.test(pn2))v2='Ⅰ卷'}
+      if(v2)return '<a class="btn pri" href="./zhenti.html?s='+encodeURIComponent(s)+'&y='+y+'&c=新课标&v='+encodeURIComponent(v2)+'">📝 做原卷 '+s+' · 新课标'+v2+'</a>'+(y===2023&&['海南','重庆','辽宁','云南','吉林','黑龙江','安徽','山西','贵州','广西','甘肃'].indexOf(st.prov)>=0?'<span class="hint" style="display:inline-block;margin-left:6px">（该省 2023 年用Ⅱ卷，Ⅱ卷暂未收录，可先做Ⅰ卷）</span>':'');
+      return tip('该省该年'+s+'为自主命题，站内暂未收录');
+    }
+    if(y>2022)return tip('该年其他科目原卷站内暂未收录（数学、语文、英语新课标卷已可做）');
     if(s==='文科综合'||s==='理科综合'){var a=s==='文科综合'?['历史','地理','政治']:['物理','化学','生物'];return a.map(function(x){return ztLink(x)}).join('')}
     if(/数学（文）/.test(s))return ztLink('数学','文科数学');
     if(/数学（理）/.test(s))return ztLink('数学','理科数学');
@@ -277,7 +285,7 @@ function renderAct(){
       +keys.map(function(k){return '<a class="btn blue" href="./index.html#paper='+k+'">✍️ '+SUBCN[k]+'套卷</a>';}).join('')
       +'</div></div>';
   });
-  h+='<div class="note"><b>说明：</b>2010–2022 年原卷来自公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可），按原卷题号排列、含参考答案与解析，全部在站内作答，不跳转外站；部分年份/科目公开数据不全，套内会标明实际题量与满分。2023–2026 年数学新课标Ⅰ/Ⅱ卷整理自开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0，题目上游 deekur/gaokaomath，CC BY 4.0），题目与解析未改动；其他科目 2023 年起暂无可靠开源全文，站内不放来源不明的卷子。</div>';
+  h+='<div class="note"><b>说明：</b>2010–2022 年原卷来自公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可），按原卷题号排列、含参考答案与解析，全部在站内作答，不跳转外站；部分年份/科目公开数据不全，套内会标明实际题量与满分。2023–2026 年数学新课标Ⅰ/Ⅱ卷整理自开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0，题目上游 deekur/gaokaomath，CC BY 4.0）；2023–2026 年语文、英语新课标Ⅰ/Ⅱ卷整理自开源项目 henan-gaokao-database（MIT 许可；参考答案来自公开配套答案，非官方评分标准），英语逐题解析取自开源项目 gaokao-english-exam-database；题目与解析均未改动，试题版权归命题方。其他科目 2023 年起暂无可靠开源全文，站内不放来源不明的卷子。</div>';
   $('actBox').innerHTML=h;
   Array.prototype.forEach.call($('actBox').querySelectorAll('.chip[data-y]'),function(d){
     d.onclick=function(){ st.year=parseInt(d.getAttribute('data-y'),10); save(); renderTable(); renderAct(); };
@@ -289,8 +297,8 @@ var COVER=[
  {s:'历史',q:415,sets:28,full:28,lv:'完整',yrs:'2013–2020、2022'},
  {s:'政治',q:380,sets:28,full:27,lv:'完整',yrs:'2013–2020、2022'},
  {s:'生物',q:266,sets:28,full:3,lv:'大部分',yrs:'2013–2020、2022（每年 7–12 题）'},
- {s:'语文',q:266,sets:28,full:1,lv:'部分',yrs:'2013–2020、2022（每年约 10 题，以阅读题为主）'},
- {s:'英语',q:334,sets:30,full:7,lv:'部分',yrs:'2010–2011、2013–2020、2022（阅读、七选五、完形等题型）'},
+ {s:'语文',q:426,sets:35,full:8,lv:'大部分',yrs:'2013–2020、2022（每年约 10 题）；2024–2026 新课标Ⅱ卷整卷（2023 年乙卷未收录）'},
+ {s:'英语',q:783,sets:37,full:14,lv:'完整',yrs:'2010–2011、2013–2020、2022（按题型）；2024–2026 新课标Ⅱ卷整卷（2023 年乙卷未收录）'},
  {s:'化学',q:133,sets:28,full:0,lv:'节选',yrs:'2010、2013–2020、2022（每年 2–9 题）'},
  {s:'物理',q:64,sets:29,full:0,lv:'节选',yrs:'2010、2013–2020、2022（仅选择题，每年 1–4 题）'},
  {s:'地理',q:62,sets:27,full:0,lv:'节选',yrs:'2013–2020、2022（每年 2–4 题）'}
@@ -302,7 +310,7 @@ function renderCover(){
  COVER.forEach(function(c){
   h+='<tr><td><b>'+c.s+'</b></td><td>'+c.q+' 题</td><td>'+c.sets+' 套</td><td>'+c.full+' 套</td><td class="hint">'+c.yrs+'</td><td><span style="color:#fff;background:'+LVC[c.lv]+';border-radius:6px;padding:2px 8px;font-size:12px;white-space:nowrap">'+c.lv+'</span></td></tr>';
  });
- h+='</table><div class="hint" style="margin-top:8px">合计 '+tq+' 道真题（全部带参考答案与解析），其中含 2023–2026 年数学新课标Ⅰ/Ⅱ卷 8 套 158 题。要补齐「节选」科目和 2023 年以后其他科目的卷子，请把您手里有授权的试卷文件（Word / PDF）交给我，我转成同样的站内原卷页。</div>';
+ h+='</table><div class="hint" style="margin-top:8px">合计 '+tq+' 道真题（全部带参考答案，绝大部分带解析），其中含 2023–2026 年数学新课标Ⅰ/Ⅱ卷 8 套 158 题、语文 7 套 160 题、英语 7 套 449 题。要补齐「节选」科目和 2023 年以后其他科目的卷子，请把您手里有授权的试卷文件（Word / PDF）交给我，我转成同样的站内原卷页。</div>';
  $('coverBox').innerHTML=h;
 }
 function save(){ localStorage.setItem('gk_prov',st.prov); localStorage.setItem('gk_region',st.region||''); localStorage.setItem('gk_year',String(st.year)); }
