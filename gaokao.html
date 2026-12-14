@@ -80,7 +80,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
 </div>
 
 <div class="card">
-<h2>⑤ 站内真题库覆盖情况（公开开源题集 · 2010–2022 年 · 可直接在卷面作答）</h2>
+<h2>⑤ 站内真题库覆盖情况（公开开源题集 · 2010–2022 年九科 + 数学 2023–2026 新课标卷 · 可直接在卷面作答）</h2>
 <div class="hint">下表是本站当前真正能「打开就做原卷」的范围，按新疆历年用卷口径统计（2010–2020 年全国Ⅱ卷、2021–2022 年全国乙卷）。完整度说明：<b>完整</b>=每年一套基本齐全；<b>节选</b>=只有该卷的部分题目（多为选择题）。</div>
 <div id="coverBox"></div>
 </div>
@@ -246,11 +246,21 @@ function renderAct(){
   var h='<div class="hint" style="margin-bottom:6px">'+where+' · <b>'+y+'</b> 年高考真题试卷（共 '+subjects.length+' 科）。点「做原卷」在本站直接作答并出考点分析；手里有纸质卷就点「拍照批改」。</div>';
   h+='<div class="chips" style="margin-bottom:6px">'+[2026,2025,2024,2023,2022,2021,2020].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'">'+yy+'年</div>';}).join('')+'</div>';
   h+='<div class="chips" style="margin-bottom:10px">'+[2019,2018,2017,2016,2015,2014,2013,2012,2011,2010].map(function(yy){return '<div class="chip'+(yy===y?' on':'')+'" data-y="'+yy+'" style="font-size:12px;padding:5px 10px">'+yy+'</div>';}).join('')+'</div>';
-  h+='<div class="note" style="margin:0 0 12px"><b>怎么用：</b>2010–2022 年的卷子点「做原卷」直接在本站作答——选择题自动判分，解答题对照解析自评，交卷后出<b>考点分析</b>（哪类题错、掌握度多少、补哪一课）。2023 年起的原卷，公开开源题集尚未收录，站内暂无全文；先用「拍照批改」把手里的卷子识别进来批改。各科实际可做的年份见下方 ⑤ 覆盖表。</div>';
+  h+='<div class="note" style="margin:0 0 12px"><b>怎么用：</b>2010–2022 年的卷子点「做原卷」直接在本站作答——选择题自动判分，解答题对照解析自评，交卷后出<b>考点分析</b>（哪类题错、掌握度多少、补哪一课）。2023–2026 年<b>数学新课标Ⅰ/Ⅱ卷</b>也已收录（含原卷题图、完整解析）；其他科目 2023 年起站内暂无全文，先用「拍照批改」把手里的卷子识别进来批改。各科实际可做的年份见下方 ⑤ 覆盖表。</div>';
   var zk=y>=2021?'乙':'II';
   function ztLink(s,v){return '<a class="btn pri" href="./zhenti.html?s='+encodeURIComponent(s)+'&y='+y+(zk?'&c='+zk:'')+(v?'&v='+encodeURIComponent(v):'')+'">📝 做原卷 '+(v||s)+'</a>'}
   function ztBlock(s){
-    if(y>2022||y<2010)return '<span class="hint" style="display:inline-block;margin:4px 6px 4px 0">该年原卷站内暂未收录（题集覆盖 2010–2022）</span>';
+    var tip=function(t){return '<span class="hint" style="display:inline-block;margin:4px 6px 4px 0">'+t+'</span>'};
+    if(y<2010)return tip('2010 年以前的卷子站内暂未收录');
+    if(y>2022&&/数学/.test(s)){
+      var v='';
+      if(/北京|天津|上海/.test(st.prov))return tip('该省数学为自主命题，站内暂未收录');
+      if(y===2023){if(old)return tip('2023 年新疆/西藏用全国乙卷，该卷数学站内暂未收录');v=['海南','重庆','辽宁','云南','吉林','黑龙江','安徽','山西','贵州','广西','甘肃'].indexOf(st.prov)>=0?'Ⅱ卷':'Ⅰ卷'}
+      else{var pn=paperName(st.prov,y,'数学');if(/二|Ⅱ/.test(pn))v='Ⅱ卷';else if(/一|Ⅰ/.test(pn))v='Ⅰ卷'}
+      if(v)return '<a class="btn pri" href="./zhenti.html?s=数学&y='+y+'&c=新课标&v='+v+'">📝 做原卷 数学 · 新课标'+v+'（含解析）</a>';
+      return tip('该省该年数学为自主命题，站内暂未收录');
+    }
+    if(y>2022)return tip('该年其他科目原卷站内暂未收录（数学新课标卷已可做）');
     if(s==='文科综合'||s==='理科综合'){var a=s==='文科综合'?['历史','地理','政治']:['物理','化学','生物'];return a.map(function(x){return ztLink(x)}).join('')}
     if(/数学（文）/.test(s))return ztLink('数学','文科数学');
     if(/数学（理）/.test(s))return ztLink('数学','理科数学');
@@ -267,7 +277,7 @@ function renderAct(){
       +keys.map(function(k){return '<a class="btn blue" href="./index.html#paper='+k+'">✍️ '+SUBCN[k]+'套卷</a>';}).join('')
       +'</div></div>';
   });
-  h+='<div class="note"><b>说明：</b>2010–2022 年原卷来自公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可），按原卷题号排列、含参考答案与解析，全部在站内作答，不跳转外站；部分年份/科目公开数据不全，套内会标明实际题量与满分。2023–2026 年原卷暂无可靠开源全文，站内不放来源不明的卷子。</div>';
+  h+='<div class="note"><b>说明：</b>2010–2022 年原卷来自公开开源高考真题集（SmartGaokaoPastPapers，MIT 许可），按原卷题号排列、含参考答案与解析，全部在站内作答，不跳转外站；部分年份/科目公开数据不全，套内会标明实际题量与满分。2023–2026 年数学新课标Ⅰ/Ⅱ卷整理自开源项目 Gaokao-Math-Problems-Compilation（CC BY-SA 4.0，题目上游 deekur/gaokaomath，CC BY 4.0），题目与解析未改动；其他科目 2023 年起暂无可靠开源全文，站内不放来源不明的卷子。</div>';
   $('actBox').innerHTML=h;
   Array.prototype.forEach.call($('actBox').querySelectorAll('.chip[data-y]'),function(d){
     d.onclick=function(){ st.year=parseInt(d.getAttribute('data-y'),10); save(); renderTable(); renderAct(); };
@@ -275,7 +285,7 @@ function renderAct(){
 }
 // ⑤ 覆盖表（按开源题集实际统计，2026-12 核对；数据变化时同步更新此处）
 var COVER=[
- {s:'数学',q:758,sets:56,full:43,lv:'完整',yrs:'2013–2020、2022（文科 / 理科各一套）'},
+ {s:'数学',q:916,sets:64,full:51,lv:'完整',yrs:'2013–2020、2022（文 / 理）；2024–2026 新课标Ⅱ卷（2023 年乙卷未收录）'},
  {s:'历史',q:415,sets:28,full:28,lv:'完整',yrs:'2013–2020、2022'},
  {s:'政治',q:380,sets:28,full:27,lv:'完整',yrs:'2013–2020、2022'},
  {s:'生物',q:266,sets:28,full:3,lv:'大部分',yrs:'2013–2020、2022（每年 7–12 题）'},
@@ -292,7 +302,7 @@ function renderCover(){
  COVER.forEach(function(c){
   h+='<tr><td><b>'+c.s+'</b></td><td>'+c.q+' 题</td><td>'+c.sets+' 套</td><td>'+c.full+' 套</td><td class="hint">'+c.yrs+'</td><td><span style="color:#fff;background:'+LVC[c.lv]+';border-radius:6px;padding:2px 8px;font-size:12px;white-space:nowrap">'+c.lv+'</span></td></tr>';
  });
- h+='</table><div class="hint" style="margin-top:8px">合计 '+tq+' 道真题（全部带参考答案与解析）。要补齐「节选」科目和 2023 年以后的卷子，请把您手里有授权的试卷文件（Word / PDF）交给我，我转成同样的站内原卷页。</div>';
+ h+='</table><div class="hint" style="margin-top:8px">合计 '+tq+' 道真题（全部带参考答案与解析），其中含 2023–2026 年数学新课标Ⅰ/Ⅱ卷 8 套 158 题。要补齐「节选」科目和 2023 年以后其他科目的卷子，请把您手里有授权的试卷文件（Word / PDF）交给我，我转成同样的站内原卷页。</div>';
  $('coverBox').innerHTML=h;
 }
 function save(){ localStorage.setItem('gk_prov',st.prov); localStorage.setItem('gk_region',st.region||''); localStorage.setItem('gk_year',String(st.year)); }
