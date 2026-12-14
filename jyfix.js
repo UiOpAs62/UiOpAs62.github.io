@@ -25,7 +25,7 @@
   }
   function put(t) {
     var b = document.getElementById('paper');
-    if (b) b.value = (b.value + '\n' + t).trim();
+    if (b) { if (t && b.value.indexOf(t) >= 0) return; b.value = (b.value + '\n' + t).trim(); }
   }
 
   // 图片先压缩：长边 ≤1600，手机照片从几 MB 降到几百 KB，识别速度提升数倍
