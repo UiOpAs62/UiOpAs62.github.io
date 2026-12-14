@@ -95,7 +95,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
     <input id="apiModel" placeholder="模型名" style="flex:1;min-width:140px"/>
     <button id="saveCfg">保存</button>
   </div>
-  <div class="hint" id="cfgTip">未配置时使用本地规则引擎（离线可用）。</div>
+  <div class="hint" id="cfgTip">未配置时使用本地规则引擎（离线可用）。填入兼容 OpenAI 接口的大模型（如光屿）的接口地址、模型名与 Key 后，错题解析由模型重写。</div>
 </section>
 </main>
 <a class="back" href="./index.html">‹ 返回首页</a>
@@ -138,7 +138,9 @@ var KNOW = [
 (function () {
   var DATA = [];
   for (var i = 1; i <= 49; i++) DATA.push('jy' + i + '.js');
-  DATA.push('jy15fix.js'); DATA.push('jyfix.js');
+  DATA.push('jy15fix.js');
+  ['jy_s1.js','jy_s2.js','jy_s3.js','jy_s4.js','jy_g1.js','jy_g2.js','jy_g3.js','jy_g4.js','jy_g5.js','jy_g6.js','jy_s5.js','jy_s6.js','jy_s7.js','jy_s8.js','jy_s9.js','jy_s10.js','jy_c1.js','jy_c2.js','jy_c2m.js','jy_c3.js','jy_c4.js','jy_c5.js','jy_c6.js','jy_c7.js','jy_c8.js','jy_c9.js','jy_g7.js','jy_g8.js','jy_g9.js'].forEach(function (f) { DATA.push(f); });
+  DATA.push('jyfix.js');
   var LESSONS = [], READY = false, lxTotal = 0;
 
   function seq(list, done) {
@@ -265,6 +267,17 @@ var KNOW = [
     return bs >= 2 ? best : null;
   }
 
+  function splitOptLines(raw) {
+    return String(raw || '').split('\n').map(function (line) {
+      if (!/A\s*[.、．:：]/.test(line)) return line;
+      var p = line.search(/A\s*[.、．:：]/);
+      var head = line.slice(0, p), rest = line.slice(p);
+      rest = rest.replace(/\s{1,}([B-D])\s*([.、．:：])\s*/g, function (m, k, pn) { return '\n' + k + pn + ' '; });
+      if (!head.replace(/[ \t]+$/, '')) return rest;
+      return head.replace(/[ \t]+$/, '') + '\n' + rest;
+    }).join('\n');
+  }
+
   function parsePaper(txt) {
     var t = String(txt || '').replace(/\r/g, '');
     var parts = [], re = /(?:^|\n)\s*(\d{1,2})\s*[.、．]\s*/g, m, idx = [];
@@ -275,7 +288,7 @@ var KNOW = [
     }
     if (!parts.length && t.trim()) parts.push({ num: 1, raw: t.trim() });
     return parts.map(function (p) {
-      var raw = p.raw;
+      var raw = splitOptLines(p.raw);
       var ansM = raw.match(/(?:我的答案|学生答案|作答|答案)\s*[:：]?\s*([A-D])/);
       var stdM = raw.match(/(?:正确答案|标准答案|参考答案)\s*[:：]?\s*([A-D])/);
       var chosen = ansM ? ansM[1] : (raw.match(/[（(【\[]\s*([A-D])\s*[）)】\]]/) || [])[1] || '';
@@ -447,7 +460,7 @@ var KNOW = [
       fetch(c.base.replace(/\/$/, '') + '/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.key },
-        body: JSON.stringify({ model: c.model, messages: [{ role: 'system', content: '你是中小学一线阅卷老师，回答必须具体、简短，直接给结论，不要客套。' }, { role: 'user', content: ask }], temperature: 0.2 })
+        body: JSON.stringify({ model: c.model, messages: [{ role: 'system', content: '你是中国大陆中小学一线阅卷老师，熟悉人教版（统编）教材与高中新课标（2017年版2020年修订）。批改要求：先判定学生错在哪一步，再给正确解法的关键步骤，最后给一条可迁移的提醒；若不确定该知识点属于哪一册哪一章，只讲知识本身，不要编造册章节。中文作答，总量控制在 160 字内，不用客套话。' }, { role: 'user', content: ask }], temperature: 0.2 })
       }).then(function (res) { return res.json(); }).then(function (j) {
         var t = ((j.choices || [])[0] || {}).message || {};
         var txt = t.content || '';
