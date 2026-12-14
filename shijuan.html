@@ -62,7 +62,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
   <div class="thumbs" id="thumbs"></div>
   <div class="row">
     <button class="blue" id="ocr">识别图片文字</button>
-    <span class="hint" id="ocrTip">需要联网下载识别组件；识别不准可直接在下面框里改。</span>
+    <span class="hint" id="ocrTip">点这里会自动装识别组件（多镜像自动选可用的）；识别不准可直接在下面框里改。</span>
   </div>
   <textarea id="paper" placeholder="把试卷内容粘在这里，格式随意"></textarea>
   <div class="row">
@@ -140,6 +140,7 @@ var KNOW = [
   for (var i = 1; i <= 49; i++) DATA.push('jy' + i + '.js');
   DATA.push('jy15fix.js');
   ['jy_s1.js','jy_s2.js','jy_s3.js','jy_s4.js','jy_g1.js','jy_g2.js','jy_g3.js','jy_g4.js','jy_g5.js','jy_g6.js','jy_s5.js','jy_s6.js','jy_s7.js','jy_s8.js','jy_s9.js','jy_s10.js','jy_c1.js','jy_c2.js','jy_c2m.js','jy_c3.js','jy_c4.js','jy_c5.js','jy_c6.js','jy_c7.js','jy_c8.js','jy_c9.js','jy_g7.js','jy_g8.js','jy_g9.js'].forEach(function (f) { DATA.push(f); });
+  DATA.push('jy_g10.js');
   DATA.push('jyfix.js');
   var LESSONS = [], READY = false, lxTotal = 0;
 
@@ -148,7 +149,8 @@ var KNOW = [
     (function nx() {
       if (i >= list.length) { done(); return; }
       var s = document.createElement('script');
-      s.src = './' + list[i++];
+      var f = list[i++];
+      s.src = './' + f + '?t=' + (window.__sjT || (window.__sjT = Date.now()));
       s.onload = nx; s.onerror = nx;
       document.head.appendChild(s);
     })();
