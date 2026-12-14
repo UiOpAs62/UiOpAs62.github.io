@@ -146,7 +146,7 @@ var KNOW = [
 
   // 并行下载、按顺序执行（async=false 保证执行顺序与 list 一致），不再一个接一个等
   function seq(list, done) {
-    var key = window.__sjD || (window.__sjD = (function () { var d = new Date(); return '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate(); })()));
+    var key = window.__sjD || (window.__sjD = (function () { var d = new Date(); return '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate(); })());
     var left = list.length;
     list.forEach(function (f) {
       var s = document.createElement('script');
