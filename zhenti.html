@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高考真题 · 原卷站内做 · 自动判分 · 考点分析</title>
+<title>高考真题 · 近十年成套真卷 · 站内直接做</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
 *{box-sizing:border-box}
@@ -30,7 +30,15 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .ztpbtn[disabled]{opacity:.45;cursor:default}
 .ztpdot{color:#8b97a6;font-size:13px;padding:0 2px}
 .ztpinfo{font-size:12.5px;color:#6c7787;margin:0 0 10px}
+.zthd{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.ztback{background:#fff;border:1px solid #dbe6f2;color:#14457a;border-radius:10px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer}
+.ztttl{font-size:15px;font-weight:700;color:#14457a}
+.ztip{background:#f2f7fd;border-left:4px solid #14457a;border-radius:10px;padding:10px 13px;font-size:13px;color:#3b4657;line-height:1.8;margin:0 0 14px}
+.zq{background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:14px 15px;margin:0 0 12px;animation:fi .26s ease}
+.zqh{font-size:12.5px;color:#6c7787;margin:0 0 8px;font-weight:600}
+.zqh b{color:#a8201d}
 .zqs{font-size:14.5px;line-height:1.9;color:#1f2733;white-space:pre-wrap;word-break:break-word}
+.zops{display:flex;flex-direction:column;gap:7px;margin:11px 0 0}
 .zop{text-align:left;background:#f7fafd;border:1px solid #e2eaf4;border-radius:9px;padding:9px 12px;font:14px/1.7 inherit;color:#26303d;cursor:pointer;word-break:break-word;transition:all .26s}
 .zop.on{background:#fdeeee;border-color:#a8201d;color:#a8201d;font-weight:600}
 .zin{width:100%;border:1px solid #d6e2f0;border-radius:9px;padding:10px 12px;font:14px/1.7 inherit;color:#1f2733;margin:10px 0 0;resize:vertical}
@@ -39,12 +47,16 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zans.ok{background:#eaf7ee;color:#1d7a3a}
 .zans.no{background:#fdeeee;color:#a8201d}
 .zana{font-size:13.5px;color:#3b4657;background:#fbfcfe;border:1px dashed #e2eaf4;border-radius:8px;padding:10px 12px;margin:8px 0 0;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.zfoot{margin:16px 0 0}
+.zsubmit{width:100%;background:#a8201d;color:#fff;border:0;border-radius:12px;padding:14px;font:600 15px/1 inherit;cursor:pointer;box-shadow:0 8px 18px rgba(168,32,29,.22)}
+.zscore{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #a8201d;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.8;animation:fi .26s ease}
+.zscore b{color:#a8201d;font-size:17px}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:420px){.zqs{font-size:14px}.wrap{padding:10px}.ztpg{gap:6px}.ztpbtn{padding:7px 10px;font-size:12.5px}}
+.zkp{font-weight:400;color:#a8201d;background:#fff3f2;border-radius:5px;padding:1px 6px;margin-left:6px}
 .zsg{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
 .zsb{font:600 12px/1 inherit;padding:5px 10px;border-radius:7px;border:1px solid #cfdbe8;background:#fff;color:#14457a;cursor:pointer}
 .zsb:hover{border-color:#a8201d;color:#a8201d}
-.zfoot{margin:16px 0 0}
-.zscore{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #a8201d;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.8;animation:fi .26s ease}
-.zscore b{color:#a8201d;font-size:17px}
 .zan{background:#fff;border:1px solid #e2eaf4;border-left:4px solid #14457a;border-radius:12px;padding:12px 14px;margin:0 0 12px;animation:fi .26s ease}
 .zttl{font-size:15px;font-weight:700;color:#14457a;margin:0 0 8px}
 .zsum{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#55606e;margin:0 0 10px}
@@ -72,7 +84,6 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zmb{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dashed #eef2f7}
 .zmn{width:110px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zrec{display:flex;justify-content:space-between;font-size:12.5px;color:#55606e;padding:4px 0;border-bottom:1px dashed #eef2f7}
-.zkp{font-weight:400;color:#a8201d;background:#fff3f2;border-radius:5px;padding:1px 6px;margin-left:6px}
 .zptool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
 .zptool button{border:1px solid #dbe6f2;background:#fff;color:#14457a;border-radius:9px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer}
 .zptool .zgo{background:#a8201d;border-color:#a8201d;color:#fff}
@@ -94,6 +105,7 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zops.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .zops.cols2{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 @media(max-width:640px){.zops.cols4{grid-template-columns:repeat(2,1fr)}.zpaper{padding:14px 12px 8px}}
+.zop{text-align:left}
 .zfill{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:14px;color:#333}
 .zfbox{display:inline-flex;align-items:center;gap:6px}
 .zin2{width:150px;border:0;border-bottom:1.5px solid #14457a;background:#fbfcfe;border-radius:4px 4px 0 0;padding:6px 8px;font:14px/1.4 inherit;color:#1f2733;outline:none}
@@ -104,8 +116,6 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 .zexp:hover{border-color:#a8201d;color:#a8201d}
 .zpq .zkp{margin-left:0}
 .zgo2{width:100%;background:#a8201d;color:#fff;border:0;border-radius:12px;padding:14px;font:600 15px/1 inherit;cursor:pointer;margin:14px 0 6px}
-@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(max-width:420px){.zqs{font-size:14px}.wrap{padding:10px}.ztpg{gap:6px}.ztpbtn{padding:7px 10px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -122,7 +132,7 @@ body{margin:0;background:#f4f7fb;color:#1f2733;font-family:-apple-system,BlinkMa
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-<script src="zt.js?v=6"></script>
+<script src="zt.js?v=7"></script>
 <script>window.addEventListener('load',function(){try{window.zk()}catch(e){document.getElementById('ztList').innerHTML='<div class="zti">加载失败：'+(e&&e.message||e)+'</div>'}})</script>
 </body>
 </html>
