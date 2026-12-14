@@ -23,6 +23,7 @@ var CNAME='gk-zt-v1';
 function texFix(s){
  s=String(s||'');
  s=s.replace(/\\texfigure\[[^\]]*\]\{img_repaint\/([^}]*)\.tex\}/g,function(m,p){return '\n[[IMG:img/'+p+'.png]]\n'});
+ s=s.replace(/\\multicolumn\{(\d)\}\{[a-z]\}\{([^{}]*)\}/g,'$2').replace(/\\cline\{[^}]*\}/g,'');
  s=s.replace(/\\textasciitilde/g,'~').replace(/\\Z\b/g,'\\mathbb{Z}').replace(/\\begin\{center\}|\\end\{center\}|\\centering|\\par\b/g,'\n');
  s=s.replace(/\\FigureLayoutDeclare\{[^}]*\}\{[^}]*\}\{[^}]*\}/g,'');
  s=s.replace(/\\solutionfigure\{\\texfigure\[[^\]]*\]\{[^}]*\}\}/g,'');
