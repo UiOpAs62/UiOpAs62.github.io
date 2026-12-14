@@ -44,6 +44,8 @@ tr.on td{background:#fff6f5}
 .btn.blue{background:#14457a;color:#fff}
 .note{background:#f4f8fd;border:1px solid #e0ebf7;border-radius:10px;padding:9px 12px;font-size:12px;color:#557;line-height:1.8}
 .note b{color:#14457a}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.subs span{font-size:12px;border:1px solid #dbe6f1;border-radius:7px;padding:4px 9px;color:#14457a;background:#fbfcfe}
 a.back{position:fixed;right:14px;bottom:58px;background:#14457a;color:#fff;text-decoration:none;font-size:13px;padding:9px 14px;border-radius:22px;box-shadow:0 4px 14px rgba(20,69,122,.3);z-index:9}
 a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-decoration:none;font-size:13px;padding:9px 14px;border-radius:22px;box-shadow:0 4px 14px rgba(168,32,29,.3);z-index:9}
 </style>
@@ -51,7 +53,7 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
 <body>
 <header>
 <h1>高考真题 · 分省分地区</h1>
-<p>先选省份，再看地区（新疆按地州，塔城地区单列），然后按年份看卷别，最后在本站直接做原卷：自动判分、解析、考点掌握分析。</p>
+<p>四步走：① 选省份 → ② 选地区（新疆按地州，塔城地区默认选中）→ ③ 看年份与用卷 → ④ 进入该年各科试卷，点「做原卷」在本站直接作答、看解析、判分与考点分析；手里有纸质卷就点「拍照批改」。</p>
 </header>
 <main>
 
@@ -82,12 +84,14 @@ a.top{position:fixed;right:14px;bottom:14px;background:#a8201d;color:#fff;text-d
 <a class="top" href="#top">↑ 顶部</a>
 
 <script>
+// 2026 年用卷分组（语/数/外）
 var GROUPS = [
   {t:'自主命题（全部科目）', list:['北京','天津','上海']},
   {t:'全国一卷', list:['浙江','山东','江苏','河北','福建','湖北','湖南','广东','江西','安徽','河南']},
   {t:'全国二卷 · 新高考省份', list:['海南','重庆','辽宁','吉林','黑龙江','山西','内蒙古','陕西','宁夏','青海','甘肃','四川','云南','贵州','广西']},
   {t:'全国卷 · 仍然文理分科（文综/理综）', list:['新疆','西藏']}
 ];
+// 各省新高考首考年份（不含京津沪：北京/天津/山东/海南 2020 起为新高考，上海、浙江 2017 起）
 var NEW = {'浙江':2017,'上海':2017,'北京':2020,'天津':2020,'山东':2020,'海南':2020,
   '河北':2021,'辽宁':2021,'江苏':2021,'福建':2021,'湖北':2021,'湖南':2021,'广东':2021,'重庆':2021,
   '吉林':2024,'黑龙江':2024,'安徽':2024,'江西':2024,'贵州':2024,'广西':2024,'甘肃':2024,
@@ -95,6 +99,7 @@ var NEW = {'浙江':2017,'上海':2017,'北京':2020,'天津':2020,'山东':2020
   '新疆':2027,'西藏':2027};
 var MODE = function(p){ return NEW[p] ? (NEW[p]<=2020 && /北京|天津|山东|海南|上海|浙江/.test(p) ? '“3+3”模式' : '“3+1+2”模式') : '文理分科（文综/理综）'; };
 
+// 新疆各地州市（自治区内同一套试卷）
 var XJ = [
   {n:'塔城地区', d:'塔城市 · 乌苏市 · 沙湾市 · 额敏县 · 裕民县 · 托里县 · 和布克赛尔蒙古自治县', star:1},
   {n:'乌鲁木齐市', d:'天山区 · 沙依巴克区 · 新市区 · 水磨沟区 · 头屯河区 · 达坂城区 · 米东区 · 乌鲁木齐县'},
@@ -112,6 +117,7 @@ var XJ = [
   {n:'阿勒泰地区', d:'阿勒泰市 · 布尔津县 · 富蕴县 · 福海县 · 哈巴河县 · 青河县 · 吉木乃县'}
 ];
 
+// 新疆各年份用卷（官方与公开资料核对）
 var XJ_YEARS = [
   {y:2026, paper:'语文、数学、外语：全国二卷；文综/理综：全国卷（文理综合）', note:'仍为文理分科。文理综合卷仅新疆、西藏使用。'},
   {y:2025, paper:'语文、数学、外语：全国二卷；文综/理综：全国卷（文理综合）', note:'自治区招生规定：文化课考试科目为语文、数学、文科综合/理科综合、外语。'},
@@ -122,6 +128,7 @@ var XJ_YEARS = [
   {y:2020, paper:'全国Ⅱ卷（全科）', note:'与甘肃、青海、内蒙古、黑龙江、吉林、辽宁、宁夏、陕西、重庆同卷。'}
 ];
 
+// 站内学科键（对应首页题库）
 var SUB = {
   '语文':'chinese','数学':'math','英语':'english',
   '文综':['history','geography','politics'],'理综':['physics','chemistry','biology'],
@@ -186,7 +193,7 @@ function renderTable(){
      +'<tr><td>其他科目</td><td>'+(/自主命题/.test(g)?'全部科目自主命题':(/文理分科/.test(g)?'文综/理综使用全国卷':'物理、历史、化学、生物、思想政治、地理为各省自主命题'))+'</td></tr>'
      +'<tr><td>2020 年用卷</td><td>'+P2020(st.prov)+'</td></tr>'
      +'<tr><td>2024 年用卷</td><td>'+P2024(st.prov)+'</td></tr>'
-     +'</table><div class="hint" style="margin-top:8px">年份切换（用于下面的试卷清单）：</div><div class="chips" id="ych">';
+     +'</table><div class="hint" style="margin-top:8px">年份切换（用于下面的“原文与答案”链接）：</div><div class="chips" id="ych">';
     [2026,2025,2024,2023,2022,2021,2020].forEach(function(y){ h+='<div class="chip'+(y===st.year?' on':'')+'" data-y="'+y+'">'+y+'</div>'; });
     h+='</div>';
   }
@@ -257,5 +264,6 @@ function save(){ localStorage.setItem('gk_prov',st.prov); localStorage.setItem('
 function render(){ renderProv(); renderRegion(); renderTable(); renderAct(); }
 render();
 </script>
+<script src="site-nav.js?v=1" data-page="gaokao" data-crumb="高考真题 · 分省分地区"></script>
 </body>
 </html>
