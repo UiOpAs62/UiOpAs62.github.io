@@ -41,7 +41,8 @@ function parseQ(q){
  }
  return {stem:stem.join('\n').trim(),opts:opts};
 }
-function isMC(q,p){return p.opts.length>=2&&q.answer&&q.answer.length===1&&/^[A-D]$/.test(q.answer[0])}
+function ANS(q){return Array.isArray(q.answer)?q.answer:(q.answer==null||q.answer===''?[]:String(q.answer).split(/[;；\n]/))}
+function isMC(q,p){var a=ANS(q);return p.opts.length>=2&&a.length===1&&/^[A-D]$/.test(a[0])}
 // ---- 考点归类（按题型与题干关键词自动判定；英语按数据集文件名判定） ----
 var KP_RULES={
 '数学':[['导数',/导数|f'|\\prime|切线方程|极值|单调递增且|\\lim/],['概率统计',/概率|随机变量|分布列|期望|方差|频率|抽样|回归|相关系数|二项分布|正态分布|超几何|百分位|平均数|中位数|众数|茎叶图/],['计数原理',/排列|组合数|二项式|计数|种方法|种不同的|分配到/],['解析几何',/椭圆|双曲线|抛物线|离心率|焦点|准线|渐近线/],['立体几何',/棱锥|棱柱|球的体积|表面积|二面角|异面直线|三视图|空间直角坐标系|法向量|正方体|正三棱/],['数列',/数列|等差|等比|通项公式|前\s*n\s*项|\\\{a_|a_\{n\}|S_\{n\}/],['三角函数与解三角形',/\\sin|\\cos|\\tan|三角函数|正弦定理|余弦定理|诱导公式|\\vec\{a\}\s*\\cdot/],['平面向量',/向量|\\overrightarrow/],['不等式',/不等式|线性规划|\\leqslant|\\geqslant/],['复数',/复数|虚数|共轭|\\mathrm\{i\}|z=.*\\d+i/],['集合与逻辑',/集合|\\cap|\\cup|\\subseteq|充要条件|命题|量词|全称|存在/],['函数',/函数|f\(x\)|定义域|值域|单调|奇偶|零点|指数|对数|\\log|\\ln|图象|图像/]],
@@ -124,16 +125,16 @@ window.ztLoad=function(sub){
 };
 window.ztPage=function(p){PAGE=+p||1;renderList();window.scrollTo(0,0)};
 // ===== 原卷视图（像看纸质卷一样整卷呈现，逐题作答、逐题看解析） =====
-function qType(q,p){ if(isMC(q,p))return 'mc'; var f=String(q._f||''); if(/Fill-in-the-Blank|Fill_in_Blanks|Dictation/.test(f))return 'fill'; var a=String((q.answer||[]).join('')).replace(/\s+/g,''); if(a.length<=12&&(+q.score||0)<=5)return 'fill'; return 'sol' }
+function qType(q,p){ if(isMC(q,p))return 'mc'; var f=String(q._f||''); if(/Fill-in-the-Blank|Fill_in_Blanks|Dictation/.test(f))return 'fill'; var a=String(ANS(q).join('')).replace(/\s+/g,''); if(a.length<=12&&(+q.score||0)<=5)return 'fill'; return 'sol' }
 var SEC={'mc':'单项选择题','fill':'填空题','sol':'解答题'};
 function nrm(s){return String(s==null?'':s).toLowerCase().replace(/[\s，,。．.；;：:]/g,'').replace(/[（）()]/g,'').replace(/＋/g,'+').replace(/−/g,'-')}
-function ansBlock(q){var a=String((q.answer||[]).join('；')).trim();return '<div class="zans">参考答案：<b>'+E(a||'见解析')+'</b></div>'+(q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'')}
+function ansBlock(q){var a=String(ANS(q).join('；')).trim();return '<div class="zans">参考答案：<b>'+E(a||'见解析')+'</b></div>'+(q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'')}
 function qHtml(k){
  var q=CUR.qs[k],p=parseQ(q.question),t=qType(q,p),n=qno(q.question);
  var cols=p.opts.length&&p.opts.every(function(o){return o.t.length<=16})?'cols4':(p.opts.length&&p.opts.every(function(o){return o.t.length<=40})?'cols2':'');
  var h='<div class="zpq" data-k="'+k+'"><div class="zpn">'+(n<999?n:(k+1))+'</div><div class="zpc"><div class="zqs">'+E(p.stem)+'</div>';
  if(t==='mc'){h+='<div class="zops '+cols+'">'+p.opts.map(function(o){return '<button class="zop" data-k="'+k+'" data-o="'+o.k+'"><b>'+o.k+'.</b> '+E(o.t)+'</button>'}).join('')+'</div>'}
- else if(t==='fill'){var na=Math.max(1,(q.answer||[]).length);h+='<div class="zfill">';for(var j=0;j<na;j++)h+='<span class="zfbox">'+(na>1?'第 '+(j+1)+' 空：':'答：')+'<input class="zin2" data-k="'+k+'" data-j="'+j+'" autocomplete="off"></span>';h+='</div>'}
+ else if(t==='fill'){var na=Math.max(1,ANS(q).length);h+='<div class="zfill">';for(var j=0;j<na;j++)h+='<span class="zfbox">'+(na>1?'第 '+(j+1)+' 空：':'答：')+'<input class="zin2" data-k="'+k+'" data-j="'+j+'" autocomplete="off"></span>';h+='</div>'}
  else{h+='<textarea class="zin" data-k="'+k+'" rows="4" placeholder="在此作答（写出关键步骤即可，交卷后对照解析自评）"></textarea>'}
  h+='<div class="zpqf"><span class="zkp">考点：'+kp(q)+'</span><span class="zsc">'+(q.score||0)+' 分</span><button class="zexp" data-k="'+k+'">看解析</button></div><div class="zr" data-r="'+k+'"></div></div></div>';
  return h;
@@ -175,15 +176,15 @@ window.ztSubmit=function(){
  for(i=0;i<CUR.qs.length;i++){
   var q=CUR.qs[i],p=parseQ(q.question),t=qType(q,p),r=document.querySelector('.zr[data-r="'+i+'"]'),kn=kp(q),box=document.querySelector('.zpq[data-k="'+i+'"]');
   if(!K[kn])K[kn]=[0,0,0,0];
-  var sc=+q.score||0,st=3,a=String((q.answer||[]).join('；')).trim(),head='',an=q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'';
+  var sc=+q.score||0,st=3,a=String(ANS(q).join('；')).trim(),head='',an=q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'';
   if(t==='mc'){
    tot+=sc;var pk=AN[i];
    if(!pk){st=3;head='<div class="zans">未作答 · 正确答案 <b>'+E(a)+'</b></div>'}
-   else if(pk===q.answer[0]){st=0;got+=sc;head='<div class="zans ok">✓ 答对 · 答案 <b>'+E(a)+'</b> · 得 '+sc+' 分</div>'}
+   else if(pk===ANS(q)[0]){st=0;got+=sc;head='<div class="zans ok">✓ 答对 · 答案 <b>'+E(a)+'</b> · 得 '+sc+' 分</div>'}
    else{st=2;head='<div class="zans no">✗ 答错 · 你选 '+pk+'，正确 '+E(a)+'</div>'}
   }else if(t==='fill'){
    tot+=sc;var ins=box?box.querySelectorAll('.zin2'):[],allOk=ins.length>0,any=false;
-   for(var j=0;j<ins.length;j++){var v=ins[j].value;var ref=String((q.answer||[])[ins[j].getAttribute('data-j')]||'');if(v.trim())any=true;if(nrm(v)!==nrm(ref))allOk=false}
+   for(var j=0;j<ins.length;j++){var v=ins[j].value;var ref=String(ANS(q)[ins[j].getAttribute('data-j')]||'');if(v.trim())any=true;if(nrm(v)!==nrm(ref))allOk=false}
    if(!any){st=3;head='<div class="zans">未作答 · 参考答案 <b>'+E(a)+'</b></div>'}
    else if(allOk){st=0;got+=sc;head='<div class="zans ok">✓ 正确 · 得 '+sc+' 分</div>'}
    else{st=2;head='<div class="zans no">✗ 与参考答案不一致（参考 <b>'+E(a)+'</b>）；若是写法不同，可按下面自评</div><span class="zsg"><button class="zsb" data-k="'+i+'" data-g="1">✓ 实际对了</button></span>'}
@@ -218,6 +219,7 @@ window.ztSubmit=function(){
  var ph=document.querySelector('.zph');if(ph)ph.insertAdjacentHTML('afterend',s+an);
  math($('ztBody'));window.scrollTo(0,0);
 };
+
 function myMastery(){
  var h=hist().filter(function(r){return r.s===SUB});if(!h.length)return '';
  var K={},i,k;for(i=0;i<h.length;i++)for(k in h[i].kp||{}){if(!K[k])K[k]=[0,0,0,0];for(var j=0;j<4;j++)K[k][j]+=h[i].kp[k][j]||0}
