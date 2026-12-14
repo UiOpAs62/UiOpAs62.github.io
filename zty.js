@@ -121,7 +121,9 @@ function load(sub){
 // 上游只有参考答案的题：补上 AI 解析（ztya.js），并标记 q.ai
 function applyAI(p,x){
  var a=(root&&root.ZTYA?root.ZTYA:(typeof globalThis!=='undefined'?globalThis.ZTYA:null))||{};a=a[x.f];if(!p||!a)return p;
- for(var i=0;i<p.qs.length;i++){var q=p.qs[i];if(!q.analysis&&q.sec!=='听力'&&a[q.sn]){q.analysis='〔AI 解析〕'+a[q.sn];q.ai=1}}
+ // 英语 2026 卷在 ztya.js 中按原卷笔试题号 21–67 存放，站内题号为 1–47，读取时 +20 对应
+ var off=(x.s==='英语'&&x.y>=2026)?20:0;
+ for(var i=0;i<p.qs.length;i++){var q=p.qs[i];if(!q.analysis&&q.sec!=='听力'&&a[q.sn+off]){q.analysis='〔AI 解析〕'+a[q.sn+off];q.ai=1}}
  return p;
 }
 function nextImg(img){var i=(+img.getAttribute('data-i')||0)+1;if(i<BASE.length){img.setAttribute('data-i',i);img.src=BASE[i]+img.getAttribute('data-f')}else{var t=document.createElement('span');t.className='zfigmiss';t.textContent='（题图暂缺）';img.parentNode&&img.parentNode.replaceChild(t,img)}}
