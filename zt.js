@@ -42,6 +42,28 @@ function parseQ(q){
  return {stem:stem.join('\n').trim(),opts:opts};
 }
 function isMC(q,p){return p.opts.length>=2&&q.answer&&q.answer.length===1&&/^[A-D]$/.test(q.answer[0])}
+// ---- 考点归类（按题型与题干关键词自动判定；英语按数据集文件名判定） ----
+var KP_RULES={
+'数学':[['导数',/导数|f'|\\prime|切线方程|极值|单调递增且|\\lim/],['概率统计',/概率|随机变量|分布列|期望|方差|频率|抽样|回归|相关系数|二项分布|正态分布|超几何|百分位|平均数|中位数|众数|茎叶图/],['计数原理',/排列|组合数|二项式|计数|种方法|种不同的|分配到/],['解析几何',/椭圆|双曲线|抛物线|离心率|焦点|准线|渐近线/],['立体几何',/棱锥|棱柱|球的体积|表面积|二面角|异面直线|三视图|空间直角坐标系|法向量|正方体|正三棱/],['数列',/数列|等差|等比|通项公式|前\s*n\s*项|\\\{a_|a_\{n\}|S_\{n\}/],['三角函数与解三角形',/\\sin|\\cos|\\tan|三角函数|正弦定理|余弦定理|诱导公式|\\vec\{a\}\s*\\cdot/],['平面向量',/向量|\\overrightarrow/],['不等式',/不等式|线性规划|\\leqslant|\\geqslant/],['复数',/复数|虚数|共轭|\\mathrm\{i\}|z=.*\\d+i/],['集合与逻辑',/集合|\\cap|\\cup|\\subseteq|充要条件|命题|量词|全称|存在/],['函数',/函数|f\(x\)|定义域|值域|单调|奇偶|零点|指数|对数|\\log|\\ln|图象|图像/]],
+'物理':[['功和能、动量',/动能|机械能|动量|冲量|碰撞|做功|功\b|功率/],['静电场',/电场|电势|电容|库仑|电荷量|电场线/],['磁场与电磁感应',/磁场|安培力|洛伦兹力|楞次|感应电流|感应电动势|磁通量/],['恒定电流',/电路|电阻|电流|电压|电动势|电表|欧姆定律|电源/],['近代物理',/原子|原子核|光电效应|能级|半衰期|核反应|氢原子/],['振动和波、光',/简谐|振动|波的|折射|干涉|衍射|光的|波长/],['热学',/热学|气体|内能|热力学|分子|活塞/],['力与运动',/牛顿|摩擦力|匀变速|加速度|受力|重力|速度|位移|抛体|圆周运动|斜面/]],
+'化学':[['电化学',/原电池|电解|电极|电化学|电解池/],['化学实验',/实验|装置|滴定|沉淀|过滤|萃取|灼烧|检验/],['有机化学',/有机|烷|烯烃|醇|羧酸|酯|苯环|官能团|同分异构/],['反应速率与平衡',/速率|平衡|转化率|焓|ΔH|热化学|分解率/],['氧化还原',/氧化还原|电子转移|化合价|被氧化|被还原/],['电解质溶液',/离子共存|水解|电离|pH|离子浓度|溶度积/],['物质结构与周期律',/周期表|周期律|化学键|电负性|原子半径|元素/],['物质的量与溶液',/物质的量|mol|浓度|溶液|离子方程式|溶解度/],['化学计量与NA',/NA|阿伏加德罗/]],
+'生物':[['遗传与进化',/遗传|基因|DNA|RNA|染色体|杂交|表现型|等位基因|F1|F₂|F2/],['神经-体液-免疫调节',/神经|激素|调节|免疫|体温|血糖|抗利尿|突触/],['生态系统',/种群|群落|生态|能量流动|物质循环|食物链|丰富度/],['细胞代谢',/酶|ATP|呼吸作用|光合作用|呼吸链/],['细胞结构与生命历程',/细胞器|细胞膜|有丝分裂|减数分裂|细胞核|线粒体|叶绿体/],['教材实验',/实验|显微镜|调查|样方法|标记重捕/]],
+'历史':[['中国古代史',/古代|秦|汉|唐|宋|明|清|科举|农业|手工业|春秋|战国/],['中国近代史',/鸦片|洋务|辛亥|五四|抗战|解放战争|近代|新文化|维新/],['中国现代史',/新中国|社会主义|改革开放|一五计划|三大改造/],['世界史',/世界|罗马|希腊|文艺复兴|工业革命|资产阶级|冷战|苏联|美国|英国|法国|启蒙/]],
+'地理':[['地球运动',/地球运动|自转|公转|太阳高度|昼夜|时区/],['大气与气候',/大气|气候|气压|风带|降水|气温|环流/],['水文',/洋流|海水|河流|水循环|水文|径流/],['地貌与地质',/地形|地质|地貌|岩石|板块|火山|地震|喀斯特/],['人文地理',/人口|城市|城市化|产业|工业|农业|交通|区位|旅游/],['区域发展与生态',/区域|可持续发展|生态|荒漠化|水土流失|国土整治/]],
+'政治':[['经济生活',/价格|供求|通货膨胀|GDP|市场|企业|消费|财政|税收/],['政治生活',/政府|公民|人大|中国共产党|政协|民主|权利|主权|国际社会/],['文化生活',/文化|精神|价值观|社会主义核心价值观/],['生活与哲学',/哲学|矛盾|物质|意识|实践|认识|规律|辩证|运动/]],
+'语文':[['文言文阅读',/文言文|加点|翻译|断句|节选自/],['古代诗歌鉴赏',/诗|词|鉴赏|颔联|颈联|尾联|抒发/],['写作',/作文|写作|不少于\s*800|不得少于/],['语言文字运用',/成语|病句|补写|衔接|得体|词语|标点/],['论述类/实用类文本',/论述类|论证|作者观点|下列说法|材料一|访谈|图表/],['文学类文本',/小说|散文|赏析|人物形象|下列对文本/]]
+};
+function kp(q){
+ var f=String(q._f||''),t=String(q.question||'').slice(0,600);
+ if(SUB==='英语'){if(/Reading_Comp/.test(f))return '阅读理解';if(/Fill_in_Blanks/.test(f))return '七选五';if(/Cloze_Test/.test(f))return '完形填空';if(/Language_Cloze/.test(f))return '语法填空';if(/Error_Correction/.test(f))return '短文改错';if(/Language_and_Writing/.test(f))return '书面表达';return '单项选择'}
+ var R=KP_RULES[SUB];if(!R)return '综合';
+ for(var i=0;i<R.length;i++)if(R[i][1].test(t))return R[i][0];
+ return '综合';
+}
+function kpLink(){var map={'数学':'math','物理':'physics','化学':'chemistry','生物':'biology','历史':'history','地理':'geography','政治':'politics','语文':'chinese','英语':'english'};return map[SUB]?'./index.html#paper='+map[SUB]:'./index.html'}
+var SG={};
+function hist(){try{return JSON.parse(localStorage.getItem('zt_hist')||'[]')}catch(e){return []}}
+function histAdd(r){var h=hist();h.push(r);if(h.length>300)h=h.slice(-300);try{localStorage.setItem('zt_hist',JSON.stringify(h))}catch(e){}}
 function qno(q){var m=String(q||'').match(/^\s*(\d{1,2})\s*[.、．]/);return m?+m[1]:999}
 function nz(q){return String(q||'').replace(/\s+/g,'').slice(0,60)}
 function build(items){
@@ -83,7 +105,7 @@ function renderList(){
  var yl=Object.keys(ys).map(Number).sort(function(a,b){return a-b});
  var tp=Math.max(1,Math.ceil(P.length/PER));if(PAGE>tp)PAGE=tp;if(PAGE<1)PAGE=1;
  var st=(PAGE-1)*PER,en=Math.min(P.length,st+PER);
- var h='<div class="zti">'+SUB+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（2010–2022），按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
+ var h=myMastery()+'<div class="zti">'+SUB+' · 共 '+P.length+' 套 · 覆盖 '+yl[0]+'–'+yl[yl.length-1]+' 年 · 点一套直接开考<br><span style="font-weight:400;opacity:.75">题库来自公开开源高考真题集（2013–2022 年部分卷别），按「年份+卷别」成套、按原卷题号排序；部分年份/科目公开数据不全，套内已标注实际题量与满分。</span></div>';
  h+='<div class="ztlistwrap">';
  for(var i=st;i<en;i++){var p=P[i];
   h+='<div class="ztrow" data-i="'+i+'"><div><div class="t">'+p.y+' 年 · '+(p.c||'高考真题')+(p.v?' · '+p.v:'')+'</div><div class="m">收录 '+p.n+' 题 · 满分 '+p.sc+' 分 · 选择题 '+p.mc+' 道自动判分</div></div><span class="go">开考 ›</span></div>';
@@ -102,38 +124,85 @@ window.ztLoad=function(sub){
 };
 window.ztPage=function(p){PAGE=+p||1;renderList();window.scrollTo(0,0)};
 window.ztOpen=function(i){
- CUR=P[i];AN={};window.scrollTo(0,0);
+ CUR=P[i];AN={};SG={};window.scrollTo(0,0);
  var h='<div class="zthd"><button class="ztback">‹ 返回列表</button><div class="ztttl">'+CUR.y+' 年 · '+(CUR.c||'高考真题')+(CUR.v?' · '+CUR.v:'')+' · '+CUR.n+' 题 · '+CUR.sc+' 分</div></div>';
- h+='<div class="ztip">直接在下面作答：选择题点选项，其他题写思路。做完点底部「交卷」，立刻出答案与解析。</div>';
+ h+='<div class="ztip">直接在下面作答：选择题点选项；解答题先在框里写思路，交卷后对照解析给自己判「对了 / 部分 / 错了」。交卷后自动出<b>考点分析</b>：哪类题失分、掌握度多少、该补哪一课。</div>';
  for(var k=0;k<CUR.qs.length;k++){
-  var q=CUR.qs[k],p=parseQ(q.question),mc=isMC(q,p);
-  h+='<div class="zq" data-k="'+k+'"><div class="zqh">第 '+(k+1)+' 题'+(qno(q.question)<999?'（原卷 '+qno(q.question)+' 题）':'')+' <b>'+(q.score||0)+' 分</b>'+(mc?' · 单选':'')+'</div><div class="zqs">'+E(p.stem)+'</div>';
+  var q=CUR.qs[k],p=parseQ(q.question),mc=isMC(q,p),kn=kp(q);
+  h+='<div class="zq" data-k="'+k+'"><div class="zqh">第 '+(k+1)+' 题'+(qno(q.question)<999?'（原卷 '+qno(q.question)+' 题）':'')+' <b>'+(q.score||0)+' 分</b>'+(mc?' · 单选':' · 解答')+' · <span class="zkp">考点：'+kn+'</span></div><div class="zqs">'+E(p.stem)+'</div>';
   if(mc){h+='<div class="zops">'+p.opts.map(function(o){return '<button class="zop" data-k="'+k+'" data-o="'+o.k+'"><b>'+o.k+'.</b> '+E(o.t)+'</button>'}).join('')+'</div>'}
   else{h+='<textarea class="zin" data-k="'+k+'" rows="3" placeholder="在这里写你的答案或思路（对照解析自查）"></textarea>'}
   h+='<div class="zr" data-r="'+k+'"></div></div>';
  }
- h+='<div class="zfoot"><button class="zsubmit">交卷 · 看答案与解析</button></div>';
+ h+='<div class="zfoot"><button class="zsubmit">交卷 · 看答案解析与考点分析</button></div>';
  $('ztBody').innerHTML=h;$('ztBody').style.display='block';$('ztList').style.display='none';
  math($('ztBody'));
 };
 window.ztBack=function(){renderList();$('ztBody').innerHTML='';window.scrollTo(0,0)};
+function radar(names,vals){
+ var n=names.length;if(!n)return '';
+ var h='<div class="zrad"><canvas id="ztRadar" width="640" height="420"></canvas><div class="zradl">'+names.map(function(a,i){return '<span><i style="background:'+(vals[i]>=80?'#1d7a3a':vals[i]>=60?'#14457a':'#a8201d')+'"></i>'+a+' '+Math.round(vals[i])+'%</span>'}).join('')+'</div></div>';
+ setTimeout(function(){
+  var c=document.getElementById('ztRadar');if(!c)return;var x=c.getContext('2d'),cx=320,cy=210,R=150;
+  function pt(i,r){var a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]}
+  x.clearRect(0,0,640,420);x.strokeStyle='#e2eaf4';x.fillStyle='#5b6b7d';x.font='13px sans-serif';x.textAlign='center';
+  for(var g=1;g<=4;g++){x.beginPath();for(var i=0;i<n;i++){var p=pt(i,R*g/4);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.closePath();x.stroke()}
+  for(var i=0;i<n;i++){var p=pt(i,R);x.beginPath();x.moveTo(cx,cy);x.lineTo(p[0],p[1]);x.stroke();var l=pt(i,R+26);x.fillText(names[i].length>7?names[i].slice(0,7)+'…':names[i],l[0],l[1]+4)}
+  x.beginPath();for(var i=0;i<n;i++){var p=pt(i,R*vals[i]/100);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.closePath();
+  x.fillStyle='rgba(168,32,29,.28)';x.fill();x.strokeStyle='#a8201d';x.lineWidth=2;x.stroke();
+  x.fillStyle='#a8201d';for(var i=0;i<n;i++){var p=pt(i,R*vals[i]/100);x.beginPath();x.arc(p[0],p[1],4,0,7);x.fill()}
+ },0);
+ return h;
+}
 window.ztSubmit=function(){
- var right=0,got=0,tot=0,un=0,i;
+ var got=0,tot=0,ok=0,part=0,bad=0,un=0,K={},i;
  for(i=0;i<CUR.qs.length;i++){
-  var q=CUR.qs[i],p=parseQ(q.question),mc=isMC(q,p),r=document.querySelector('.zr[data-r="'+i+'"]');
-  if(!r)continue;
-  var a=String((q.answer||[]).join(' / ')).trim(),head='<div class="zans">参考答案：<b>'+E(a||'见解析')+'</b></div>';
-  if(mc){tot+=(+q.score||0);var pk=AN[i];
-   if(!pk){un++;head='<div class="zans">未作答 · 正确答案 <b>'+E(a)+'</b></div>'}
-   else if(pk===q.answer[0]){right++;got+=(+q.score||0);head='<div class="zans ok">✓ 答对 · 答案 <b>'+E(a)+'</b> · 得 '+(q.score||0)+' 分</div>'}
-   else head='<div class="zans no">✗ 答错 · 你选 '+pk+'，正确 '+E(a)+'</div>';
+  var q=CUR.qs[i],p=parseQ(q.question),mc=isMC(q,p),r=document.querySelector('.zr[data-r="'+i+'"]'),kn=kp(q);
+  if(!K[kn])K[kn]=[0,0,0,0];
+  var sc=+q.score||0,st=3,a=String((q.answer||[]).join(' / ')).trim(),head='';
+  if(mc){
+   tot+=sc;var pk=AN[i];
+   if(!pk){st=3;head='<div class="zans">未作答 · 正确答案 <b>'+E(a)+'</b></div>'}
+   else if(pk===q.answer[0]){st=0;got+=sc;head='<div class="zans ok">✓ 答对 · 答案 <b>'+E(a)+'</b> · 得 '+sc+' 分</div>'}
+   else{st=2;head='<div class="zans no">✗ 答错 · 你选 '+pk+'，正确 '+E(a)+'</div>'}
+  }else{
+   tot+=sc;var g=SG[i];
+   if(g===undefined){st=3;head='<div class="zans">对照下面解析给自己判：'
+     +'<span class="zsg"><button class="zsb" data-k="'+i+'" data-g="1">✓ 对了</button><button class="zsb" data-k="'+i+'" data-g="0.5">◐ 部分对</button><button class="zsb" data-k="'+i+'" data-g="0">✗ 错了</button></span></div>'}
+   else if(g===1){st=0;got+=sc;head='<div class="zans ok">✓ 自评：对了 · 得 '+sc+' 分</div>'}
+   else if(g===0.5){st=1;got+=sc*0.5;head='<div class="zans ok">◐ 自评：部分对 · 得 '+(sc*0.5)+' 分</div>'}
+   else{st=2;head='<div class="zans no">✗ 自评：错了 · 不得分</div>'}
   }
-  r.innerHTML=head+(q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'');
+  K[kn][st]++;if(st===0)ok++;else if(st===1)part++;else if(st===2)bad++;else un++;
+  if(r)r.innerHTML=head+(q.analysis?'<div class="zana">'+E(q.analysis)+'</div>':'');
  }
- var s='<div class="zscore">选择题得分 <b>'+got+'</b> / '+tot+' 分 · 答对 '+right+' 题'+(un?' · 未答 '+un+' 题':'')+'<br><span style="font-weight:400;font-size:13px;color:#6c7787">其余为主观题，请对照答案解析自查</span></div>';
+ var rate=tot?Math.round(got/tot*100):0;
+ var names=Object.keys(K),rows='',vals=[];
+ names.sort(function(a,b){var ra=K[a][0]+0.5*K[a][1],rb=K[b][0]+0.5*K[b][1];var ta=K[a][0]+K[a][1]+K[a][2]+K[a][3],tb=K[b][0]+K[b][1]+K[b][2]+K[b][3];return (ta?ra/ta:0)-(tb?rb/tb:0)});
+ names.forEach(function(k){var v=K[k],t=v[0]+v[1]+v[2]+v[3],m=Math.round((v[0]+0.5*v[1])/t*100);vals.push(m);
+  rows+='<tr><td><b>'+k+'</b></td><td>'+t+'</td><td class="zc-ok">'+v[0]+'</td><td class="zc-pt">'+v[1]+'</td><td class="zc-bd">'+v[2]+'</td><td class="zc-un">'+v[3]+'</td><td><div class="zbar"><i style="width:'+m+'%;background:'+(m>=80?'#1d7a3a':m>=60?'#14457a':'#a8201d')+'"></i></div><span class="zpv">'+m+'%</span></td><td>'+(m<60?'<a class="zfix" href="'+kpLink()+'">补这一课 ›</a>':'<span class="zok">已掌握</span>')+'</td></tr>';
+ });
+ var weak=names.filter(function(k,i){return vals[i]<60});
+ var an='<div class="zan"><div class="zttl">📊 本卷考点分析</div>'
+  +'<div class="zsum"><span>得分 <b>'+Math.round(got*10)/10+'</b> / '+Math.round(tot*10)/10+'</span><span>得分率 <b>'+rate+'%</b></span><span>答对 '+ok+'</span><span>部分对 '+part+'</span><span>答错 '+bad+'</span><span>未答/未判 '+un+'</span></div>'
+  +'<table class="ztb"><tr><th>考点</th><th>题数</th><th>对</th><th>部分</th><th>错</th><th>未答</th><th>掌握度</th><th>建议</th></tr>'+rows+'</table>'
+  +(weak.length?'<div class="zweak">⚠ 薄弱考点：'+weak.map(function(k){return '<a href="'+kpLink()+'">'+k+'</a>'}).join('、')+' —— 点名称进站内同科套卷，按考点专项练。</div>':'<div class="zweak" style="border-color:#1d7a3a;background:#eef9f2">✓ 本卷考点全部达到 60% 以上掌握度。</div>')
+  +'<div class="zhint">考点由题干关键词与题型自动归类，仅供定位薄弱环节；如归类不准以老师讲解为准。每道题右上角也标了考点，可对照原卷核对。</div>'
+  +radar(names,vals)+'</div>';
+ histAdd({t:Date.now(),s:SUB,y:CUR.y,c:CUR.c||'',v:CUR.v||'',got:Math.round(got*10)/10,tot:Math.round(tot*10)/10,rate:rate,kp:K});
+ var s='<div class="zscore">本卷得分 <b>'+Math.round(got*10)/10+'</b> / '+Math.round(tot*10)/10+' 分 · 得分率 <b>'+rate+'%</b><br><span style="font-weight:400;font-size:13px;color:#6c7787">选择题自动判分；解答题按你的自评判分。结果已记入「我的掌握情况」。</span></div>';
+ $('ztBody').insertAdjacentHTML('afterbegin',an);
  $('ztBody').insertAdjacentHTML('afterbegin',s);
  math($('ztBody'));window.scrollTo(0,0);
 };
+function myMastery(){
+ var h=hist().filter(function(r){return r.s===SUB});if(!h.length)return '';
+ var K={},i,k;for(i=0;i<h.length;i++)for(k in h[i].kp||{}){if(!K[k])K[k]=[0,0,0,0];for(var j=0;j<4;j++)K[k][j]+=h[i].kp[k][j]||0}
+ var names=Object.keys(K).map(function(k){var v=K[k],t=v[0]+v[1]+v[2]+v[3];return {k:k,m:Math.round((v[0]+0.5*v[1])/t*100)}}).sort(function(a,b){return a.m-b.m});
+ var bars=names.slice(0,6).map(function(o){return '<div class="zmb"><span class="zmn">'+o.k+'</span><div class="zbar"><i style="width:'+o.m+'%;background:'+(o.m>=80?'#1d7a3a':o.m>=60?'#14457a':'#a8201d')+'"></i></div><span class="zpv">'+o.m+'%</span><a class="zfix" href="'+kpLink()+'">补 ›</a></div>'}).join('');
+ var rec=h.slice(-8).reverse().map(function(r){return '<div class="zrec">'+r.y+' '+(r.c||'')+(r.v?' '+r.v:'')+'<span style="color:'+(r.rate>=80?'#1d7a3a':r.rate>=60?'#14457a':'#a8201d')+'">'+r.rate+'%</span></div>'}).join('');
+ return '<div class="zan"><div class="zttl">📈 我的掌握情况 · '+SUB+'（已做 '+h.length+' 套）</div><div class="zsum"><span>平均得分率 <b>'+Math.round(h.reduce(function(a,r){return a+r.rate},0)/h.length)+'%</b></span><span>最近一次 <b>'+h[h.length-1].rate+'%</b></span></div><div class="ztwo"><div><div class="zsub">最薄弱考点（按掌握度升序）</div>'+bars+'</div><div><div class="zsub">最近作答</div>'+rec+'</div></div></div>';
+}
 document.addEventListener('click',function(e){
  var t=e.target;if(!t.closest)return;
  var pg=t.closest('.ztpbtn');
@@ -141,14 +210,25 @@ document.addEventListener('click',function(e){
  var row=t.closest('.ztrow');if(row){window.ztOpen(+row.getAttribute('data-i'));return}
  if(t.closest('.ztback')){window.ztBack();return}
  if(t.closest('.zsubmit')){window.ztSubmit();return}
+ var sb=t.closest('.zsb');
+ if(sb){var kk=sb.getAttribute('data-k');SG[kk]=+sb.getAttribute('data-g');var wrap=sb.parentNode;wrap.innerHTML='<span class="zans '+(SG[kk]===0?'no':'ok')+'">已记录自评</span>';return}
  var op=t.closest('.zop');
  if(op){var k=op.getAttribute('data-k');AN[k]=op.getAttribute('data-o');var sib=op.parentNode.querySelectorAll('.zop');for(var j=0;j<sib.length;j++)sib[j].className='zop';op.className='zop on';return}
  var ch=t.closest('.ztchip');
- if(ch){var cs=document.querySelectorAll('.ztchip');for(var m=0;m<cs.length;m++)cs[m].className='ztchip';ch.className='ztchip on';window.ztLoad(ch.getAttribute('data-s'));}
+ if(ch){var cs=document.querySelectorAll('.ztchip');for(var m=0;m<cs.length;m++)cs[m].className='ztchip';ch.className='ztchip on';window.ztLoad(ch.getAttribute('data-s'));return}
 },true);
 window.zk=function(){
  var s=['语文','数学','英语','物理','化学','生物','历史','地理','政治'];
+ var Q=/[?&]s=([^&]+)/.exec(location.href),qs=Q?decodeURIComponent(Q[1]):'';
+ if(s.indexOf(qs)>=0)SUB=qs;
  $('ztChips').innerHTML=s.map(function(x,i){return '<button class="ztchip'+(x===SUB?' on':'')+'" data-s="'+x+'">'+x+'</button>'}).join('');
- window.ztLoad(SUB).catch(function(err){$('ztList').innerHTML='<div class="zti">数据加载失败：'+E(err&&err.message||err)+'（检查网络后刷新）</div>'});
+ window.ztLoad(SUB).then(function(){
+  var Y=/[?&]y=(\d{4})/.exec(location.href),CM=/[?&]c=([^&]+)/.exec(location.href),V=/[?&]v=([^&]+)/.exec(location.href);
+  if(!Y)return;
+  var y=+Y[1],c=CM?decodeURIComponent(CM[1]):'',v=V?decodeURIComponent(V[1]):'',idx=-1;
+  for(var i=0;i<P.length;i++){if(P[i].y!==y)continue;if(c&&P[i].c&&P[i].c.indexOf(c)<0)continue;if(v&&P[i].v!==v)continue;idx=i;break}
+  if(idx>=0)window.ztOpen(idx);
+  else $('ztList').insertAdjacentHTML('afterbegin','<div class="zti" style="border-left:4px solid #a8201d">公开开源真题集里没有收录 '+y+' 年'+(c?'「'+c+'」':'')+(v?'·'+v:'')+' · '+SUB+' 的成套题目（该集覆盖 2013–2022 年部分卷别）。下面是已收录的卷子。</div>');
+ }).catch(function(err){$('ztList').innerHTML='<div class="zti">数据加载失败：'+E(err&&err.message||err)+'（检查网络后刷新）</div>'});
 };
 })();
