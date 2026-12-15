@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
 <meta name="format-detection" content="telephone=no"/>
 <meta name="theme-color" content="#14457a"/>
-<title>智学 K12 · 小学-初中-高中（讲义 · 3万题 · 1000套试卷 · 同步视频课）</title>
+<title>智学 K12 · 小学-初中-高中（讲义 · 视频课 · 练习 · 试卷 · 错题本 · 高考真题）</title>
 <style>
 #aHead{position:absolute;right:14px;top:14px;display:flex;gap:8px;align-items:center}
 #aHead button{font-size:12px;padding:5px 12px;border:1px solid #fff;background:transparent;color:#fff;border-radius:999px}
@@ -81,7 +81,7 @@ span.vempty{display:inline-block;margin-top:8px;font-size:12px;color:#999}
 </style>
 </head><body>
 <header><div id="aHead"></div><h1>智学 K12 · 小学 — 初中 — 高中</h1>
-<p>站内讲义 · 3 万道带解析练习 · 1000 套站内试卷 · 教材同步视频课</p>
+<p>先选学段 → 年级 → 学期（上册 / 下册），讲义、视频课、练习、试卷都按同一选择出内容；错题本记录你实际做错的题；高中另有高考真题（按地区直接出卷）</p>
 <div class="stats"><div><b id="nCourse">—</b>站内讲义</div><div><b id="nQ">—</b>题库总量</div><div><b id="nPaper">—</b>试卷套数</div><div><b id="acc">—</b>正确率</div></div></header>
 <main>
 <section id="p-learn">
@@ -94,11 +94,11 @@ span.vempty{display:inline-block;margin-top:8px;font-size:12px;color:#999}
 <div id="courseBody"></div>
 </section>
 <section id="p-quiz" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2 id="quizTitle"></h2></div><div id="quizBody"></div><button class="btn" id="newQuiz">换一批（再 20 题）</button></section>
-<section id="p-paper" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>站内试卷</h2></div><div id="paperBody"></div></section>
+<section id="p-paper" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>试卷 · 按年级出卷</h2></div><div id="paperBody"></div></section>
 <section id="p-paperView" class="hide"><div class="top"><button class="back" id="backPaper">‹ 返回试卷列表</button><h2 id="paperTitle"></h2></div><div id="paperPaper"></div></section>
-<section id="p-wrong" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>错题本</h2></div><div id="wrongBody"></div></section>
+<section id="p-wrong" class="hide"><div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>错题本 · 我做错的题</h2></div><div id="wrongBody"></div></section>
 <section id="p-video" class="hide">
-<div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>教材同步视频课</h2></div>
+<div class="top"><button class="back" onclick="go('learn')">‹ 返回</button><h2>视频课 · 按年级 · 册 · 单元 · 课时</h2></div>
 <div class="vhint">每个课时只给一个指定视频：点了直接进入该课时的名师课堂（国家中小学智慧教育平台），播放器在该页顶部。“暂无指定的单一视频”的课时不给你一堆备选项，等对应上再补。</div>
 <div class="seg" id="vSeg"><button class="on" data-s="primary">小学</button><button class="junior" data-s="junior">初中</button><button class="senior" data-s="senior">高中</button></div>
 <div id="vSubj"></div>
@@ -126,7 +126,7 @@ span.vempty{display:inline-block;margin-top:8px;font-size:12px;color:#999}
 <div data-go="wrong"><i>📌</i>错题</div>
 </nav>
 <script>
-function gkRow(){var b=document.getElementById('paperBody');if(b&&b.innerHTML&&!document.getElementById('gkRow'))b.insertAdjacentHTML('afterbegin','<div class="row" id="gkRow" onclick="location.href=\'gaokao.html\'" style="border-left:4px solid #a8201d"><div><div class="t">🎓 高考真题 · 分省分地区（新疆 · 塔城地区）</div><div class="m">按省份、地州、年份查看用卷，进真题原文、拍照批改</div></div><span class="go">进入 ›</span></div>')}
+function gkRow(){var b=document.getElementById('paperBody');if(b&&b.innerHTML&&!document.getElementById('gkRow'))b.insertAdjacentHTML('afterbegin','<div class="row" id="gkRow" onclick="location.href=\'gaokao.html\'" style="border-left:4px solid #a8201d"><div><div class="t">🎓 高考真题 · 选地区 → 选学科 → 直接出卷（新疆 · 塔城地区）</div><div class="m">点地区、点学科，直接打开本地区该学科的原卷作答</div></div><span class="go">进入 ›</span></div>')}
 </script>
 <script>
 /* 高考真题入口：试卷页顶部 + 错题页顶部 */
@@ -158,28 +158,8 @@ if(nav)nav.addEventListener('click',function(e){
 (function(){var m=/[#&]paper=(\w+)/.exec(location.href);if(!m)return;var n=0,t=setInterval(function(){if(++n>300){clearInterval(t);return}if(typeof go!=='function'||typeof paperList!=='function')return;clearInterval(t);paperList();go('paper');gkRow();},400);})();
 </script>
 <script>
-/* ===== 年级统一：讲义按年级显示；视频课学段与首页当前学段一致 ===== */
-(function(){
-/* 讲义：站内现有讲义均为高中内容；小学 / 初中暂无讲义时如实提示，不再把高中讲义挂在小学、初中名下 */
-var SM={primary:'小学',junior:'初中',senior:'高中'};
-var _sc=null;
-Object.defineProperty(window,'showCourse',{configurable:true,
- set:function(f){_sc=f},
- get:function(){if(!_sc)return undefined;return function(sub){
-  var st=(window.S&&S.stage)||'senior',orig=window.LES&&LES[sub],keep=orig,has=!!(orig&&orig.length);
-  if(window.LES&&orig)LES[sub]=st==='senior'?orig:[];
-  try{_sc(sub)}finally{if(window.LES&&orig)LES[sub]=keep}
-  var cb=document.getElementById('courseBody');if(!cb)return;
-  if(st!=='senior'){var m=cb.querySelector('.muted');if(m)m.textContent=SM[st]+'阶段站内讲义暂未收录（现有 '+keep.length+' 讲为高中内容），可先做下面的练习；切到「高中」即可查看。';
-   var t=document.getElementById('courseSub');if(t&&has)t.textContent='0 讲'+SM[st]+'讲义（高中 '+keep.length+' 讲） · '+pool(st,sub).length+' 道练习题'}
-  var old=document.getElementById('courseStage');if(old)old.parentNode.removeChild(old);
-  cb.insertAdjacentHTML('afterbegin','<div class="gbar" id="courseStage"><span class="glb">讲义按年级：</span>'+['primary','junior','senior'].map(function(x){return '<span class="gchip'+(x===st?' on':'')+'" data-s="'+x+'">'+SM[x]+'</span>'}).join('')+'<span class="glb" style="margin-left:auto">练习题库已按学段区分</span></div>');
-  document.getElementById('courseStage').onclick=function(e){var c=e.target.closest('[data-s]');if(!c)return;
-   if(window.S){S.stage=c.getAttribute('data-s');try{saveS()}catch(x){}}
-   [].forEach.call(document.querySelectorAll('#stageSeg button'),function(b){b.className=b.getAttribute('data-s')===S.stage?'on':''});
-   window.showCourse(sub)};
- }}});
 /* 视频课：进入时把视频页学段切到首页当前学段 */
+(function(){
 document.getElementById('nav').addEventListener('click',function(e){
  if(!e.target.closest('[data-go="video"]'))return;
  var n=0,t=setInterval(function(){if(++n>12){clearInterval(t);return}
@@ -216,7 +196,8 @@ function err(f){var d=document.createElement('div');d.style.cssText='padding:16p
 next(0);
 })();
 </script>
-<script src="site-nav.js?v=6" data-page="home"></script>
+<script src="site-nav.js?v=7" data-page="home"></script>
+<script src="zx-home.js?v=1"></script>
 <script>
 /* 「教材讲义」统一入口：#jiangyi → 直接打开当前学科（或默认学科）的讲义页 */
 (function(){function op(){if(!window.JY||!Object.keys(window.JY).length||!document.getElementById('jyuiCSS')||typeof showCourse!=='function'||typeof S==='undefined'||typeof SS==='undefined')return false;try{showCourse(S.sub||SS[S.stage][0]);return true}catch(e){return false}}
