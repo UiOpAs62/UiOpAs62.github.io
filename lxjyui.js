@@ -88,12 +88,23 @@
       });
       r = { books: out, video: true };
     } else r = { books: [], video: false };
-    /* 只保留当前学段的年级；若该学段一本都没有，退回全部并如实提示 */
+    /* 只保留当前学段的年级；再按所选年级、上/下册筛选（所选年级/学期没有册时由讲义页如实提示，不拿其他年级充数） */
     if (stageOnly !== false) {
       var keep = r.books.filter(function (b) { return inStage(b.grade); });
       if (keep.length) r.books = keep;
+      var g = (window.S && S.grade) || '', t = (window.S && S.term) || '';
+      r.books = r.books.filter(function (b) { return (!g || b.grade === g) && (!t || !termOf(b.book) || termOf(b.book) === t); });
     }
     return r;
+  }
+  /* 册 → 学期：书名含“上册/下册”直接取；高中“必修第一册”=高一上、“第二册”=高一下，“选择性必修第一册”=高二上、“第二册”=高二下、“第三册”=高三 */
+  function termOf(bn) {
+    var s = String(bn || '');
+    if (/上册/.test(s)) return '上册';
+    if (/下册/.test(s)) return '下册';
+    var m = /第([一二三四])册/.exec(s);
+    if (!m) return '';
+    return (m[1] === '一' || m[1] === '三') ? '上册' : '下册';
   }
   function countSub(name) {
     var r = booksOf(name), n = 0;
@@ -116,7 +127,7 @@
     if (!books.length) return '';
     var total = 0;
     books.forEach(function (b) { b.units.forEach(function (u) { total += u[1].length; }); });
-    var h = '<p class="vhint">当前学段：' + (STCN[stage()] || '高中') + ' · 共 <b>' + total + '</b> 节 · ' + books.length + ' 册。点册看单元，点课时展开即读该节讲义全文。</p>';
+    var h = '<p class="vhint">当前学段：' + (STCN[stage()] || '高中') + ((window.S && S.grade) ? ' ' + S.grade : '') + ((window.S && S.term) ? ' · ' + S.term : ' · 上下册') + ' · 共 <b>' + total + '</b> 节 · ' + books.length + ' 册。点册看单元，点课时展开即读该节讲义全文。</p>';
     GORDER.forEach(function (g) {
       var sel = books.filter(function (b) { return b.grade === g; });
       if (!sel.length) return;
@@ -143,15 +154,15 @@
 
   function myShow(id) {
     var name = cnName(id), html = '';
-    var has = booksOf(name, false).books.some(function (b) { return inStage(b.grade); });
+    var has = booksOf(name).books.length > 0;
     if (has) { try { html = buildHtml(name); } catch (e) { html = ''; } }
-    else html = '<p class="vhint" style="color:#a8201d">' + (STCN[stage()] || '高中') + '阶段站内暂无「' + esc(name) + '」教材讲义，可先做下面的练习；切换顶部学段可查看其他学段的讲义。</p>';
+    else html = '<p class="vhint" style="color:#a8201d">' + (STCN[stage()] || '高中') + ((window.S && S.grade) ? ' ' + S.grade : '') + ((window.S && S.term) ? ' · ' + S.term : '') + '：站内暂无「' + esc(name) + '」教材讲义，可先做下面的练习；或切换上方年级 / 学期查看其他册。</p>';
     if (!html) { if (origShow) return origShow.call(window, id); return; }
     S.sub = id; if (window.saveS) saveS();
     var st = S.stage, n = has ? countSub(name) : 0, ml = (st === 'senior' && (window.LES || {})[id]) || [];
     var t1 = document.getElementById('courseTitle'), t2 = document.getElementById('courseSub');
     if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + name;
-    if (t2) t2.textContent = n + ' 节' + (STCN[st] || '') + '教材讲义' + (ml.length ? ' · ' + ml.length + ' 讲方法专题' : '') + ' · ' + (window.pool ? pool(st, id).length : 0) + ' 道练习题';
+    if (t2) t2.textContent = n + ' 节' + (STCN[st] || '') + ((window.S && S.grade) ? S.grade : '') + ((window.S && S.term) ? S.term : '') + '教材讲义' + (ml.length ? ' · ' + ml.length + ' 讲方法专题' : '') + ' · ' + (window.pool ? pool(st, id).length : 0) + ' 道练习题';
     var h = '<div class="sec"><div class="st">📖 教材同步讲义 · 按册 · 单元 · 课（点开即读全文）</div>' + html + '</div>';
     if (ml.length) {
       h += '<div class="sec"><div class="st">🎯 解题方法专题 · ' + ml.length + ' 讲（跨单元的应试方法总结，与教材讲义互补）</div>';
@@ -174,9 +185,9 @@
     if (grid) {
       [].slice.call(grid.querySelectorAll('.card')).forEach(function (el) {
         var id = el.getAttribute('data-sub'), name = cnName(id);
-        var has = booksOf(name, false).books.some(function (b) { return inStage(b.grade); });
+        var has = booksOf(name).books.length > 0;
         var n = has ? countSub(name) : 0;
-        if (n <= 0 && !has) { var c0 = el.querySelector('.cnt'); if (c0 && !/暂无/.test(c0.textContent)) c0.textContent = ((window.pool && window.S) ? pool(S.stage, id).length : 0) + ' 题 · 本学段讲义暂无'; return; }
+        if (!has) { var c0 = el.querySelector('.cnt'); if (c0 && !/暂无/.test(c0.textContent)) c0.textContent = ((window.pool && window.S) ? pool(S.stage, id).length : 0) + ' 题 · 本年级讲义暂无'; return; }
         var c = el.querySelector('.cnt');
         if (!c) return;
         var q = (window.pool && window.S) ? pool(S.stage, id).length : 0;
