@@ -102,7 +102,7 @@
       + '#gkPanel{background:#fff;border:1px solid #e6edf5;border-radius:12px;padding:12px;margin:0 0 12px}'
       + '#gkPanel .st{font-size:14px;color:#a8201d;font-weight:700;margin:0 0 8px;padding-left:9px;border-left:4px solid #a8201d}'
       + '#gkPanel .gbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}#gkPanel .glb{font-size:13px;color:#666}#gkPanel .gchip{padding:6px 12px;border:1px solid #d6e0ec;background:#fff;border-radius:999px;font-size:13px;color:#14457a;cursor:pointer}#gkPanel .gchip.on{background:#a8201d;color:#fff;border-color:#a8201d}#gkPanel .hint{font-size:12px;color:#7b8794;line-height:1.7;margin:6px 0 0}'
-      + '#quizUnits{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}#quizUnits .gchip{padding:5px 11px;border:1px solid #d6e0ec;background:#fff;border-radius:999px;font-size:12px;color:#14457a;cursor:pointer}#quizUnits .gchip.on{background:#14457a;color:#fff;border-color:#14457a}#quizUnits .glb{font-size:12px;color:#666;align-self:center}';
+      + '#quizUnits{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}#quizUnits .gchip{padding:5px 11px;border:1px solid #d6e0ec;background:#fff;border-radius:999px;font-size:12px;color:#14457a;cursor:pointer}#quizUnits .gchip.on{background:#14457a;color:#fff;border-color:#14457a}#quizUnits .glb{font-size:12px;color:#666;align-self:center}#courseBody .gbar:not(#zxGT){display:none}';
     document.head.appendChild(s);
   }
   function bar() {
@@ -140,7 +140,7 @@
     var el = document.getElementById('quizUnits');
     if (!el) { el = document.createElement('div'); el.id = 'quizUnits'; body.parentNode.insertBefore(el, body); }
     var h = '<span class="glb">单元：</span><button type="button" class="gchip' + (u ? '' : ' on') + '" data-u="">本年级全部</button>';
-    us.forEach(function (x) { var k = x.book + '|' + x.unit; h += '<button type="button" class="gchip' + (u && u.book === x.book && u.unit === x.unit ? ' on' : '') + '" data-u="' + esc(k) + '">' + esc(x.unit) + '</button>'; });
+    us.forEach(function (x) { var k = x.book + '|' + x.unit; h += '<button type="button" class="gchip' + (u && u.book === x.book && u.unit === x.unit ? ' on' : '') + '" data-u="' + esc(k) + '">' + esc(x.unit.replace(/^(第[一二三四五六七八九十]+单元)\s*/, '$1 ')) + '</button>'; });
     if (el.innerHTML !== h) el.innerHTML = h;
     if (!el.__b) {
       el.__b = 1;
@@ -241,6 +241,17 @@
     var sig = st() + '|' + (S().grade || '') + '|' + (S().term || '') + '|' + (S().sub || '');
     if (sig !== lastGT) { lastGT = sig; setGradeFilter(); }
     try { css(); bar(); } catch (e) { }
+    /* 讲义页打开时，把同一条“年级 / 学期”选择条移到讲义页顶部（与首页同一选择） */
+    try {
+      var course = document.getElementById('p-course'), zt = document.getElementById('zxGT'), cb = document.getElementById('courseBody');
+      if (course && zt) {
+        var vis = course.className.indexOf('hide') < 0;
+        var seg0 = document.getElementById('stageSeg');
+        if (vis && cb && zt.parentNode !== course) course.insertBefore(zt, cb);
+        else if (!vis && seg0 && zt.parentNode !== seg0.parentNode) seg0.parentNode.insertBefore(zt, seg0.nextSibling);
+        else if (!vis && seg0 && zt.parentNode === seg0.parentNode && seg0.nextSibling !== zt) seg0.parentNode.insertBefore(zt, seg0.nextSibling);
+      }
+    } catch (e) { }
     try { quizUnits(); quizTitle(); } catch (e) { }
     try { gkPanel(); } catch (e) { }
   }
