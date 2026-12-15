@@ -18,7 +18,7 @@ function collect(){
   var pc=r.querySelector('.zpc'),kp=r.querySelector('.zkp'),pn=r.querySelector('.zpn'),ans=r.querySelector('.zr .zans b'),an=r.querySelector('.zr .zana'),q='';
   if(pc){var c=pc.cloneNode(true);var rm=c.querySelectorAll('.zr,.zexp,.zsg');for(var j=0;j<rm.length;j++)rm[j].parentNode.removeChild(rm[j]);q=c.innerHTML}
   if(!q&&!ans)continue;
-  all[id]={s:chip(),p:pk.split('|')[1].replace(/ · \d+ 题$/,''),k:k,n:pn?pn.textContent.trim():String(+k+1),kp:kp?kp.textContent.trim():'未归类考点',st:st,a:ans?ans.textContent.trim():'',e:an?an.textContent.trim().slice(0,1500):'',q:q.slice(0,8000),t:Date.now()};
+  all[id]={s:chip(),p:pk.split('|')[1].replace(/ · \d+ 题$/,''),k:k,n:pn?pn.textContent.trim():String(+k+1),kp:kp?kp.textContent.trim():'未归类考点',st:st,a:ans?ans.innerHTML.trim():'',e:an?an.innerHTML.trim().slice(0,6000):'',q:q.slice(0,8000),t:Date.now()};
   n++;
  }
  save(all);if(n)toast('已收进错题本 '+n+' 题');
@@ -44,9 +44,9 @@ function render(){
   h+='<details class="zwgrp"'+(gi++===0?' open':'')+'><summary><span class="zwgk">'+esc(g.kp)+'</span><span class="zwgs">'+esc(g.s)+' · '+g.n+' 题 · 占错题 '+Math.round(g.n/tot*100)+'%</span></summary>';
   g.it.sort(function(a,b){return b[1].t-a[1].t});
   g.it.forEach(function(it){var id=it[0],w=it[1];
-   h+='<details class="zwit zst-'+w.st+'"><summary><span class="zwn">'+esc(w.s)+' '+esc(w.p)+' · 第 '+esc(w.n)+' 题</span><span class="zwtag">'+STM[w.st]+'</span><span class="zwa">答案：'+esc(w.a||'见解析')+'</span></summary>'
+   h+='<details class="zwit zst-'+w.st+'"><summary><span class="zwn">'+esc(w.s)+' '+esc(w.p)+' · 第 '+esc(w.n)+' 题</span><span class="zwtag">'+STM[w.st]+'</span><span class="zwa">答案：'+(w.a||'见解析')+'</span></summary>'
     +'<div class="zwq">'+w.q+'</div>'
-    +(w.e?'<div class="zwe">【解析】'+esc(w.e)+'</div>':'')
+    +(w.e?'<div class="zwe">【解析】'+w.e+'</div>':'')
     +'<div class="zwops"><a class="zwgo" href="'+link(w.s,w.p)+'">回到原卷重做 ›</a><button class="zwdel" data-zd="'+esc(id)+'">✓ 已掌握，移出错题本</button></div></details>';
   });
   h+='</details>';
@@ -86,7 +86,8 @@ var st=document.createElement('style');st.textContent=
 +'.zwa{font-size:12px;color:#1d7a3a;margin-left:auto}'
 +'.zwq{padding:0 12px 6px;font-size:14px;line-height:1.9;color:#1f2733}'
 +'.zwq .zop{cursor:default;pointer-events:none}.zwq .zin,.zwq .zin2{pointer-events:none}'
-+'.zwe{padding:0 12px 8px;font-size:13px;line-height:1.85;color:#3b4657;background:#fbfcfe;border-top:1px dashed #e2eaf4;white-space:pre-wrap;word-break:break-word}'
++'.zwe{padding:0 12px 8px;font-size:13.5px;line-height:1.85;color:#3b4657;background:#fbfcfe;border-top:1px dashed #e2eaf4;word-break:break-word}'
++'.zwe .zana{border:0;background:none;padding:0;margin:0;white-space:pre-wrap}'
 +'.zwops{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 12px 10px}'
 +'.zwgo{font-size:12.5px;font-weight:600;color:#fff;background:#a8201d;border-radius:7px;padding:6px 11px;text-decoration:none}'
 +'.zwdel{font:600 12px/1 inherit;border:1px solid #cfdbe8;background:#fff;color:#14457a;border-radius:7px;padding:6px 10px;cursor:pointer}'
