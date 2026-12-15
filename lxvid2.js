@@ -61,11 +61,34 @@
     return h + '</details>';
   }
 
+  /* 册 → 学期（与讲义页同一口径） */
+  function termOf(bn) {
+    var s = String(bn || '');
+    if (/上册/.test(s)) return '上册';
+    if (/下册/.test(s)) return '下册';
+    var m = /第([一二三四])册/.exec(s);
+    if (!m) return '';
+    return (m[1] === '一' || m[1] === '三') ? '上册' : '下册';
+  }
+  /* 当前所选年级 / 学期（首页统一选择器写入 S.grade / S.term） */
+  function pickGT() {
+    var g = '', t = '';
+    try { g = (window.S && S.grade) || ''; t = (window.S && S.term) || ''; } catch (e) { }
+    return { g: g, t: t };
+  }
+  function gtOK(grade, book) {
+    var p = pickGT();
+    if (p.g && grade && grade !== p.g) return false;
+    if (p.t && termOf(book) && termOf(book) !== p.t) return false;
+    return true;
+  }
+
   function jyBooksFor(sub, st) {
     var all = ((window.JY || {})[sub] || {}).books || [];
     var allow = POOL[st] || [], seen = {}, out = [];
     all.forEach(function (b) {
       if (allow.indexOf(b.grade) < 0) return;
+      if (!gtOK(b.grade, b.book)) return;
       var k = (b.book || '') + '|' + (b.grade || '');
       if (seen[k]) return; seen[k] = 1; out.push(b);
     });
@@ -90,7 +113,8 @@
   function jyRender(box, sub, st) {
     var books = jyBooksFor(sub, st);
     if (!books.length) return false;
-    var h = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '：已上线 ' + books.length + ' 册，展开每一节可同页读讲义。</p>';
+    var pg = pickGT();
+    var h = '<p class="vhint">' + (SNAME[st] || '') + (pg.g ? pg.g : '全部年级') + (pg.t ? ' · ' + pg.t : ' · 上下册') + ' · ' + esc(sub) + '：' + books.length + ' 册，按册 → 单元 → 课时，点开课时即可播放本课指定视频、同页读讲义。</p>';
     GORDER.forEach(function (g) {
       var sel = books.filter(function (b) { return b.grade === g; });
       if (!sel.length) return;
@@ -98,10 +122,14 @@
       sel.forEach(function (bk) { bk.units.forEach(function (u) { n += u[1].length; }); });
       h += '<h3 class="vgrade">' + (st === 'senior' ? '高中' : (st === 'junior' ? '初中' : '小学')) + g + ' · 共 ' + n + ' 节</h3>';
       sel.forEach(function (bk) {
+        var idx = (st === 'primary' && window.SDMP && SDMP[bk.book]) ? buildIndex(SDMP[bk.book]) : null;
         bk.units.forEach(function (u) {
           h += '<details class="grp" open><summary><span>' + esc(bk.book) + ' · ' + esc(u[0]) + '</span><span class="num">' + u[1].length + ' 节</span></summary>';
           u[1].forEach(function (L) {
-            h += '<details class="les"><summary>' + esc(L[0]) + '</summary><div class="lbody"><div class="jytxt">' + (L[1] || '') + '</div></div></details>';
+            var v = idx ? urlOf(find(idx, L[0])) : '';
+            h += '<details class="les"><summary>' + esc(L[0]) + '</summary><div class="lbody">';
+            if (v) h += '<p><a class="sdmv" target="_blank" rel="noopener" href="' + v.replace(/&/g, '&amp;') + '">▶ 播放本课指定视频</a></p>';
+            h += '<div class="jytxt">' + (L[1] || '') + '</div></div></details>';
           });
           h += '</details>';
         });
@@ -140,6 +168,7 @@
       XORDER.forEach(function (bn) {
         var les = (window.LXS && LXS[sub] && LXS[sub][bn]) || null;
         if (!les) return;
+        if (!gtOK(bn.slice(0, 3), bn)) return;
         var idx = buildIndex(SM[bn]), arr = [];
         les.forEach(function (u) { (u[1] || []).forEach(function (L) { arr.push([L[0], find(idx, L[0]), L[1] || '']); }); });
         total += arr.length;
@@ -147,7 +176,7 @@
         books.push({ bn: bn, g: bn.slice(0, 3), arr: arr });
       });
       if (!books.length) {
-        box.innerHTML = '<p class="vhint">小学' + esc(sub) + '的讲义与视频正在编写。目前小学已上线的是数学。</p>';
+        box.innerHTML = '<p class="vhint">小学' + esc(sub) + (pickGT().g ? ' · ' + pickGT().g : '') + (pickGT().t ? ' · ' + pickGT().t : '') + '：站内暂无该年级/学期的视频课，可切换上方年级或学期查看。</p>';
         return;
       }
       var h = '<p class="vhint">小学' + esc(sub) + '：共 ' + total + ' 节，其中 ' + got + ' 节已锁定到唯一指定视频；每节展开后可同页阅读讲义。</p>';
@@ -165,7 +194,10 @@
       var SD = window.SDM || {}, names = Object.keys(SD);
       if (!names.length) { box.innerHTML = '<p class="vhint">高中数学视频正在补齐。</p>'; return; }
       names.sort(function (a, b) { return HORDER.indexOf(a) - HORDER.indexOf(b); });
-      var h2 = '<p class="vhint">高中数学 5 册，每节课对应一个指定视频页。</p>';
+      var namesF = names.filter(function (n) { return gtOK(HGRADE[n], n); });
+      if (namesF.length) names = namesF;
+      var pg2 = pickGT();
+      var h2 = '<p class="vhint">高中数学' + (pg2.g ? ' · ' + pg2.g : '') + (pg2.t ? ' · ' + pg2.t : ' · 上下册') + '：' + names.length + ' 册，每节课对应一个指定视频页。</p>';
       ['高一','高二','高三'].forEach(function (g) {
         var sel = names.filter(function (n) { return HGRADE[n] === g; });
         if (!sel.length) return;
@@ -178,7 +210,7 @@
       box.innerHTML = h2; return;
     }
 
-    box.innerHTML = '<p class="vhint">初中' + esc(sub) + '的讲义与视频正在按年级逐册补齐。</p>';
+    box.innerHTML = '<p class="vhint">' + (SNAME[st] || '') + esc(sub) + '：站内暂无该年级/学期的视频课，可切换上方年级或学期查看。</p>';
   }
 
   var lastKey = '';
@@ -222,7 +254,8 @@
     var box = document.getElementById('vBodyJy');
     if (!box) return;
     var s = selState();
-    var key = s.st + '|' + s.sub + '|' + Object.keys(window.JY || {}).map(function (k) { return (window.JY[k].books || []).length; }).join(',');
+    var pgt = pickGT();
+    var key = s.st + '|' + s.sub + '|' + pgt.g + '|' + pgt.t + '|' + Object.keys(window.JY || {}).map(function (k) { return (window.JY[k].books || []).length; }).join(',');
     var expectJy = jyBooksFor(s.sub, s.st).length > 0;
     var lost = expectJy && !box.querySelector('.jytxt');
     if (key !== lastKey || box.childElementCount === 0 || lost) {
