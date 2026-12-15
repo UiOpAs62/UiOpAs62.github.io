@@ -118,15 +118,16 @@ function load(sub){
  }))
   .then(function(a){return a.filter(function(p){return p&&p.n>=5})});
 }
-// 补充：①上游只有参考答案的题补上 AI 解析（ztya.js）并标记 q.ai；②英语阅读题按 ztyk.js 标注细分考点（细节理解、推理判断……）
+// 补充：①上游只有参考答案的题补上 AI 解析（ztya.js）并标记 q.ai；②英语阅读题按 ztyk.js 标注细分考点（细节理解、推理判断……），阅读材料标题上标注篇目主题与难度
 function applyAI(p,x){
  if(!p)return p;
  var a=(root&&root.ZTYA?root.ZTYA:(typeof globalThis!=='undefined'?globalThis.ZTYA:null))||{};a=a[x.f]||{};
  // 英语 2026 卷在 ztya.js 中按原卷笔试题号 21–67 存放，站内题号为 1–47，读取时 +20 对应
  var off=(x.s==='英语'&&x.y>=2026)?20:0;
- var k=(root&&root.ZTYK?root.ZTYK:(typeof globalThis!=='undefined'?globalThis.ZTYK:null))||{};k=k[x.f]||{};
+ var K=(root&&root.ZTYK?root.ZTYK:(typeof globalThis!=='undefined'?globalThis.ZTYK:null))||{},k=K[x.f]||{},th=(K.__themes&&K.__themes[x.f])||[],ri=0;
  for(var i=0;i<p.qs.length;i++){var q=p.qs[i];if(!q.analysis&&q.sec!=='听力'&&a[q.sn+off]){q.analysis='〔AI 解析〕'+a[q.sn+off];q.ai=1}
-  if(k[q.sn]&&q.sec==='阅读理解')q.kp='阅读理解 · '+k[q.sn];}
+  if(k[q.sn]&&q.sec==='阅读理解')q.kp='阅读理解 · '+k[q.sn];
+  if(th[ri]&&q.sec==='阅读理解'&&q.mat&&/zmat-t/.test(q.mat)){q.mat=q.mat.replace('>阅读材料<','>阅读材料 · '+String.fromCharCode(65+ri)+' 篇'+(th[ri].t?' · 主题：'+th[ri].t:'')+(th[ri].d?' · 难度：'+th[ri].d:'')+'<');ri++}}
  return p;
 }
 function nextImg(img){var i=(+img.getAttribute('data-i')||0)+1;if(i<BASE.length){img.setAttribute('data-i',i);img.src=BASE[i]+img.getAttribute('data-f')}else{var t=document.createElement('span');t.className='zfigmiss';t.textContent='（题图暂缺）';img.parentNode&&img.parentNode.replaceChild(t,img)}}
