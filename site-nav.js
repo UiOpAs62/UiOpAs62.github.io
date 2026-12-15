@@ -1,13 +1,13 @@
 /* 智学 K12 · 全站统一导航（每页引入一次）
-   用法：<script src="site-nav.js?v=6" data-page="gaokao" data-crumb="高考真题|./gaokao.html,原卷作答"></script>
+   用法：<script src="site-nav.js?v=7" data-page="gaokao" data-crumb="高考真题"></script>
    站点结构（唯一口径 · 一个功能一个模块）：
-     ① 首页      index.html
-     ② 讲义      index.html#jiangyi   （按年级：小学 / 初中 / 高中）
-     ③ 视频课    index.html#video     （教材同步，按年级）
-     ④ 练习      index.html#quiz      （随机 20 题，带解析）
-     ⑤ 试卷      index.html#paper     （站内试卷 + 高考真题入口）
-     ⑥ 错题本    index.html#wrong    （练习错题 + 高考真题错题本）
-     ⑦ 高考真题  gaokao.html         （分省分地区选卷 · 新疆/塔城地区）
+     ① 首页      index.html        （学段 → 年级 → 学期，统一选择）
+     ② 讲义      index.html#jiangyi   （按年级 · 上下册 · 单元）
+     ③ 视频课    index.html#video     （按年级 · 册 · 单元 · 课时）
+     ④ 练习      index.html#quiz      （按年级 · 学期 · 单元出题）
+     ⑤ 试卷      index.html#paper     （按年级出卷）
+     ⑥ 错题本    index.html#wrong    （实际做错的题）
+     ⑦ 高考真题  gaokao.html         （选地区 → 选学科 → 直接出卷 · 新疆/塔城地区）
         └ 原卷作答 zhenti.html        （整卷作答 / 解析 / 判分 / 考点分析 / 错题本）
         └ 拍照批改 shijuan.html       （纸质卷识别批改，真题模块的辅助工具） */
 (function(){
@@ -49,9 +49,9 @@ document.querySelector('.szf').onclick=function(){try{localStorage.setItem('zt_f
 fapply();
 var C=function(id){return pg===id?' class="cur"':''};
 var foot='<footer class="sfoot"><div class="sfw">'
- +'<div class="sfc"><b class="t">学 · 小学—初中—高中</b><a href="./index.html#jiangyi"'+C('course')+'>讲义（按年级）</a><a href="./index.html#video"'+C('video')+'>视频课（教材同步）</a><a href="./index.html#quiz"'+C('quiz')+'>练习（20 题一组）</a><a href="./index.html#paper"'+C('paper')+'>试卷（站内试卷）</a><a href="./index.html#wrong"'+C('wrong')+'>错题本</a></div>'
- +'<div class="sfc"><b class="t">考 · 高考真题</b><a href="./gaokao.html"'+C('gaokao')+'>① 分省分地区选卷（新疆 · 塔城地区）</a><a class="ind" href="./zhenti.html"'+C('zhenti')+'>② 原卷作答 · 解析 · 判分 · 考点分析</a><a class="ind" href="./shijuan.html"'+C('shijuan')+'>③ 拍照批改手里的纸质卷</a></div>'
- +'<div class="sfc"><b class="t">使用顺序</b>平时：按年级看讲义 → 看同步视频 → 做练习 / 试卷 → 错题本复习。高考：先按省份、地区、年份确定用哪套卷 → 打开原卷作答 → 交卷看判分与考点分析 → 薄弱考点回同科套卷补练。数学、语文、英语 2023–2026 年新课标卷可整卷作答；其他科目 2023 年后的原卷暂未收录，可用拍照批改。</div>'
+ +'<div class="sfc"><b class="t">学 · 小学—初中—高中</b><a href="./index.html#jiangyi"'+C('course')+'>讲义（按年级 · 上下册 · 单元）</a><a href="./index.html#video"'+C('video')+'>视频课（按年级 · 册 · 单元 · 课时）</a><a href="./index.html#quiz"'+C('quiz')+'>练习（按年级 · 学期 · 单元出题）</a><a href="./index.html#paper"'+C('paper')+'>试卷（按年级出卷）</a><a href="./index.html#wrong"'+C('wrong')+'>错题本（实际做错的题）</a></div>'
+ +'<div class="sfc"><b class="t">考 · 高考真题（高中 / 高三）</b><a href="./gaokao.html"'+C('gaokao')+'>① 选地区（新疆 · 塔城地区）→ 直接出本地区卷子</a><a class="ind" href="./zhenti.html"'+C('zhenti')+'>② 原卷作答 · 解析 · 判分 · 考点分析</a><a class="ind" href="./shijuan.html"'+C('shijuan')+'>③ 拍照批改手里的纸质卷</a></div>'
+ +'<div class="sfc"><b class="t">使用顺序</b>平时：首页选学段、年级、学期 → 看讲义 → 看同步视频 → 做练习 / 试卷 → 错题本复习。高考：高中首页点“高考真题”选地区、学科 → 直接打开原卷作答 → 交卷看判分与考点分析 → 薄弱考点回同科套卷补练。数学、语文、英语 2023–2026 年新课标卷可整卷作答；其他科目 2023 年后的原卷暂未收录，可用拍照批改。</div>'
  +'</div><div class="src"><span>本站访问量</span><img class="svis" src="https://visitor-badge.laobi.icu/badge?page_id=uiopas62-site&view=flat-square" alt="访问量" onerror="this.style.display=\'none\'"><span class="sstat"></span>真题原卷 2013–2022 年来自公开开源高考真题集（SmartGaokaoPastPapers），2023–2026 年数学卷来自开源项目 DxAThing/Gaokao-Math-Problems-Compilation，语文、英语卷来自开源项目 mattochxueii/henan-gaokao-database（MIT），全部站内作答，不跳转外站；试题版权归各命题方；考点为自动归类，仅供定位薄弱环节。</div></footer>';
 document.body.insertAdjacentHTML('beforeend',foot);
 try{var hh=JSON.parse(localStorage.getItem('zt_hist')||'[]');if(hh.length){var g=0,t=0;hh.forEach(function(r){g+=r.got||0;t+=r.tot||0});var el=document.querySelector('.sstat');if(el)el.textContent=' · 本机已交卷 '+hh.length+' 次，累计 '+Math.round(g)+'/'+Math.round(t)+' 分'}}catch(e){}
