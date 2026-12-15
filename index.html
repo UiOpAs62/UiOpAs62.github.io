@@ -158,6 +158,37 @@ if(nav)nav.addEventListener('click',function(e){
 (function(){var m=/[#&]paper=(\w+)/.exec(location.href);if(!m)return;var n=0,t=setInterval(function(){if(++n>300){clearInterval(t);return}if(typeof go!=='function'||typeof paperList!=='function')return;clearInterval(t);paperList();go('paper');gkRow();},400);})();
 </script>
 <script>
+/* ===== 年级统一：讲义按年级显示；视频课学段与首页当前学段一致 ===== */
+(function(){
+/* 讲义：站内现有讲义均为高中内容；小学 / 初中暂无讲义时如实提示，不再把高中讲义挂在小学、初中名下 */
+var SM={primary:'小学',junior:'初中',senior:'高中'};
+var _sc=null;
+Object.defineProperty(window,'showCourse',{configurable:true,
+ set:function(f){_sc=f},
+ get:function(){if(!_sc)return undefined;return function(sub){
+  var st=(window.S&&S.stage)||'senior',orig=window.LES&&LES[sub],keep=orig,has=!!(orig&&orig.length);
+  if(window.LES&&orig)LES[sub]=st==='senior'?orig:[];
+  try{_sc(sub)}finally{if(window.LES&&orig)LES[sub]=keep}
+  var cb=document.getElementById('courseBody');if(!cb)return;
+  if(st!=='senior'){var m=cb.querySelector('.muted');if(m)m.textContent=SM[st]+'阶段站内讲义暂未收录（现有 '+keep.length+' 讲为高中内容），可先做下面的练习；切到「高中」即可查看。';
+   var t=document.getElementById('courseSub');if(t&&has)t.textContent='0 讲'+SM[st]+'讲义（高中 '+keep.length+' 讲） · '+pool(st,sub).length+' 道练习题'}
+  var old=document.getElementById('courseStage');if(old)old.parentNode.removeChild(old);
+  cb.insertAdjacentHTML('afterbegin','<div class="gbar" id="courseStage"><span class="glb">讲义按年级：</span>'+['primary','junior','senior'].map(function(x){return '<span class="gchip'+(x===st?' on':'')+'" data-s="'+x+'">'+SM[x]+'</span>'}).join('')+'<span class="glb" style="margin-left:auto">练习题库已按学段区分</span></div>');
+  document.getElementById('courseStage').onclick=function(e){var c=e.target.closest('[data-s]');if(!c)return;
+   if(window.S){S.stage=c.getAttribute('data-s');try{saveS()}catch(x){}}
+   [].forEach.call(document.querySelectorAll('#stageSeg button'),function(b){b.className=b.getAttribute('data-s')===S.stage?'on':''});
+   window.showCourse(sub)};
+ }}});
+/* 视频课：进入时把视频页学段切到首页当前学段 */
+document.getElementById('nav').addEventListener('click',function(e){
+ if(!e.target.closest('[data-go="video"]'))return;
+ var n=0,t=setInterval(function(){if(++n>12){clearInterval(t);return}
+  var on=document.querySelector('#vSeg button.on');if(!on)return;clearInterval(t);
+  var st=(window.S&&S.stage)||'senior',b=document.querySelector('#vSeg [data-s="'+st+'"]');if(b&&b!==on)b.click()},150);
+},false);
+})();
+</script>
+<script>
 (function(){
 var SHA='e856b9a47cc24164460442421c549a3fd3e02209';
 var M=/[?&]m=1/.test(location.search);
@@ -185,7 +216,7 @@ function err(f){var d=document.createElement('div');d.style.cssText='padding:16p
 next(0);
 })();
 </script>
-<script src="site-nav.js?v=5" data-page="home"></script>
+<script src="site-nav.js?v=6" data-page="home"></script>
 <script>
 /* 「教材讲义」统一入口：#jiangyi → 直接打开当前学科（或默认学科）的讲义页 */
 (function(){function op(){if(!window.JY||!Object.keys(window.JY).length||!document.getElementById('jyuiCSS')||typeof showCourse!=='function'||typeof S==='undefined'||typeof SS==='undefined')return false;try{showCourse(S.sub||SS[S.stage][0]);return true}catch(e){return false}}
