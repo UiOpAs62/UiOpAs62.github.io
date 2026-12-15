@@ -158,8 +158,6 @@ body.zbig .zqs,body.zbig .zmat-b,body.zbig .zana{font-size:17px;line-height:2}
 body.zbig .zop{font-size:16px}body.zbig .zin2{font-size:16px;width:170px}body.zbig .zin{font-size:16px}
 body.zmax .zqs,body.zmax .zmat-b,body.zmax .zana{font-size:19px;line-height:2.05}
 body.zmax .zop{font-size:18px}body.zmax .zin2{font-size:18px;width:190px}body.zmax .zin{font-size:18px}body.zmax .zpq .zpn{font-size:17px}
-.zfont{border:1px solid #dbe6f2;background:#fff;color:#14457a;border-radius:9px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer;white-space:nowrap}
-.zfont:hover{border-color:#a8201d;color:#a8201d}
 @media(max-width:900px){
 .zwrap{display:block}
 .zside{display:none;position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;z-index:60;padding:10px 10px 14px;background:#eef3f9;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
@@ -172,7 +170,7 @@ body.zmax .zop{font-size:18px}body.zmax .zin2{font-size:18px;width:190px}body.zm
 }
 </style>
 </head>
-<body>
+<body class="ztpage">
 <div class="ztop">
   <a class="back" href="./index.html">‹ 返回智学 K12 首页</a>
   <h1>高考真题 · 原卷站内做 · 自动判分 · 考点分析</h1>
@@ -191,10 +189,7 @@ body.zmax .zop{font-size:18px}body.zmax .zin2{font-size:18px;width:190px}body.zm
 <script src="ztyk.js?v=2"></script>
 <script src="zty.js?v=4"></script>
 <script src="zt.js?v=11"></script>
-<script src="site-nav.js?v=4" data-page="zhenti" data-crumb="高考真题|./gaokao.html,真题原卷作答"></script>
-<script>(function(){var L=['标准','大字','特大'],C=['','zbig','zmax'];function cur(){try{return +localStorage.getItem('zt_font')||0}catch(e){return 0}}
-function apply(){var i=cur();document.body.className=document.body.className.replace(/\s*\bz(big|max)\b/g,'');if(C[i])document.body.className+=' '+C[i];var b=document.querySelector('.zfont');if(b)b.textContent='Aa 字号：'+L[i]}
-function tick(){if(document.querySelector('.zptool')&&!document.querySelector('.zfont')){var b=document.createElement('button');b.className='zfont';b.type='button';b.onclick=function(){try{localStorage.setItem('zt_font',String((cur()+1)%3))}catch(e){}apply()};var t=document.querySelector('.zptool');var g=t.querySelector('.zall');t.insertBefore(b,g||null);apply()}}
-apply();var n=0,tm=setInterval(function(){if(++n>100){clearInterval(tm);return}tick()},300);document.addEventListener('click',function(){tick()});})();</script>
+<script src="site-nav.js?v=5" data-page="zhenti" data-crumb="高考真题|./gaokao.html,真题原卷作答"></script>
+<script src="user.js?v=1"></script>
 <script>window.addEventListener('load',function(){try{window.zk()}catch(e){document.getElementById('ztList').innerHTML='<div class="zti">加载失败：'+(e&&e.message||e)+'</div>'}})</script>
 </body></html>

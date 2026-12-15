@@ -24,13 +24,22 @@ var css='*{box-sizing:border-box}.snav{display:flex;align-items:center;gap:4px;f
  +'.sfoot .sfw{max-width:1000px;margin:0 auto;display:flex;gap:18px;flex-wrap:wrap}.sfoot .sfc{flex:1;min-width:200px}'
  +'.sfoot b.t{display:block;color:#14457a;font-size:13.5px;margin:0 0 6px;padding-left:8px;border-left:3px solid #a8201d}'
  +'.sfoot a{display:block;color:#55606e;text-decoration:none;padding:2px 0}.sfoot a:hover{color:#a8201d}.sfoot a.cur{color:#a8201d;font-weight:700}'
+ +'.snav .szf{margin-left:auto;border:1px solid #dbe6f2;background:#fff;color:#14457a;border-radius:8px;padding:6px 11px;font:600 12.5px/1 inherit;cursor:pointer;white-space:nowrap}'
+ +'.snav .szf:hover{border-color:#a8201d;color:#a8201d}'
+ +'body.zbig:not(.ztpage){zoom:1.15}body.zmax:not(.ztpage){zoom:1.3}'
  +'.sfoot .ind{padding-left:12px}.sfoot .src{color:#9aa5b3;font-size:11.5px;margin-top:8px}.sfoot .svis{vertical-align:middle;margin:0 4px 0 2px;height:18px}'
  +'@media(max-width:640px){.snav{padding:6px 8px}.snav .slogo{font-size:13px}.snav a.si{font-size:12px;padding:5px 7px}}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-var bar='<nav class="snav"><a class="slogo" href="./index.html">智学 K12</a>'+NAV.map(function(n){return '<a class="si'+(n.id===pg?' on':'')+'" href="'+n.h+'">'+n.t+'</a>'}).join('')+'</nav>';
+var bar='<nav class="snav"><a class="slogo" href="./index.html">智学 K12</a>'+NAV.map(function(n){return '<a class="si'+(n.id===pg?' on':'')+'" href="'+n.h+'">'+n.t+'</a>'}).join('')+'<button class="szf" type="button" title="切换字号">Aa 字号</button></nav>';
 var bc='';
 if(crumb){bc='<div class="scrumb"><a href="./index.html">首页</a>'+crumb.split(',').map(function(s){var a=s.split('|');return a[1]?' › <a href="'+a[1]+'">'+a[0]+'</a>':' › <span>'+a[0]+'</span>'}).join('')+'</div>'}
 document.body.insertAdjacentHTML('afterbegin',bar+bc);
+/* 全站字号：标准 / 大字 / 特大，记忆在本机；真题页（ztpage）有自己的字号样式，只切换类名 */
+var FL=['标准','大字','特大'],FC=['','zbig','zmax'];
+function fcur(){try{return +localStorage.getItem('zt_font')||0}catch(e){return 0}}
+function fapply(){var i=fcur();document.body.className=document.body.className.replace(/\s*\bz(big|max)\b/g,'');if(FC[i])document.body.className+=' '+FC[i];var b=document.querySelector('.szf');if(b)b.textContent='Aa '+FL[i]}
+document.querySelector('.szf').onclick=function(){try{localStorage.setItem('zt_font',String((fcur()+1)%3))}catch(e){}fapply()};
+fapply();
 var foot='<footer class="sfoot"><div class="sfw">'
  +'<div class="sfc"><b class="t">学（日常同步）</b><a href="./index.html"'+(pg==='home'?' class="cur"':'')+'>学习讲义（小学—初中—高中）</a><a href="./index.html#video">教材同步视频课</a><a href="./index.html#quiz">练习（20 题一组）</a><a href="./index.html#wrong">错题本</a><a href="./index.html#paper"'+(pg==='paper'?' class="cur"':'')+'>站内试卷（按学科）</a><a href="./index.html#jiangyi">教材讲义（全部学科 · 含方法专题）</a></div>'
  +'<div class="sfc"><b class="t">考（高考真题）</b><a href="./gaokao.html"'+(pg==='gaokao'?' class="cur"':'')+'>① 分省分地区选卷（新疆 · 塔城地区）</a><a class="ind" href="./zhenti.html"'+(pg==='zhenti'?' class="cur"':'')+'>② 原卷作答 · 解析 · 判分 · 考点分析</a><a class="ind" href="./shijuan.html"'+(pg==='shijuan'?' class="cur"':'')+'>③ 拍照批改手里的纸质卷</a></div>'
