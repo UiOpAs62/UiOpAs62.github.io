@@ -3,6 +3,12 @@
   var BASE = 'https://basic.smartedu.cn/syncClassroom/classActivity?activityId=';
   var GORDER = ['高一','高二','高三','七年级','八年级','九年级','一年级','二年级','三年级','四年级','五年级','六年级'];
   var MAP = {'chinese':'语文','math':'数学','english':'英语','physics':'物理','chemistry':'化学','biology':'生物','history':'历史','geography':'地理','politics':'政治','morality':'道法','science':'科学','it':'信息'};
+  /* 年级与学段对应：小学=一~六年级，初中=七~九年级，高中=高一~高三；讲义页只显示当前学段的年级 */
+  var GSTAGE = {primary:['一年级','二年级','三年级','四年级','五年级','六年级'], junior:['七年级','八年级','九年级'], senior:['高一','高二','高三']};
+  var STCN = {primary:'小学', junior:'初中', senior:'高中'};
+  function stage() { try { return (window.S && S.stage) || 'senior'; } catch (e) { return 'senior'; } }
+  function stageGrades() { return GSTAGE[stage()] || GSTAGE.senior; }
+  function inStage(g) { return !g || stageGrades().indexOf(g) >= 0; }
 
   function cnName(id) {
     if (window.subName) { var n = subName(id); if (n && n !== id) return n; }
@@ -68,10 +74,11 @@
     return out;
   }
 
-  function booksOf(name) {
+  function booksOf(name, stageOnly) {
     var J = (window.JY || {})[name];
-    if (J && J.books && J.books.length) return { books: dedupe(J.books), video: false };
-    if (name === '数学' && (window.S || {}).stage === 'primary' && window.LXS && LXS['数学']) {
+    var r;
+    if (J && J.books && J.books.length) r = { books: dedupe(J.books), video: false };
+    else if (name === '数学' && stage() === 'primary' && window.LXS && LXS['数学']) {
       var out = [];
       Object.keys(LXS['数学']).forEach(function (bn) {
         var units = (LXS['数学'][bn] || []).map(function (u) {
@@ -79,9 +86,14 @@
         });
         out.push({ book: bn, grade: bn.slice(0, 3), units: units });
       });
-      return { books: out, video: true };
+      r = { books: out, video: true };
+    } else r = { books: [], video: false };
+    /* 只保留当前学段的年级；若该学段一本都没有，退回全部并如实提示 */
+    if (stageOnly !== false) {
+      var keep = r.books.filter(function (b) { return inStage(b.grade); });
+      if (keep.length) r.books = keep;
     }
-    return { books: [], video: false };
+    return r;
   }
   function countSub(name) {
     var r = booksOf(name), n = 0;
@@ -91,8 +103,8 @@
   function countAll() {
     var J = window.JY || {}, n = 0;
     Object.keys(J).forEach(function (k) { n += countSub(k); });
-    if (window.LXS && LXS['数学']) Object.keys(LXS['数学']).forEach(function (b) { (LXS['数学'][b] || []).forEach(function (u) { n += (u[1] || []).length; }); });
-    if (window.SDM) Object.keys(SDM).forEach(function (b) { n += Object.keys(SDM[b]).length; });
+    if (stage() === 'primary' && window.LXS && LXS['数学']) Object.keys(LXS['数学']).forEach(function (b) { if (inStage(b.slice(0, 3))) (LXS['数学'][b] || []).forEach(function (u) { n += (u[1] || []).length; }); });
+    if (stage() === 'senior' && window.SDM) Object.keys(SDM).forEach(function (b) { n += Object.keys(SDM[b]).length; });
     return n;
   }
 
@@ -104,7 +116,7 @@
     if (!books.length) return '';
     var total = 0;
     books.forEach(function (b) { b.units.forEach(function (u) { total += u[1].length; }); });
-    var h = '<p class="vhint">共 <b>' + total + '</b> 节 · ' + books.length + ' 册。点册看单元，点课时展开即读该节讲义全文。</p>';
+    var h = '<p class="vhint">当前学段：' + (STCN[stage()] || '高中') + ' · 共 <b>' + total + '</b> 节 · ' + books.length + ' 册。点册看单元，点课时展开即读该节讲义全文。</p>';
     GORDER.forEach(function (g) {
       var sel = books.filter(function (b) { return b.grade === g; });
       if (!sel.length) return;
@@ -131,13 +143,15 @@
 
   function myShow(id) {
     var name = cnName(id), html = '';
-    try { html = buildHtml(name); } catch (e) { html = ''; }
+    var has = booksOf(name, false).books.some(function (b) { return inStage(b.grade); });
+    if (has) { try { html = buildHtml(name); } catch (e) { html = ''; } }
+    else html = '<p class="vhint" style="color:#a8201d">' + (STCN[stage()] || '高中') + '阶段站内暂无「' + esc(name) + '」教材讲义，可先做下面的练习；切换顶部学段可查看其他学段的讲义。</p>';
     if (!html) { if (origShow) return origShow.call(window, id); return; }
     S.sub = id; if (window.saveS) saveS();
-    var st = S.stage, n = countSub(name), ml = (window.LES || {})[id] || [];
+    var st = S.stage, n = has ? countSub(name) : 0, ml = (st === 'senior' && (window.LES || {})[id]) || [];
     var t1 = document.getElementById('courseTitle'), t2 = document.getElementById('courseSub');
     if (t1) t1.textContent = (window.SMN ? SMN[st] : '') + ' · ' + name;
-    if (t2) t2.textContent = n + ' 节教材讲义' + (ml.length ? ' · ' + ml.length + ' 讲方法专题' : '') + ' · ' + (window.pool ? pool(st, id).length : 0) + ' 道练习题';
+    if (t2) t2.textContent = n + ' 节' + (STCN[st] || '') + '教材讲义' + (ml.length ? ' · ' + ml.length + ' 讲方法专题' : '') + ' · ' + (window.pool ? pool(st, id).length : 0) + ' 道练习题';
     var h = '<div class="sec"><div class="st">📖 教材同步讲义 · 按册 · 单元 · 课（点开即读全文）</div>' + html + '</div>';
     if (ml.length) {
       h += '<div class="sec"><div class="st">🎯 解题方法专题 · ' + ml.length + ' 讲（跨单元的应试方法总结，与教材讲义互补）</div>';
@@ -159,8 +173,10 @@
     var grid = document.getElementById('grid');
     if (grid) {
       [].slice.call(grid.querySelectorAll('.card')).forEach(function (el) {
-        var id = el.getAttribute('data-sub'), name = cnName(id), n = countSub(name);
-        if (n <= 0) return;
+        var id = el.getAttribute('data-sub'), name = cnName(id);
+        var has = booksOf(name, false).books.some(function (b) { return inStage(b.grade); });
+        var n = has ? countSub(name) : 0;
+        if (n <= 0 && !has) { var c0 = el.querySelector('.cnt'); if (c0 && !/暂无/.test(c0.textContent)) c0.textContent = ((window.pool && window.S) ? pool(S.stage, id).length : 0) + ' 题 · 本学段讲义暂无'; return; }
         var c = el.querySelector('.cnt');
         if (!c) return;
         var q = (window.pool && window.S) ? pool(S.stage, id).length : 0;
