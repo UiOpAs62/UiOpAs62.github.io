@@ -129,6 +129,20 @@ span.vempty{display:inline-block;margin-top:8px;font-size:12px;color:#999}
 function gkRow(){var b=document.getElementById('paperBody');if(b&&b.innerHTML&&!document.getElementById('gkRow'))b.insertAdjacentHTML('afterbegin','<div class="row" id="gkRow" onclick="location.href=\'gaokao.html\'" style="border-left:4px solid #a8201d"><div><div class="t">🎓 高考真题 · 分省分地区（新疆 · 塔城地区）</div><div class="m">按省份、地州、年份查看用卷，进真题原文、拍照批改</div></div><span class="go">进入 ›</span></div>')}
 </script>
 <script>
+/* 高考真题入口：试卷页顶部 + 错题页顶部 */
+function ztRows(){
+ var n=0;try{var w=JSON.parse(localStorage.getItem('zt_wrong')||'{}');n=Object.keys(w).length}catch(e){}
+ var pb=document.getElementById('paperBody');
+ if(pb&&pb.innerHTML&&!document.getElementById('ztRow1'))pb.insertAdjacentHTML('afterbegin','<div class="row" id="ztRow1" onclick="location.href=\'zhenti.html\'" style="border-left:4px solid #14457a"><div><div class="t">📄 高考真题 · 原卷站内作答（2010–2026 年成套真卷）</div><div class="m">整卷答题、自动判分、逐题解析、考点分析、作答自动保存</div></div><span class="go">进入 ›</span></div>');
+ var wb=document.getElementById('wrongBody');
+ if(wb&&wb.innerHTML&&!document.getElementById('ztRow2'))wb.insertAdjacentHTML('afterbegin','<div class="row" id="ztRow2" onclick="location.href=\'zhenti.html\'" style="border-left:4px solid #a8201d"><div><div class="t">📕 高考真题错题本'+(n?' · '+n+' 题':'')+'</div><div class="m">'+(n?'交卷后收录的错题，按考点分组，可回原卷重做':'做一套高考真题并交卷后，错题会自动收进这里')+'</div></div><span class="go">查看 ›</span></div>');
+}
+document.getElementById('nav').addEventListener('click',function(e){
+ var t=e.target.closest('[data-go]');if(!t)return;var g=t.getAttribute('data-go');
+ if(g==='paper'||g==='wrong'){var n=0,iv=setInterval(function(){if(++n>6){clearInterval(iv);return}ztRows()},150)}
+},false);
+</script>
+<script>
 (function(){
 var nav=document.getElementById('nav');
 if(nav)nav.addEventListener('click',function(e){
