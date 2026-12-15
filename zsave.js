@@ -38,6 +38,20 @@ function hook(){var b=document.getElementById('ztBody');if(!b||b.__zsave)return;
  new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(function(){restore();recalc()},250)}).observe(b,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
 window.addEventListener('load',function(){hook();setTimeout(function(){restore();recalc()},800)});
+/* 列表页：有未完成作答的卷子，按钮显示「继续 · 已答 k 题」 */
+var stl=document.createElement('style');stl.textContent='.zres{display:inline-block;font-size:11.5px;color:#1d7a3a;background:#eaf7ee;border-radius:6px;padding:2px 7px;margin-left:6px}';document.head.appendChild(stl);
+function decorate(){var l=document.getElementById('ztList');if(!l)return;var all=load();if(!Object.keys(all).length)return;
+ var rows=l.querySelectorAll('.ztrow');for(var i=0;i<rows.length;i++){var r=rows[i],t=r.querySelector('.t'),m=r.querySelector('.m'),go=r.querySelector('.go');if(!t||!m||!go||go.__d)continue;go.__d=1;
+  var mm=/收录 (\d+) 题/.exec(m.textContent);var key=paperChip()+'|'+t.textContent.trim()+' · '+(mm?mm[1]:'')+' 题';var p=all[key];if(!p)continue;
+  var k=0;for(var j in p)k++;if(!k)continue;
+  go.innerHTML='继续作答 ›<span class="zres">已答 '+k+' 题</span>';
+ }}
+function paperChip(){var c=document.querySelector('.ztchip.on');return c?c.textContent.trim():''}
+var lt=null;
+function hookList(){var l=document.getElementById('ztList');if(!l||l.__zsv)return;l.__zsv=1;
+ new MutationObserver(function(){clearTimeout(lt);lt=setTimeout(decorate,120)}).observe(l,{childList:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hookList);else hookList();
+window.addEventListener('load',function(){hookList();setTimeout(decorate,900)});
 /* 换设备/登录后可同步：window.ZSAVE_GET / ZSAVE_SET */
 window.ZSAVE_GET=load;window.ZSAVE_SET=function(o){save(o||{});restore()};
 })();
