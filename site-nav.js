@@ -29,13 +29,13 @@ var css='*{box-sizing:border-box}.snav{display:flex;align-items:center;gap:4px;f
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var bar='<nav class="snav"><a class="slogo" href="./index.html">智学 K12</a>'+NAV.map(function(n){return '<a class="si'+(n.id===pg?' on':'')+'" href="'+n.h+'">'+n.t+'</a>'}).join('')+'</nav>';
 var bc='';
-if(crumb){bc='<div class="scrumb"><a href="./index.html">首页</a>'+crumb.split(',').map(function(s){var a=s.split('|');return ' › <a href="'+a[1]+'">'+a[0]+'</a>'}).join('')+'</div>'}
+if(crumb){bc='<div class="scrumb"><a href="./index.html">首页</a>'+crumb.split(',').map(function(s){var a=s.split('|');return a[1]?' › <a href="'+a[1]+'">'+a[0]+'</a>':' › <span>'+a[0]+'</span>'}).join('')+'</div>'}
 document.body.insertAdjacentHTML('afterbegin',bar+bc);
 var foot='<footer class="sfoot"><div class="sfw">'
  +'<div class="sfc"><b class="t">学（日常同步）</b><a href="./index.html"'+(pg==='home'?' class="cur"':'')+'>学习讲义（小学—初中—高中）</a><a href="./index.html#video">教材同步视频课</a><a href="./index.html#quiz">练习（20 题一组）</a><a href="./index.html#wrong">错题本</a><a href="./index.html#paper"'+(pg==='paper'?' class="cur"':'')+'>站内试卷（按学科）</a><a href="./index.html#jiangyi">教材讲义（全部学科 · 含方法专题）</a></div>'
  +'<div class="sfc"><b class="t">考（高考真题）</b><a href="./gaokao.html"'+(pg==='gaokao'?' class="cur"':'')+'>① 分省分地区选卷（新疆 · 塔城地区）</a><a class="ind" href="./zhenti.html"'+(pg==='zhenti'?' class="cur"':'')+'>② 原卷作答 · 解析 · 判分 · 考点分析</a><a class="ind" href="./shijuan.html"'+(pg==='shijuan'?' class="cur"':'')+'>③ 拍照批改手里的纸质卷</a></div>'
- +'<div class="sfc"><b class="t">使用顺序</b>先按省份、地区、年份确定用哪套卷 → 打开原卷在卷面上作答 → 交卷看判分与考点分析 → 薄弱考点回站内同科套卷补练；2023 年及以后的原卷站内暂未收录，用拍照批改。</div>'
- +'</div><div class="src">真题原卷 2013–2022 年来自公开开源高考真题集（SmartGaokaoPastPapers），全部站内作答，不跳转外站；考点为自动归类，仅供定位薄弱环节。</div></footer>';
+ +'<div class="sfc"><b class="t">使用顺序</b>先按省份、地区、年份确定用哪套卷 → 打开原卷在卷面上作答 → 交卷看判分与考点分析 → 薄弱考点回站内同科套卷补练。数学、语文、英语 2023–2026 年新课标卷已可在站内整卷作答；其他科目 2023 年后的原卷暂未收录，可用拍照批改。</div>'
+ +'</div><div class="src">真题原卷 2013–2022 年来自公开开源高考真题集（SmartGaokaoPastPapers），2023–2026 年数学卷来自开源项目 DxAThing/Gaokao-Math-Problems-Compilation，语文、英语卷来自开源项目 mattochxueii/henan-gaokao-database（MIT），全部站内作答，不跳转外站；试题版权归各命题方；考点为自动归类，仅供定位薄弱环节。</div></footer>';
 document.body.insertAdjacentHTML('beforeend',foot);
 /* 首页分区直达：#paper / #video / #quiz / #wrong 时自动切到对应分区 */
 var hm=/^#(paper|video|quiz|wrong)$/.exec(location.hash);
